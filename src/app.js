@@ -921,10 +921,11 @@ function fmtAmt(q, unit) {
     // book amounts are in tablespoons: under 1 Tbsp show tsp (¼ steps under 1 tsp, then ½), under ¼ cup ½ Tbsp steps
     const t = Math.round(q * 72) / 24; if (t < 3 - 1e-9) { const n = up(t, t < 1 ? 0.25 : 0.5); if (n < 3) return frac(n) + ' tsp'; }
     const r = Math.round(q * 48) / 48; if (r < 4 - 1e-9) { const n = up(r, 0.5); if (n < 4) return frac(n) + ' Tbsp'; } // ignore rounding dust in stored amounts (0.063 cup is 1 Tbsp)
-    return fmtAmt(q / 16, 'cup');
+    return cups(q / 16);
   }
   if (unit === 'cup' && q < 0.25 - 1e-9) return fmtAmt(q * 16, 'tbsp'); // under ¼ cup reads better in spoons
-  if (unit === 'cup') { const n = up(q, 0.25); const w = Math.floor(n), f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[Math.round((n - w) * 100) / 100] || ''; return (w || !f ? w : '') + f + (n > 1 ? ' cups' : ' cup'); }
+  if (unit === 'cup') return cups(q);
+  function cups(q) { const n = up(q, 0.25); const w = Math.floor(n), f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[Math.round((n - w) * 100) / 100] || ''; return (w || !f ? w : '') + f + (n > 1 ? ' cups' : ' cup'); }
   const n = up(q, 1); const plural = { each: '', can: n > 1 ? ' cans' : ' can', slice: n > 1 ? ' slices' : ' slice', clove: n > 1 ? ' cloves' : ' clove', stalk: n > 1 ? ' stalks' : ' stalk', bunch: n > 1 ? ' bunches' : ' bunch', box: n > 1 ? ' boxes' : ' box', bag: n > 1 ? ' bags' : ' bag', packet: n > 1 ? ' packets' : ' packet' };
   return n + (plural[unit] != null ? plural[unit] : ' ' + unit);
 }

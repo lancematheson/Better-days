@@ -449,6 +449,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const meas = (B) => B.reduce((a, r) => a + r.ing.filter((g) => g[3] === 'Pantry' && g[2]).length, 0);
   ok(meas(DB) > 200 && meas(PB) > 350, 'pantry items measured: ' + meas(DB) + ' in dinners, ' + meas(PB) + ' in meal prep');
   ok(L.fmtAmt(0.17, 'tbsp') === '½ tsp' && L.fmtAmt(0.33, 'tbsp') === '1 tsp' && L.fmtAmt(0.67, 'tbsp') === '2 tsp' && L.fmtAmt(1.33, 'tbsp') === '1½ Tbsp' && L.fmtAmt(3, 'tbsp') === '3 Tbsp' && L.fmtAmt(6, 'tbsp') === '½ cup' && L.fmtAmt(0.04, 'tbsp') === '¼ tsp' && L.fmtAmt(0.0625, 'cup') === '1 Tbsp' && L.fmtAmt(0.125, 'cup') === '2 Tbsp' && L.fmtAmt(0.063, 'cup') === '1 Tbsp', 'spoon amounts: tsp under 1 Tbsp, Tbsp under ¼ cup (small cup amounts too), then cups');
+  { let bad = ''; for (let i = 1; i < 2000; i++) { for (const u of ['tbsp', 'cup']) { const q = i / 400; try { const t = L.fmtAmt(q, u); if (!/\d|[¼½¾]/.test(t)) bad = u + q; } catch (e) { bad = u + q + ' ' + e.message; } } }
+    ok(!bad, 'every spoon/cup amount from ¼ tsp to 5 cups formats without error ' + bad); }
   const qp = PB.find((r) => r.page === 23).ing.find((x) => x[0] === 'Salt'); ok(qp && qp[1] === 1 && qp[2] === 'tbsp', 'p. 23 meal prep: 1 Tbsp salt is counted');
   { const sp = { people: 2, dinner: ['og65', 'og74'], prep: [], have: {} }; const gl = L.groceryList(sp); const salt = gl.filter((x) => x.name === 'Salt');
     // 65: 1 tsp salt for 2; 74: ¾ Tbsp for 2 (serves 2) -> 1 tsp + 2¼ tsp = 3¼ tsp -> rounds up to 1½ Tbsp
