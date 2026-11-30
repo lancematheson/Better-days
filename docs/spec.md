@@ -138,7 +138,8 @@ from Summary) and Notes moved into Planner.
    none). Then Edit This Day. "Edited on [date]" shows under the date. Every past day can be filled in or edited anytime. (The old Compare page was removed; its
    key numbers live in the Summary card and each day's detail.)
 5. **Notes** (inside Planner) — long-term lists in sections (replaced the daily Journal, Nov 2026). Starts with **Gift Ideas, Bucket
-   List, Grocery List, General**; **+ New Section** adds more (a name containing "gift" makes a gift-style section); each
+   List, General** (groceries live in the Food tab's Grocery List; an empty old Grocery List note is dropped on load,
+   one with items is kept); **+ New Section** adds more (a name containing "gift" makes a gift-style section); each
    section can be renamed or deleted (second tap confirms; deletes its items). Inside a section: add items with an
    optional detail; tap the circle to check off; checked items go to a collapsible **Done (n)** area with **Clear**.
    **Gift Ideas** items also have **For** (blank = Me) and an optional **price** ("$35", "28.50"); the list is grouped by

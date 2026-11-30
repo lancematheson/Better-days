@@ -1725,7 +1725,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · dd37ecb'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · 4088086'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2210,12 +2210,15 @@ function scoreWord(v) { return v >= 8 ? 'Good' : v >= 5.5 ? 'Okay' : 'Bad'; }
 function answerLabel(v) { if (v === undefined) return ''; if (v === 'NA' || v == null) return 'N/A'; return scoreWord(v); }
 // ---------- Notes: long-term lists in sections (checklists; Gift Ideas groups by person with prices) ----------
 function defaultNotes() {
-  return { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 2, name: 'Bucket List', kind: 'list' }, { id: 3, name: 'Grocery List', kind: 'list' }, { id: 4, name: 'General', kind: 'list' }], items: [], nextId: 5 };
+  return { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 2, name: 'Bucket List', kind: 'list' }, { id: 4, name: 'General', kind: 'list' }], items: [], nextId: 5 };
 }
-// Workout moved to its own tab; drop a Workout section left over from a preview.
+// Workout moved to its own tab; drop a Workout section left over from a preview. Groceries live in Food now, so an
+// empty "Grocery List" note section is dropped too (one with items is kept so nothing is lost).
 function migrateNotes(n) {
-  if (!n || !n.sections.some(function (x) { return x.kind === 'workout'; })) return n;
-  const out = Object.assign({}, n, { sections: n.sections.filter(function (x) { return x.kind !== 'workout'; }) }); delete out.workout; return out;
+  if (!n) return n;
+  const drop = function (x) { return x.kind === 'workout' || (/^grocery list$/i.test(x.name.trim()) && !n.items.some(function (i) { return i.sid === x.id; })); };
+  if (!n.sections.some(drop)) return n;
+  const out = Object.assign({}, n, { sections: n.sections.filter(function (x) { return !drop(x); }) }); delete out.workout; return out;
 }
 // ---------- Workout tab: 1-hour workouts for mobility and strength ----------
 // Built for Lance's home gym: squat rack with pull-up bar, barbell and plates, bench, cable machine, dumbbells,
@@ -2545,7 +2548,6 @@ function makeNotes() {
   const add = (sid, text, extra) => n.items.push(Object.assign({ id: id++, sid: sid, text: text, detail: '', done: false, who: '', price: null }, extra || {}));
   add(1, 'Cozy scarf', { who: 'Mom', price: 35 }); add(1, 'Cookbook', { who: 'Mom', price: 28, done: true }); add(1, 'Running watch', { who: 'Me', price: 199 }); add(1, 'Board game', { who: 'Sarah', price: 40 });
   add(2, 'See the Northern Lights', { detail: 'Iceland or Norway' }); add(2, 'Run a half marathon'); add(2, 'Learn to surf', { done: true });
-  add(3, 'Eggs'); add(3, 'Spinach'); add(3, 'Greek yogurt', { detail: 'plain, big tub' }); add(3, 'Coffee', { done: true });
   add(4, 'Wi-Fi password: on the router'); add(4, 'Book recs from Dan', { detail: 'Atomic Habits, Deep Work' });
   n.nextId = id; return n;
 }

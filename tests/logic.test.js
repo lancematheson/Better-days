@@ -312,9 +312,9 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 // Notes: sections of long-term checklists; Gift Ideas groups by person with prices.
 {
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tab = 'planner'; T.state.pMode = 'notes';
-  let n = T.renderVals().nt; ok(n.home && n.sections.map((x) => x.name).join() === 'Gift Ideas,Bucket List,Grocery List,General', 'starter sections');
+  let n = T.renderVals().nt; ok(n.home && n.sections.map((x) => x.name).join() === 'Gift Ideas,Bucket List,General', 'starter sections');
   n.sections[2].open(); T.state.nDraft.text = '  Eggs '; T.state.nDraft.detail = 'dozen'; T.addNoteItem(); T.state.nDraft.text = 'Milk'; T.addNoteItem();
-  n = T.renderVals().nt; ok(n.inSec && n.title === 'Grocery List' && n.open.length === 2 && n.open[0].text === 'Eggs' && n.open[0].detail === 'dozen' && n.count === '2 open', 'add items with optional detail');
+  n = T.renderVals().nt; ok(n.inSec && n.title === 'General' && n.open.length === 2 && n.open[0].text === 'Eggs' && n.open[0].detail === 'dozen' && n.count === '2 open', 'add items with optional detail');
   n.open[0].toggle(); n = T.renderVals().nt; ok(n.open.length === 1 && n.doneList.length === 1 && n.doneHead === 'Done (1)', 'checked items move to Done');
   n.clearDone(); ok(T.state.notes.items.length === 1, 'clear done');
   n.back(); T.renderVals().nt.sections[0].open();
@@ -326,10 +326,13 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   by.Mom.items[0].toggle(); ok(/1 bought/.test(T.renderVals().nt.people.find((g) => g.who === 'Mom').sub), 'checking a gift marks it bought');
   ok(L.parsePrice('$1,250') === 1250 && L.parsePrice('12.5') === 12.5 && L.fmtMoney(28.5) === '$28.50' && L.fmtMoney(35) === '$35', 'price reading and display');
   T.renderVals().nt.back(); T.renderVals().nt.startNew(); T.state.nNew = 'Movies to watch'; T.renderVals().nt.saveNew();
-  n = T.renderVals().nt; ok(n.sections.length === 5 && n.sections[4].name === 'Movies to watch', 'add a section');
-  n.sections[4].open(); T.renderVals().nt.startRename(); T.state.nRename = 'Movies'; T.renderVals().nt.saveRename(); ok(T.renderVals().nt.title === 'Movies', 'rename a section');
-  T.state.nDraft.text = 'Dune'; T.addNoteItem(); T.renderVals().nt.del(); ok(T.state.notes.sections.length === 5, 'delete needs a second tap');
-  T.renderVals().nt.del(); ok(T.state.notes.sections.length === 4 && !T.state.notes.items.some((x) => x.text === 'Dune') && T.renderVals().nt.home, 'deleted with its items');
+  n = T.renderVals().nt; ok(n.sections.length === 4 && n.sections[3].name === 'Movies to watch', 'add a section');
+  n.sections[3].open(); T.renderVals().nt.startRename(); T.state.nRename = 'Movies'; T.renderVals().nt.saveRename(); ok(T.renderVals().nt.title === 'Movies', 'rename a section');
+  T.state.nDraft.text = 'Dune'; T.addNoteItem(); T.renderVals().nt.del(); ok(T.state.notes.sections.length === 4, 'delete needs a second tap');
+  T.renderVals().nt.del(); ok(T.state.notes.sections.length === 3 && !T.state.notes.items.some((x) => x.text === 'Dune') && T.renderVals().nt.home, 'deleted with its items');
+  const g0 = { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 3, name: 'Grocery List', kind: 'list' }], items: [], nextId: 5 };
+  const g1 = { sections: g0.sections, items: [{ id: 9, sid: 3, text: 'Milk' }], nextId: 10 };
+  ok(L.migrateNotes(g0).sections.map((x) => x.name).join() === 'Gift Ideas' && L.migrateNotes(g1) === g1, 'empty Grocery List note is dropped (groceries live in Food); one with items is kept');
 }
 // Workout tab: 1-hour mobility + strength. Warm-up, 5 strength, then a finisher (heavy bag or short run); no repeats.
 {
@@ -519,7 +522,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const titles = sh.more.map((m) => m.title);
   ok(sh.tasks.length === 1 && titles[0] === 'Work to-dos' && titles.filter((t) => / workout$|^Cardio day$/.test(t)).length === 2 && titles[titles.length - 1] === 'Notes', 'History day lists to-dos, work to-dos, workouts and notes: ' + titles.join(' | '));
   const wk = sh.more[1]; ok(/^≈ \d+ min · 3 of 11 done$/.test(wk.count) && wk.rows[1].sub.endsWith('· 110 lb (▲ 10 lb)'), 'logged workout shows exercises, weight and change');
-  const notesSec = sh.more[sh.more.length - 1]; ok(notesSec.rows.map((r) => r.text + ':' + r.sub).join() === 'Eggs:Added to Grocery List,Milk:Added to Grocery List,Milk:Checked off in Grocery List', 'notes activity for that day');
+  const notesSec = sh.more[sh.more.length - 1]; ok(notesSec.rows.map((r) => r.text + ':' + r.sub).join() === 'Eggs:Added to General,Milk:Added to General,Milk:Checked off in General', 'notes activity for that day');
   T.state.hMode = 'work'; ok(T.renderVals().sheet.more[0].title === 'To-dos', 'in Work mode the personal list shows as the extra');
   T.state.sel = L.addDays(L.getToday(), -3); ok(!T.renderVals().sheet.hasMore, 'quiet day has nothing extra');
 }

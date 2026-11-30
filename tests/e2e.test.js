@@ -109,7 +109,8 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await btn('History').click(); await p.waitForTimeout(150);
   await btn('Planner').click(); await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11a-planner-notes.png' });
-  await p.getByRole('button', { name: /Grocery List/ }).click(); await p.waitForTimeout(100);
+  log('no grocery list in notes:', !(await p.getByRole('button', { name: /Grocery List/ }).count()));
+  await p.getByRole('button', { name: /^General/ }).click(); await p.waitForTimeout(100);
   await p.getByLabel('Add an item').fill('Eggs'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.getByRole('button', { name: /Gift Ideas/ }).click(); await p.waitForTimeout(100);
   await p.getByLabel('Gift idea').fill('Scarf'); await p.getByLabel('For').fill('Mom'); await p.getByLabel('Price (optional)').fill('35'); await p.getByRole('button', { name: 'Add item' }).click(); await p.waitForTimeout(400);
