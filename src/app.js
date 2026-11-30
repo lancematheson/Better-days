@@ -511,13 +511,20 @@ function migrateNotes(n) {
 //  - Physical Activity Guidelines for Americans, 2nd ed. (HHS; still the current federal guideline): 75-150 min a week of
 //    vigorous aerobic activity; the bag or run finisher counts toward it.
 // Each entry: [name, sets x reps or time]. Big-lift groups get the longer rest.
-const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders'];
+const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders', 'Cardio'];
+// Lance's week (Nov 2026): each strength area once a week plus one cardio-only day.
 const EXERCISES = {
   // warm-up mobility (dynamic)
   mobBack: [['Cat-cow', '10 slow reps'], ['Thoracic open books', '8 each side'], ['Band pull-aparts', '15 reps'], ['Scapular wall slides', '10 reps'], ['Dead hang', '2 × 20–30 s'], ['Child’s pose to cobra', '8 slow reps']],
   mobChest: [['Arm circles', '10 each way'], ['Band shoulder pass-throughs', '10 reps'], ['Thoracic rotations on all fours', '8 each side'], ['Push-up to downward dog', '8 reps'], ['Scapular push-ups', '10 reps'], ['Wall angels', '10 reps']],
   mobLegs: [['Leg swings, front to back', '10 each leg'], ['Leg swings, side to side', '10 each leg'], ['90/90 hip switches', '8 each side'], ['Bodyweight squat with pause', '10 reps'], ['Walking lunge with overhead reach', '6 each leg'], ['Ankle rocks', '10 each ankle']],
   mobArms: [['Arm circles', '10 each way'], ['Band pull-aparts', '15 reps'], ['Band shoulder pass-throughs', '10 reps'], ['Wall slides', '10 reps'], ['Wrist circles and rocks', '10 each way'], ['Scapular push-ups', '10 reps']],
+  // cardio day (heavy bag, jump rope, kettlebells, running; no bike or rower). Third value = minutes.
+  cardioMain: [['Steady run', '30 min at a pace where you can still talk', 30], ['Tempo run', '5 min easy, 20 min comfortably hard, 5 min easy', 30],
+    ['Run intervals', '6 × 3 min hard, 2 min easy jog', 30], ['Hill or stair repeats', '8 × 1 min hard uphill, walk back down to recover', 26],
+    ['Heavy bag rounds', '8 × 3 min rounds, 1 min rest', 32], ['Bag and rope circuit', '5 rounds: 3 min bag, 2 min jump rope, 1 min rest', 30]],
+  cardioShort: [['Jump rope intervals', '10 × 30 s fast, 30 s easy', 10], ['Kettlebell swing intervals', '10 × 15 swings, rest the rest of each minute', 10],
+    ['Shadowboxing', '3 × 3 min rounds, 1 min rest', 11], ['Heavy bag sprints', '8 × 30 s all-out punches, 30 s rest', 8], ['Burpee intervals', '8 × 30 s steady burpees, 30 s rest', 8]],
   // strength
   backBig: [['Deadlift', '4 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['Landmine row', '3 × 8–10'], ['Chin-ups', '3 × 6–10'], ['Pendlay row', '4 × 5–6']],
   backMore: [['Kneeling cable lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12'], ['Face pulls', '3 × 12–15'], ['Kettlebell swing', '3 × 15'], ['Renegade row (dumbbells)', '3 × 8 each side'], ['Single-arm cable row', '3 × 12 each side'], ['Inverted row (barbell in rack)', '3 × 8–12'], ['Kettlebell gorilla row', '3 × 8 each side'], ['Dumbbell pullover', '3 × 10–12']],
@@ -541,6 +548,7 @@ const WORKOUT_PLAN = {
 const CARDIO = ['Easy cardio', '5 min: jump rope, light heavy-bag work or jumping jacks'];
 // Every workout ends with a conditioning finisher, separate from strength: heavy bag or a short run.
 const FINISHERS = { bag: ['Heavy bag', '4 × 2 min rounds, 1 min rest'], run: ['Short run', '10 min, easy start then steady'] };
+function workoutTitle(area) { return area === 'Cardio' ? 'Cardio day' : area + ' workout'; }
 function finisherItem(kind) { const f = FINISHERS[kind] || FINISHERS.bag; return { name: f[0], scheme: f[1], rest: '', group: kind === 'run' ? 'run' : 'bag', block: 'finish', done: false }; }
 // Quick how-to for each move (tap an exercise to show it). Standard coaching cues, as in the ACE Exercise Library.
 const HOW = {
@@ -637,6 +645,18 @@ const HOW = {
   'Incline cable fly': 'Set the bench at about 30° between low cables. With a slight elbow bend, bring the handles up and together over your upper chest, then open slowly.',
   'Decline push-ups': 'Feet up on the bench, hands on the floor. Lower your chest to the floor with a straight body, then push up. Harder than a regular push-up.',
   'Plate squeeze press': 'Squeeze a weight plate between your palms at chest height. Press it straight out and back, squeezing hard the whole time.',
+  'Steady run': 'Run at a pace where you could hold a conversation. If you can’t talk, slow down. Walking breaks are fine.',
+  'Tempo run': 'Jog easy for 5 minutes, then run at a pace that feels comfortably hard (you can say a few words, not sentences) for 20 minutes, then 5 minutes easy.',
+  'Run intervals': 'Run hard for 3 minutes (breathing heavy but in control), then jog or walk easy for 2 minutes. Repeat 6 times.',
+  'Hill or stair repeats': 'Find a hill or stairs. Go up hard for about 1 minute, then walk back down slowly to recover. Repeat 8 times.',
+  'Heavy bag rounds': 'Wrap your hands and wear gloves. Work the bag for 3 minutes at a steady hard pace, moving your feet, then rest 1 minute. Repeat 8 rounds.',
+  'Bag and rope circuit': 'Hit the bag for 3 minutes, go straight to the jump rope for 2 minutes, then rest 1 minute. Repeat 5 rounds.',
+  'Jump rope intervals': 'Jump fast for 30 seconds, then easy or march in place for 30 seconds. Land softly on the balls of your feet.',
+  'Kettlebell swing intervals': 'At the start of each minute, do 15 hip-hinge kettlebell swings, then rest until the next minute starts. Repeat 10 times.',
+  'Shadowboxing': 'No bag needed. Stay light on your feet with hands up, throwing crisp punches and moving around for 3 minutes. Rest 1 minute between rounds.',
+  'Heavy bag sprints': 'Punch the bag as fast as you can for 30 seconds (straight punches work best), then rest 30 seconds. Keep your hands up.',
+  'Burpee intervals': 'Squat, hands down, jump or step back to a plank, come back in, stand and hop. Keep a steady pace for 30 seconds, then rest 30 seconds.',
+  'Easy walk': 'Walk slowly and breathe easy until your heart rate settles. Shake out your arms and legs.',
   'Heavy bag': 'Wrap your hands and wear gloves. Stay light on your feet with hands up. Mix jabs, crosses, hooks and body shots at a hard but steady pace.',
   'Short run': 'Treadmill or outside. Start easy for the first 2 minutes, then hold a steady pace where you can only say a few words at a time.'
 };
@@ -655,18 +675,28 @@ function fmtLb(n) { return (Math.round(n * 10) / 10) + ' lb'; }
 function pickExercise(group, taken, R, block) {
   const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
   const big = BIG_GROUPS.indexOf(group) >= 0;
-  return { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 90 s–2 min') : '', group: group, block: block, done: false };
+  const it = { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 90 s–2 min') : '', group: group, block: block, done: false };
+  if (pick[2]) it.mins = pick[2]; return it;
 }
 // Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.75 min others),
 // plus a minute to set up and move on.
 function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.75); }
-function itemMinutes(it) { return it.block === 'strength' ? strengthMinutes(it) : it.block === 'finish' ? (it.group === 'run' ? 10 : 11) : it.group === 'cardio' ? 5 : 1.25; }
+function itemMinutes(it) { return it.mins ? it.mins : it.block === 'strength' ? strengthMinutes(it) : it.block === 'finish' ? (it.group === 'run' ? 10 : 11) : it.group === 'cardio' ? 5 : 1.25; }
 function workoutMinutes(w) { return Math.round(w.items.reduce(function (t, it) { return t + itemMinutes(it); }, 0)); }
 // 1 hour: 5 min cardio + 4 mobility drills (about 10 min), 5 strength exercises (about 35-45 min),
 // then a finisher (about 10 min): heavy bag rounds or a short run.
+// Cardio day: same warm-up (leg mobility), a main session (~25-32 min) plus a short second piece (~8-11 min), then an
+// easy walk. About 50-60 min, all counted toward the weekly aerobic guideline (HHS Physical Activity Guidelines).
 function generateWorkout(area, finisher, R) {
-  R = R || Math.random; const plan = WORKOUT_PLAN[area]; const items = []; const taken = () => items.map(function (x) { return x.name; });
+  R = R || Math.random; const items = []; const taken = () => items.map(function (x) { return x.name; });
   items.push({ name: CARDIO[0], scheme: CARDIO[1], rest: '', group: 'cardio', block: 'warm', done: false });
+  if (area === 'Cardio') {
+    for (let i = 0; i < 4; i++) items.push(pickExercise('mobLegs', taken(), R, 'warm'));
+    items.push(pickExercise('cardioMain', taken(), R, 'cardio')); items.push(pickExercise('cardioShort', taken(), R, 'cardio'));
+    items.push({ name: 'Easy walk', scheme: '5 min, let your breathing settle', rest: '', group: 'walk', block: 'cool', mins: 5, done: false });
+    return { area: area, finisher: null, items: items };
+  }
+  const plan = WORKOUT_PLAN[area];
   for (let i = 0; i < 4; i++) items.push(pickExercise(plan.mob, taken(), R, 'warm'));
   plan.str.forEach(function (g) { items.push(pickExercise(g, taken(), R, 'strength')); });
   const kind = finisher === 'run' ? 'run' : 'bag'; items.push(finisherItem(kind));
@@ -1146,7 +1176,7 @@ class Component extends DCLogic {
     const other = this.datedFor(!hw, k);
     if (other.length) out.push({ title: hw ? 'To-dos' : 'Work to-dos', count: k > TODAY ? other.length + ' planned' : other.filter((t) => t.done).length + ' of ' + other.length + ' done', rows: other.map((t) => this.taskRow(t, true)) });
     s.wlog.filter((e) => e.date === k).forEach((e) => {
-      out.push({ title: e.area + ' workout', count: '≈ ' + e.mins + ' min · ' + e.items.length + ' of ' + e.of + ' done', rows: e.items.map((x) => {
+      out.push({ title: workoutTitle(e.area), count: '≈ ' + e.mins + ' min · ' + e.items.length + ' of ' + e.of + ' done', rows: e.items.map((x) => {
         let sub = x.scheme; if (x.w != null) { const last = lastLift(s.lifts, x.name, k); const d = last ? Math.round((x.w - last.w) * 10) / 10 : null;
           sub += ' · ' + fmtLb(x.w) + (d == null ? '' : d > 0 ? ' (▲ ' + fmtLb(d) + ')' : d < 0 ? ' (▼ ' + fmtLb(-d) + ')' : ' (same)'); }
         return row(x.name, sub, true);
@@ -1170,7 +1200,7 @@ class Component extends DCLogic {
     this.setState({ wlog: wlog, workout: Object.assign({}, w, { wid: wid }), wMsg: had ? 'Updated today’s workout in History.' : 'Workout logged to today in History.' });
   }
   swapExercise(i) {
-    const w = this.state.workout; if (!w || w.items[i].group === 'cardio') return;
+    const w = this.state.workout; if (!w || w.items[i].group === 'cardio' || w.items[i].group === 'walk') return;
     if (w.items[i].block === 'finish') { // ↻ on the finisher switches heavy bag <-> run
       const items = w.items.slice(); items[i] = finisherItem(items[i].group === 'run' ? 'bag' : 'run'); this.setState({ wFinisher: items[i].group }); this.setWorkout(Object.assign({}, w, { items: items })); return;
     }
@@ -1199,7 +1229,7 @@ class Component extends DCLogic {
   }
   toggleExercise(i) { const w = this.state.workout; const items = w.items.map(function (x, j) { return j === i ? Object.assign({}, x, { done: !x.done }) : x; }); this.setWorkout(Object.assign({}, w, { items: items })); }
   workoutToToday() {
-    const w = this.state.workout; if (!w) return; const name = w.area + ' workout';
+    const w = this.state.workout; if (!w) return; const name = workoutTitle(w.area);
     if (this.state.tasks.some(function (t) { return t.date === TODAY && t.text === name; })) { this.setState({ wMsg: 'Already on today’s to-dos.' }); return; }
     this.addTask(name, TODAY, null, 'physical'); this.setState({ wMsg: 'Added “' + name + '” to today in Planner.' });
   }
@@ -1680,25 +1710,26 @@ class Component extends DCLogic {
     }
 
     // workout tab
-    const W = s.workout; const BLK = [['warm', 'Warm-up & mobility'], ['strength', 'Strength'], ['finish', 'Finisher']];
+    const W = s.workout; const BLK = [['warm', 'Warm-up & mobility'], ['strength', 'Strength'], ['finish', 'Finisher'], ['cardio', 'Cardio'], ['cool', 'Cool-down']];
     const wv = {
-      areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
+      areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: (a === 'Cardio' ? 'grid-column: 1 / -1; ' : '') + (s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC'), pick: () => this.setState({ wArea: a, wMsg: '' }) })),
+      notCardio: s.wArea !== 'Cardio',
       fins: [['bag', 'Heavy bag'], ['run', 'Short run']].map((f) => ({ name: f[1], selStr: s.wFinisher === f[0] ? 'true' : 'false', style: s.wFinisher === f[0] ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', pick: () => this.setState({ wFinisher: f[0] }) })),
-      generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: (W ? 'Generate New ' : 'Generate ') + s.wArea + ' Workout',
+      generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: (W ? 'Generate New ' : 'Generate ') + (s.wArea === 'Cardio' ? 'Cardio Day' : s.wArea + ' Workout'),
       week: (() => { const wk0 = weekKey(TODAY); const n = (a) => s.wlog.filter((e) => e.area === a && weekKey(e.date) === wk0).length;
         return WORKOUT_AREAS.map((a) => (a === 'Arms/Shoulders' ? 'Arms' : a) + ' ' + n(a)).join(' · '); })(),
-      has: !!W, none: !W, title: W ? W.area + ' workout' : '',
+      has: !!W, none: !W, title: W ? workoutTitle(W.area) : '',
       sub: W ? '≈ ' + workoutMinutes(W) + ' min · ' + W.items.filter((x) => x.done).length + ' of ' + W.items.length + ' done' : '',
       blocks: W ? BLK.map((b) => {
         const rows = []; W.items.forEach((x, i) => { if (x.block !== b[0]) return; rows.push({ name: x.name, scheme: x.scheme + (x.rest ? ' · ' + x.rest : ''), done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
           aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
-          canSwap: x.group !== 'cardio', swap: () => this.swapExercise(i), swapAria: x.block === 'finish' ? (x.group === 'run' ? 'Switch to heavy bag' : 'Switch to a short run') : 'Swap ' + x.name,
+          canSwap: x.group !== 'cardio' && x.group !== 'walk', swap: () => this.swapExercise(i), swapAria: x.block === 'finish' ? (x.group === 'run' ? 'Switch to heavy bag' : 'Switch to a short run') : 'Swap ' + x.name,
           how: HOW[x.name] || '', open: s.wOpen === i, openStr: s.wOpen === i ? 'true' : 'false', infoAria: (s.wOpen === i ? 'Hide how-to: ' : 'How to do: ') + x.name,
           info: () => this.setState({ wOpen: this.state.wOpen === i ? -1 : i }),
           ...this.liftRow(x, i), toggle: () => this.toggleExercise(i) }); });
         const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + itemMinutes(x), 0));
         return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
-      }) : [],
+      }).filter((b) => b.rows.length) : [],
       toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg,
       finish: () => this.finishWorkout(), finLabel: W && s.wlog.some((e) => e.wid === W.wid && e.date === TODAY) ? 'Update Logged Workout' : 'Finish Workout'
     };

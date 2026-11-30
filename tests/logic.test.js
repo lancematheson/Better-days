@@ -399,6 +399,25 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const m = L.migrateNotes(old); ok(m.sections.map((x) => x.name).join() === 'Gift Ideas,General' && m.nextId === 9 && !('workout' in m) && L.migrateNotes(m) === m, 'old preview Workout section is removed');
   const U = new L.Component({}); ok(!U.state.notes.sections.some((x) => x.kind === 'workout'), 'fresh start has no Workout note section');
 }
+// Cardio day: warm-up, main cardio + short piece, easy walk; about an hour; no strength, no weights, no finisher choice.
+{
+  let ok1 = true, lo = 99, hi = 0, why = '';
+  for (let r = 0; r < 300; r++) {
+    const w = L.generateWorkout('Cardio'); const names = w.items.map((x) => x.name); const b = w.items.map((x) => x.block).join();
+    if (b !== 'warm,warm,warm,warm,warm,cardio,cardio,cool' || new Set(names).size !== names.length || w.items.some((x) => !L.HOW[x.name]) || w.items[5].group !== 'cardioMain' || w.items[6].group !== 'cardioShort') { ok1 = false; why = why || b; }
+    const m = L.workoutMinutes(w); lo = Math.min(lo, m); hi = Math.max(hi, m);
+  }
+  ok(ok1, '300 cardio days: right blocks, no repeats, all have how-tos ' + why); ok(lo >= 45 && hi <= 62, 'cardio day is about an hour (' + lo + '–' + hi + ' min)');
+  const T = new L.Component({}); T.state.workout = null; T.state.wlog = []; T.state.tasks = []; T.state.nextId = 1; T.state.tab = 'workout';
+  let v = T.renderVals().wv; ok(v.areas.length === 5 && v.areas[4].name === 'Cardio' && /grid-column/.test(v.areas[4].style), 'Cardio is a fifth choice, full width');
+  v.areas[4].pick(); v = T.renderVals().wv; ok(!v.notCardio && v.genLabel === 'Generate Cardio Day', 'no finisher choice on cardio day');
+  v.generate(); v = T.renderVals().wv;
+  ok(v.title === 'Cardio day' && v.blocks.map((b) => b.title + ':' + b.rows.length).join() === 'Warm-up & mobility:5,Cardio:2,Cool-down:1', 'cardio day blocks: ' + v.blocks.map((b) => b.title).join());
+  ok(v.blocks[1].rows.every((r) => r.canSwap && !r.hasLift) && !v.blocks[2].rows[0].canSwap, 'cardio pieces swap, walk fixed, no weight boxes');
+  const g0 = T.state.workout.items[5].group; v.blocks[1].rows[0].swap(); ok(T.state.workout.items[5].group === g0 && T.state.workout.items[5].block === 'cardio', 'swap keeps it a main session');
+  T.renderVals().wv.blocks[1].rows[0].toggle(); T.renderVals().wv.finish(); ok(T.state.wlog[0].area === 'Cardio' && /Cardio 1$/.test(T.renderVals().wv.week), 'cardio day logs and counts this week');
+  T.renderVals().wv.toToday(); ok(T.state.tasks[0].text === 'Cardio day' && T.state.tasks[0].pillar === 'physical', 'adds "Cardio day" to today');
+}
 // Layout: 4 tabs, check-in from Summary, Notes inside Planner; Finish Workout logs to History with everything done that day.
 {
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.work = []; T.state.nextId = 1; T.state.workout = null; T.state.wlog = []; T.state.lifts = {}; T.state.days = {};
@@ -420,10 +439,10 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(T.state.wlog.length === 1 && T.state.wlog[0].items.length === 3 && /Updated/.test(T.state.wMsg), 'finishing again updates the same entry');
   T.renderVals().wv.generate(); T.renderVals().wv.blocks[0].rows[0].toggle(); T.renderVals().wv.finish(); ok(T.state.wlog.length === 2, 'a second workout the same day is its own entry');
   T.state.wlog.push({ wid: 9, date: L.addDays(L.getToday(), -8), area: 'Back', mins: 50, of: 11, items: [] });
-  ok(T.renderVals().wv.week === 'Back 2 · Chest 0 · Legs 0 · Arms 0', 'this week tally counts logged workouts per area (Mon–Sun): ' + T.renderVals().wv.week); T.state.wlog.pop();
+  ok(T.renderVals().wv.week === 'Back 2 · Chest 0 · Legs 0 · Arms 0 · Cardio 0', 'this week tally counts logged workouts per area (Mon–Sun): ' + T.renderVals().wv.week); T.state.wlog.pop();
   T.state.tab = 'history'; T.state.hMode = 'personal'; T.state.sel = L.getToday(); const sh = T.renderVals().sheet;
   const titles = sh.more.map((m) => m.title);
-  ok(sh.tasks.length === 1 && titles[0] === 'Work to-dos' && titles.filter((t) => / workout$/.test(t)).length === 2 && titles[titles.length - 1] === 'Notes', 'History day lists to-dos, work to-dos, workouts and notes: ' + titles.join(' | '));
+  ok(sh.tasks.length === 1 && titles[0] === 'Work to-dos' && titles.filter((t) => / workout$|^Cardio day$/.test(t)).length === 2 && titles[titles.length - 1] === 'Notes', 'History day lists to-dos, work to-dos, workouts and notes: ' + titles.join(' | '));
   const wk = sh.more[1]; ok(/^≈ \d+ min · 3 of 11 done$/.test(wk.count) && wk.rows[1].sub.endsWith('· 110 lb (▲ 10 lb)'), 'logged workout shows exercises, weight and change');
   const notesSec = sh.more[sh.more.length - 1]; ok(notesSec.rows.map((r) => r.text + ':' + r.sub).join() === 'Eggs:Added to Grocery List,Milk:Added to Grocery List,Milk:Checked off in Grocery List', 'notes activity for that day');
   T.state.hMode = 'work'; ok(T.renderVals().sheet.more[0].title === 'To-dos', 'in Work mode the personal list shows as the extra');

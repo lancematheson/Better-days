@@ -885,7 +885,7 @@
   <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
     <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">1 hour · mobility + strength</span>
     <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Workout</h1>
-    <span style="font-size: 13px; color: #98989F; margin-top: 4px">This week: {{wv.week}} · aim to work each area 2 days a week</span>
+    <span style="font-size: 13px; color: #98989F; margin-top: 4px">This week: {{wv.week}} · plan: each once a week</span>
   </div>
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="group" aria-label="Area">
@@ -893,6 +893,7 @@
         <button onClick="{{o.pick}}" aria-pressed="{{o.selStr}}" style="min-height: 44px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; {{o.style}}">{{o.name}}</button>
       </sc-for>
     </div>
+    <sc-if value="{{wv.notCardio}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px">
       <span style="font-size: 15px; color: #FFFFFF">Finish with</span>
       <div style="display: flex; background: #2C2C2E; border-radius: 10px; padding: 2px" role="group" aria-label="Finisher">
@@ -901,6 +902,7 @@
         </sc-for>
       </div>
     </div>
+    </sc-if>
     <button onClick="{{wv.generate}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{wv.genLabel}}</button>
   </div>
   <sc-if value="{{wv.none}}" hint-placeholder-val="{{false}}">
@@ -951,7 +953,7 @@
   </sc-if>
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
     <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
-    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps and loads follow the American College of Sports Medicine’s 2026 resistance training guidelines: train every major muscle group at least 2 days a week, about 10+ hard sets per muscle a week, and end each set with 1–3 reps left (going to failure isn’t needed). Rest times follow a 2024 review of rest between sets. The warm-up is dynamic stretching only, per a 2024 stretching review. The bag or run finisher counts toward the U.S. guideline of 75–150 minutes of vigorous cardio a week.</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps and loads follow the American College of Sports Medicine’s 2026 resistance training guidelines: train every major muscle group at least 2 days a week, about 10+ hard sets per muscle a week, and end each set with 1–3 reps left (going to failure isn’t needed). Rest times follow a 2024 review of rest between sets. The warm-up is dynamic stretching only, per a 2024 stretching review. The finisher and cardio day count toward the U.S. guideline of 150–300 minutes of moderate or 75–150 minutes of vigorous cardio a week.</span>
     <a href="https://doi.org/10.1249/MSS.0000000000003897" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM position stand: resistance training (2026)</a>
     <a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: 5 things to know (2026 summary)</a>
     <a href="https://pubmed.ncbi.nlm.nih.gov/39205815/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Singer et al.: rest between sets (2024)</a>

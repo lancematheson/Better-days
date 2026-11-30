@@ -173,8 +173,15 @@ from Summary) and Notes moved into Planner.
    replaces that entry; a newly generated workout the same day is a separate entry. Kept in `wlog` [{ wid, date, area,
    mins, of, items: [{ name, scheme, block, w }] }]; Delete All Data clears it.
    **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
-   **This week** line under the title: logged workouts per area this week (Mon–Sun) from `wlog`, e.g. "Back 1 · Chest 0 ·
-   Legs 0 · Arms 0 · aim to work each area 2 days a week" (ACSM 2026: every major muscle group at least 2 days a week).
+   **Lance's week** (Nov 2026): each strength area **once a week** plus **one cardio-only day**. The **This week** line
+   under the title counts logged workouts this week (Mon–Sun) from `wlog`: "Back 1 · Chest 0 · Legs 0 · Arms 0 · Cardio 0 ·
+   plan: each once a week". (ACSM 2026 says each major muscle group at least 2 days a week; Lance chose once a week per area.)
+   **Cardio** is a fifth, full-width choice under the four areas ("Generate Cardio Day"; the Finish-with choice is hidden).
+   A cardio day = the same warm-up (easy cardio + 4 leg mobility drills, ~10 min) → **Cardio** block: one main session
+   (~26–32 min: Steady run, Tempo run, Run intervals, Hill or stair repeats, Heavy bag rounds, Bag and rope circuit) + one
+   short piece (~8–11 min: Jump rope intervals, Kettlebell swing intervals, Shadowboxing, Heavy bag sprints, Burpee
+   intervals) → **Cool-down**: Easy walk 5 min. About 50–60 min. ↻ swaps within main or short; the walk is fixed; no weight
+   boxes. Each has a how-to. Logs and shows in History as "Cardio day"; Add to Today adds "Cardio day".
    **Sources card** (built-in library; nothing is fetched). Updated Nov 2026 to recent sources only, at Lance's request:
    - ACSM position stand, *Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in
      Healthy Adults: An Overview of Reviews*, Med Sci Sports Exerc 2026;58(4):851–872, doi 10.1249/MSS.0000000000003897
