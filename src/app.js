@@ -660,6 +660,12 @@ function makeLifts() {
   w.items.filter(function (x) { return x.block === 'strength'; }).forEach(function (x, i) { L = logLift(L, x.name, addDays(TODAY, -7), base[i]); L = logLift(L, x.name, addDays(TODAY, -14), base[i] - 10); });
   return L;
 }
+// Sample logged workout a week ago (matches makeLifts), so History shows one in the preview.
+function makeWlog() {
+  const w = generateWorkout('Back', 'bag', rng(7)); const base = [185, 135, 100, 90, 70]; let i = 0;
+  const items = w.items.map(function (x) { return { name: x.name, scheme: x.scheme, block: x.block, w: x.block === 'strength' ? base[i++] : null }; });
+  return [{ wid: 1, date: addDays(TODAY, -7), area: 'Back', mins: workoutMinutes(w), of: items.length, items: items }];
+}
 function makeNotes() {
   const n = defaultNotes(); let id = 10;
   const add = (sid, text, extra) => n.items.push(Object.assign({ id: id++, sid: sid, text: text, detail: '', done: false, who: '', price: null }, extra || {}));
@@ -787,7 +793,7 @@ class Component extends DCLogic {
     // Preview builds (window.BD_DEMO) start with sample data so every screen has something to show.
     if (!SAVED && typeof window !== 'undefined' && window.BD_DEMO) {
       START = addDays(TODAY, -60); // sample data runs up to yesterday
-      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
+      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), wlog: makeWlog(), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
     }
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
