@@ -443,6 +443,16 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(!clash, 'an item is always in the same aisle across both books ' + clash);
   const cs = DB.find((r) => r.page === 9); ok(cs.name === 'Crispy Chicken Sandwiches' && cs.serves === 2 && cs.cal === 440 && cs.ing[0][0] === 'Chicken breast' && cs.ing[0][1] === 12, 'p. 9 matches the book (12 oz chicken, 2 sandwiches, 440 cal)');
   const tc = DB.find((r) => r.page === 40); ok(tc.serves === 3 && tc.cal === 684, 'tacos: 6 at 342 cal = 3 dinners of 684');
+  // every spice, sauce and oil the book measures carries its amount (in tbsp); only "to taste" items are left blank
+  const cm = DB.find((r) => r.page === 65); const gc = (n) => cm.ing.find((x) => x[0] === n) || [];
+  ok(gc('Olive oil')[1] === 1.33 && gc('Red wine vinegar')[1] === 3 && gc('Soy sauce')[1] === 0.67 && gc('Worcestershire')[1] === 0.33 && gc('Oregano')[1] === 0.25 && gc('Salt')[2] === 'tbsp' && gc('Honey')[1] === 0.5, 'p. 65 chimichurri: oil, vinegar, soy, Worcestershire, oregano, salt and honey all measured');
+  const meas = (B) => B.reduce((a, r) => a + r.ing.filter((g) => g[3] === 'Pantry' && g[2]).length, 0);
+  ok(meas(DB) > 200 && meas(PB) > 350, 'pantry items measured: ' + meas(DB) + ' in dinners, ' + meas(PB) + ' in meal prep');
+  ok(L.fmtAmt(0.17, 'tbsp') === '½ tsp' && L.fmtAmt(0.33, 'tbsp') === '1 tsp' && L.fmtAmt(0.67, 'tbsp') === '2 tsp' && L.fmtAmt(1.33, 'tbsp') === '1½ Tbsp' && L.fmtAmt(3, 'tbsp') === '3 Tbsp' && L.fmtAmt(6, 'tbsp') === '½ cup' && L.fmtAmt(0.04, 'tbsp') === '¼ tsp' && L.fmtAmt(0.0625, 'cup') === '1 Tbsp' && L.fmtAmt(0.125, 'cup') === '2 Tbsp' && L.fmtAmt(0.063, 'cup') === '1 Tbsp', 'spoon amounts: tsp under 1 Tbsp, Tbsp under ¼ cup (small cup amounts too), then cups');
+  const qp = PB.find((r) => r.page === 23).ing.find((x) => x[0] === 'Salt'); ok(qp && qp[1] === 1 && qp[2] === 'tbsp', 'p. 23 meal prep: 1 Tbsp salt is counted');
+  { const sp = { people: 2, dinner: ['og65', 'og74'], prep: [], have: {} }; const gl = L.groceryList(sp); const salt = gl.filter((x) => x.name === 'Salt');
+    // 65: 1 tsp salt for 2; 74: ¾ Tbsp for 2 (serves 2) -> 1 tsp + 2¼ tsp = 3¼ tsp -> rounds up to 1½ Tbsp
+    ok(salt.length === 1 && L.fmtAmt(salt[0].qty, salt[0].unit) === '1½ Tbsp', 'salt from two dinners is one line: ' + salt.map((x) => L.fmtAmt(x.qty, x.unit)).join(' + ')); }
   const saved = PB.splice(0, PB.length), savedD = DB.splice(0, DB.length); // the tests below use small made-up books
   const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
   ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');

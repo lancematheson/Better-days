@@ -226,7 +226,7 @@ from Summary) and Notes moved into Planner.
      Each row: ☆/★ favorite (kept in `food.fav`, shared by both books), name ⓘ, "p. N · cal, protein · makes N", and Pick /
      Add (or "✓ This week" / "✓ Added", tap to undo). Tap a recipe for its ingredient list, **scaled like the grocery list** ("Amounts for 5 portions (recipe makes 10)" using
      this week's portion count, 5 until one is picked; dinners "Amounts for 1 person (recipe serves 2)"; rounded up to
-     what you'd buy; spices "to taste") and "Cook from the book: [book], p. N". Inside, **Remove from my list** hides a recipe Lance won't use (kept in `food.hidden`; also unpicks it if picked; never suggested); hidden ones wait in a closed **Hidden** group at the bottom with **Bring back to my list**. (The books' instructions are not copied into the app,
+     what you'd buy; spices and sauces in tsp/Tbsp from the book; unmeasured ones "to taste") and "Cook from the book: [book], p. N". Inside, **Remove from my list** hides a recipe Lance won't use (kept in `food.hidden`; also unpicks it if picked; never suggested); hidden ones wait in a closed **Hidden** group at the bottom with **Bring back to my list**. (The books' instructions are not copied into the app,
      whose code is public; see §10 for the private-file idea.)
    - **Prep:** **one meal prep a week** covers the lunches (Lance, Nov 2026). The chosen card ("This week's meal prep ·
      covers your lunches") shows name, "Stealth Health · p. N · recipe makes N", ✕ (skip this week) and **Make − N
@@ -237,8 +237,10 @@ from Summary) and Notes moved into Planner.
      book's separate Proteins section (pp. 90–118) isn't included. Ingredient amounts were read from the PDF by
      `tools/cookbook.py` and turned into shopping units: meat, cheese, pasta and yogurt in oz; rice, milk and broth in
      cups (rice dry); produce, cans, slices and bunches as counts; a few chipotle peppers = one can; herbs = one bunch;
-     per-sandwich/per-bowl items × servings; "OR" alternatives left out; spices and sauces listed with no amount
-     ("check you have"; salt, pepper and water left out). Similar names are merged (e.g. any 0% Greek yogurt or skyr,
+     per-sandwich/per-bowl items × servings; "OR" alternatives left out; spices, sauces and oils keep the book's spoon
+     amount (stored in tbsp: tsp ÷ 3, cups × 16, grams-only ÷ 15; "1 tsp each: a, b" gives each one 1 tsp; packets, bay
+     leaves and sprigs as counts), salt and pepper included when measured; only "to taste" items have no amount; water
+     left out. Similar names are merged (e.g. any 0% Greek yogurt or skyr,
      any Parmigiano). (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
    - **Dinners:** from **The Original Stealth Health Cookbook** (Tom Walsh), sent by Lance (Nov 2026; the 14 dinners
@@ -247,7 +249,9 @@ from Summary) and Notes moved into Planner.
      tostadas, chicken salad, loaded fries). Left out: breakfasts, dips, sauces, desserts, oats, the burritos (as for meal
      prep) and the plain honey chipotle chicken (the sandwich's filling). The book is scanned images: nutrition and
      ingredient lists were read from the pages (the app's own text reader plus checking each page) and written into
-     `DINNER_BOOK` in shopping units for the whole recipe. `serves` = dinners it makes (the book's count; for small
+     `DINNER_BOOK` in shopping units for the whole recipe. Every sauce, oil, vinegar, spice and seasoning the page
+     measures has its amount, including sub-recipes like the chimichurri on p. 65 (Lance, Nov 2026: "make sure all
+     ingredients are being counted"); only "to taste" / "season with" items have none. `serves` = dinners it makes (the book's count; for small
      pieces, how many people the batch feeds: 6 tacos → 3, mini pizzas → 1, 12 tenders → 2, 3 tostadas → 1), with
      calories and protein per dinner. Jars (pickles, roasted peppers, pickled jalapeños, pepperoncini) and the corn
      flakes box count once per week on the list; amounts under 1 oz show as 1 oz. Entries can also take a website
@@ -258,9 +262,12 @@ from Summary) and Notes moved into Planner.
      with Add, then the directory. Up to **7** dinners; at 7 the Add buttons show "7 picked". (`planDinners` remains for
      tests and the preview's sample week.), green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
    - **Grocery List:** dinners × people ÷ serves + prep × portions ÷ serves, rounded up to what you'd buy (cups to the next
-     ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; pantry staples "check you have"),
-     grouped by aisle (Produce, Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry), A–Z. Tap an
-     item to put it in the cart. **I have it** (not on pantry staples) takes it off this list into a **You already have**
+     ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; spoon amounts as tsp under 1 Tbsp (¼ tsp steps under 1 tsp, then ½), Tbsp
+     in ½ steps under ¼ cup, then cups; cup amounts under ¼ cup also show in Tbsp; unmeasured "to taste" items "check you
+     have"). Spoon, cup and to-taste rows of the same item add up as one line (salt from three recipes is one total).
+     Grouped by aisle (Produce, Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry, headed
+     "Pantry: spices, sauces & oils"), A–Z. Pantry items don't count toward "shares ingredients" suggestions. Tap an
+     item to put it in the cart. **I have it** (on anything with an amount) takes it off this list into a **You already have**
      card (Undo puts it back and forgets it) and remembers it with today's date. Next time a plan needs a remembered
      item, it shows first in an orange **Still have these?** card ("You had this on [date] · need N") with **Have it**
      (confirms, refreshes the date) or **Need it** (back on the list, forgotten). Header "N to buy · n in the cart · N

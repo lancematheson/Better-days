@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """One-off helper that read the Stealth Health cookbook PDF into the app's PREP_BOOK (Nov 2026).
 Step 1 (extract): pdftotext -f 23 -l 88 -bbox BOOK.pdf meals.html; python3 tools/cookbook.py extract meals.html meals.json
-Step 2 (parse):   python3 tools/cookbook.py parse meals.json prep.json   -> recipes with shopping amounts
+Step 2 (parse):   python3 tools/cookbook.py parse meals.json prep.json   -> recipes with shopping amounts (spices,
+                  sauces and oils keep their spoon amounts in tbsp; packets, bay leaves and sprigs are counted)
 The output was pasted into src/app.js as PREP_BOOK. Only names, pages, servings, calories, protein and ingredient
 amounts are kept; recipe methods are not copied."""
 import sys
 
 def extract(argv):
-    sys.argv=['x']+argv
     import re, json, sys, html
+    sys.argv=['x']+argv
     s=open(sys.argv[1]).read()
     pages=re.findall(r'<page width="[\d.]+" height="[\d.]+">(.*?)</page>',s,re.S)
     out=[]
@@ -52,10 +53,10 @@ def extract(argv):
     for o in out: print(o['page'],o.get('makes'),o['title'][:50],'|',o.get('macro','')[:70], o.get('err',''))
 
 def parse(argv):
-    sys.argv=['x']+argv
     import json, re, sys, math
+    sys.argv=['x']+argv
     m=json.load(open(sys.argv[1]))
-    SKIP_PAGES={27,52,60,70,72,76}  # burritos (Lance: ignore)
+    SKIP_PAGES={27,52,60,70,72,76} if len(sys.argv) < 4 else set()  # slow cooker book: burritos (Lance: ignore); other books pick pages before parsing
     FR={'½':.5,'⅓':1/3,'⅔':2/3,'¼':.25,'¾':.75,'⅛':.125}
     def num(t):
         t=t.replace('~','').strip(); tot=0; ok=False
@@ -69,7 +70,35 @@ def parse(argv):
     # ---- canonical grocery items: (regex on lowercased raw name, name, aisle, unit, grams per that unit (None = count), cup grams for cup->unit)
     C=[
      # pantry staples (just check you have)
-     (r'\bsalt\b|black pepper|^pepper$|cayenne|paprika|cumin|oregano|chili powder|garlic powder|onion powder|seasoning|chili flakes|red pepper flakes|crushed red pepper|thyme|rosemary|cinnamon|bay lea|bouillon|curry powder|garam masala|turmeric|coriander|nutmeg|cornstarch|corn starch|baking soda|\bsugar\b|sweetener|\bwater\b|\boil\b|vinegar|soy sauce|honey|maple syrup|mirin|worcestershire|fish sauce|oyster sauce|sriracha|hot sauce|ketchup|mustard|mayo|tomato paste|miso|gochujang|chili crisp|harissa|curry paste|garlic paste|ginger paste|garlic pur|ginger pur|nutritional yeast|sesame seeds|pesto|relish|ponzu|marmalade|adobo sauce|chili garlic sauce|pasta water|spice blend|chile de arbol|guajillo|cheddar powder|jalape[ñn]o brine','*','Pantry','',None),
+     (r'\bsalt\b|black pepper|^pepper$|cayenne|paprika|cumin|oregano|chili powder|garlic powder|onion powder|seasoning|chili flakes|red pepper flakes|crushed red pepper|thyme|rosemary|cinnamon|bay lea|bouillon|curry powder|garam masala|turmeric|coriander|nutmeg|cornstarch|corn starch|baking soda|\bsugar\b|sweetener|\bwater\b|\boil\b|vinegar|soy sauce|honey|maple syrup|mirin|worcestershire|fish sauce|oyster sauce|sriracha|hot sauce|ketchup|mustard|mayo|tomato paste|miso|gochujang|chili crisp|harissa|curry paste|garlic paste|ginger paste|garlic pur|ginger pur|nutritional yeast|sesame seeds|pesto|relish|ponzu|marmalade|adobo sauce|chili garlic sauce|pasta water|spice blend|chile de arbol|guajillo|cheddar powder|jalape[ñn]o brine|\\bflour\\b|ranch\\b|chimichurri|truffle|everything bagel|cajun|old bay|lemon pepper|hot honey|furikake|sesame|ponzu','*','Pantry','',None),
+     # dinner-book extras (breads, wraps, deli, seafood)
+     (r'\bbuns?\b|slider rolls|hawaiian rolls','Buns (brioche or burger)','Bread & grains','each',None),
+     (r'english muffin','English muffins','Bread & grains','each',None),
+     (r'tortilla','Tortillas','Bread & grains','each',None),
+     (r'flatbread|naan|pita|lavash','Flatbreads','Bread & grains','each',None),
+     (r'pizza (crust|dough)|crust','Pizza crust','Bread & grains','each',None),
+     (r'sourdough|bread slice|slices? of bread|\bbread\b|sub roll|baguette|ciabatta','Bread (sandwich, sub or sourdough)','Bread & grains','each',None,{'slice':1}),
+     (r'corn ?flakes','Corn flakes','Canned & dry','oz',28.35,{'cup':28}),
+     (r'panko|bread ?crumbs','Panko breadcrumbs','Canned & dry','oz',28.35,{'cup':60}),
+     (r'pickle juice|pickles?\b','Pickles (jar)','Canned & dry','each',None,{'cup':0,'tbsp':0,'oz':0,'slice':0}),
+     (r'\bham\b','Deli ham','Meat & seafood','oz',28.35),
+     (r'turkey(?! bacon| pepperoni)|ground turkey','Ground turkey','Meat & seafood','oz',28.35),
+     (r'sausage','Chicken sausage','Meat & seafood','oz',28.35),
+     (r'\bwings\b','Chicken wings','Meat & seafood','oz',28.35),
+     (r'tenderloin|tenders','Chicken breast','Meat & seafood','oz',28.35),
+     (r'tuna','Sushi-grade tuna','Meat & seafood','oz',28.35),
+     (r'shrimp','Shrimp','Meat & seafood','oz',28.35),
+     (r'swiss','Swiss cheese','Dairy & eggs','slice',None,{'oz':1}),
+     (r'pepper ?jack|monterey','Pepper jack','Dairy & eggs','oz',28.35,{'cup':113}),
+     (r'heavy cream|half and half','Heavy cream','Dairy & eggs','cup',240),
+     (r'grits','Grits','Bread & grains','cup',160),
+     (r'marinara|pizza sauce','Marinara or pizza sauce','Canned & dry','cup',245),
+     (r'lettuce|romaine|mixed greens|arugula','Lettuce or greens','Produce','each',None,{'cup':0.2,'oz':0.15}),
+     (r'edamame','Frozen edamame','Frozen','cup',150),
+     (r'mango','Mangoes','Produce','each',None),
+     (r'nori|seaweed','Nori sheets','Canned & dry','each',None),
+     (r'cauliflower','Cauliflower','Produce','each',None),
+     (r'zucchini','Zucchini','Produce','each',None),
      # meat
      (r'chicken breast','Chicken breast','Meat & seafood','oz',28.35),
      (r'ground chicken','Ground chicken','Meat & seafood','oz',28.35),
@@ -236,13 +265,16 @@ def parse(argv):
                 raw[-1]=(raw[-1][:-1] if raw[-1].endswith('-') else raw[-1]+' ')+ln; continue
             raw.append(ln)
         items={}
-        def pantry(raw):
+        def pantry(raw,tb=0,cu=None):
             n=re.sub(r'\(.*?\)|\*','',raw); n=re.sub(r'^(of |a |an )','',n.strip(),flags=re.I)
             n=re.sub(r'\b(to taste|for garnish|optional|or to taste|as needed|post-cook mix)\b','',n,flags=re.I).strip(' ,.&-')
-            if not n or re.search(r'^(salt|pepper|black pepper|water|cold water|pasta water|ice|salt and pepper|salt & pepper|coarse salt|fine grain salt|ground black pepper|bone broth or water)$|^(salt|pepper)[,/ &]',n,re.I): return
+            if not n or re.search(r'^(water|cold water|pasta water|ice|bone broth or water)$',n,re.I): return
+            if not tb and re.search(r'^(salt|pepper|black pepper|salt and pepper|salt & pepper|coarse salt|fine grain salt|ground black pepper)$|^(salt|pepper)[,/ &]',n,re.I): return
             for part in ([n] if not re.search(r',| & | and |/',n) else re.split(r',| & | and |/',n)):
                 part=part.strip(' .'); 
-                if not part or re.search(r'^(salt|pepper|black pepper|water)$',part,re.I): continue
+                if not part or re.search(r'^water$',part,re.I) or (not tb and re.search(r'^(salt|pepper|black pepper)$',part,re.I)): continue
+                if re.search(r'^(coarse |fine grain |kosher |sea )?salt$',part,re.I): part='Salt'
+                if re.search(r'^(ground )?(black )?pepper$',part,re.I): part='Black pepper'
                 part=re.sub(r'^(each:|dash|ground|dried|powdered|fresh|toasted|premium|seasoned)\s+','',part.strip(),flags=re.I)
                 part=re.sub(r'^(each:|dash|ground|dried|powdered|fresh)\s+','',part,flags=re.I).strip()
                 low=part.lower()
@@ -253,9 +285,11 @@ def parse(argv):
                     (r'bbq sauce','Sugar-free BBQ sauce'),(r'kinder','Kinder’s brown butter garlic seasoning'),(r'^(1% milk salt|sugar-free|spice blend|pasta water.*|chives)$','')]
                 for pat,nm in PM:
                     if re.search(pat,low): part=nm; break
-                if not part or re.search(r'^(salt|black pepper|pepper)$',part,re.I): continue
+                if not part: continue
                 part=part[:1].upper()+part[1:].lower() if not re.search(r'[A-Z]{2}|’',part[1:]) else part[:1].upper()+part[1:]; k=part
-                if k not in items: items[k]=[k,0,'','Pantry']
+                if k not in items: items[k]=[k,0,'tbsp','Pantry']
+                if cu: items[k][2]=cu
+                items[k][1]+=tb
         def add(row,amt,raw=''):
             k=row[1] if row[1]!='*' else None
             if not k: pantry(raw); return
@@ -293,7 +327,12 @@ def parse(argv):
             if re.search(r'\bcan of\b|\bcans? (crushed|fire|of)\b',name,re.I) and u in ('oz','each',None): u='can'; q=q if u=='each' and q else 1
             row=canon(name)
             if not row: unknown.add(('??',L,'')); continue
-            if row[1]=='*': pantry(name); continue
+            if row[1]=='*':
+                tb={'tsp':(q or 0)/3,'tbsp':q or 0,'cup':(q or 0)*16}.get(u,0) if q else 0
+                if not tb and grams and u is None: tb=grams/15
+                cu=None
+                if q and u in ('packet','each'): tb=q; cu='packet' if u=='packet' else 'sprig' if re.search(r'sprig',L,re.I) else 'each'
+                pantry(name,tb*mult,cu); continue
             if q is None and grams is None: add(row,1 if row[3] in ('bunch','each','can') else 0); continue
             amt=toUnit(row,grams,q,u)*mult
             if row[1].startswith('Chipotle'): amt=1 if not (u=='can' and q and q>1) else q   # a few peppers = one can
