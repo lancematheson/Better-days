@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -485,6 +485,36 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     C.editRecipe(mine[0].id); C.patchR({ kind: 'prep' }); C.saveRecipe(); ok(!C.state.food.dinner && PB.some((r) => r.id === mine[0].id) && !DB.some((r) => r.id === mine[0].id), 'switching it to meal prep moves it and unpicks the dinner');
     C.editRecipe(mine[0].id); C.deleteRecipe(); ok(C.state.food.mine.length === 1, 'delete asks first'); C.deleteRecipe(); ok(C.state.food.mine.length === 0 && !PB.some((r) => r.mine), 'second tap deletes');
     C.openRecipe('dinner'); C.saveRecipe(); ok(/name/.test(C.state.rAdd.err), 'needs a name and ingredients'); L.syncMine([]); }
+  // workouts: edit today's workout and my exercise list
+  { const W = new L.Component({}); W.state.tab = 'workout'; W.state.wArea = 'Back'; W.state.wFinisher = 'bag';
+    // remove Deadlift and Rack pull from future workouts: only Romanian deadlift is left for the hinge spot
+    W.toggleOff('backHinge', 'Deadlift'); W.toggleOff('backHinge', 'Rack pull');
+    let okGen = true; for (let r = 0; r < 60; r++) { W.genWorkout(); const h = W.state.workout.items.find((x) => x.group === 'backHinge'); if (!h || h.name !== 'Romanian deadlift') okGen = false; }
+    ok(okGen, 'removed exercises are never picked (60 Back workouts all use Romanian deadlift)');
+    W.toggleOff('backHinge', 'Romanian deadlift'); ok(L.exPool('backHinge', W.state.wx).length === 1 && /at least one/.test(W.state.wlMsg), 'the last exercise in a part can’t be removed');
+    W.toggleOff('backHinge', 'Deadlift'); ok(L.exPool('backHinge', W.state.wx).length === 2, 'Bring back puts it back in use');
+    // my own exercise joins the list and can be swapped in
+    W.setState({ wList: { area: 'Back', addG: 'backIso', name: 'Band lat pulldown', scheme: '3 × 15', how: 'Kneel, pull the band to your chest.' } }); W.saveMyExercise();
+    ok(L.exPool('backIso', W.state.wx).some((x) => x[0] === 'Band lat pulldown') && !W.state.wList.addG, 'my exercise saved to its list');
+    W.setState({ wList: { area: 'Back', addG: 'backIso', name: 'band lat pulldown', scheme: '' } }); W.saveMyExercise(); ok(/already/.test(W.state.wlMsg) && W.state.wx.mine.length === 1, 'no duplicates');
+    let seen = false; for (let r = 0; r < 80 && !seen; r++) { W.genWorkout(); seen = W.state.workout.items.some((x) => x.name === 'Band lat pulldown'); } ok(seen, 'my exercise shows up in generated workouts');
+    W.state.wList = null; W.state.wOpen = -1; W.genWorkout(); const n0 = W.state.workout.items.length; const v = W.renderVals();
+    ok(v.wv.openAdd && v.wv.openList && v.wv.blocks[0].rows[0].canRemove, 'workout has Add exercise, Edit exercise list and remove');
+    // add one from the list: it goes at the end of strength, before the finisher
+    W.state.wAdd = { name: '', scheme: '' }; const wa = W.renderVals().wa; ok(wa.open && wa.groups.length === 6 && wa.groups[0].label === 'Warm-up & mobility', 'add sheet lists the area’s warm-up and 5 strength parts');
+    const row = wa.groups[1].rows[0]; row.add(); let it = W.state.workout.items; const idx = it.findIndex((x) => x.name === row.name);
+    ok(it.length === n0 + 1 && it[idx].block === 'strength' && it[idx + 1].block === 'finish' && !W.state.wAdd, 'added exercise goes at the end of strength');
+    W.state.wAdd = { name: 'Sled push', scheme: '' }; W.renderVals().wa.addOwn(); it = W.state.workout.items; const sp = it.find((x) => x.name === 'Sled push');
+    ok(sp && sp.group === 'custom' && sp.scheme === '3 × 10' && sp.block === 'strength', 'typed exercise added to today (3 × 10 if no sets given)');
+    const r2 = W.renderVals().wv.blocks.find((b) => b.title === 'Strength').rows.find((x) => x.name === 'Sled push'); ok(r2.hasLift && !r2.canSwap && r2.how === 'Your own exercise.', 'typed one: weight box, no swap');
+    W.removeExercise(it.indexOf(sp)); ok(!W.state.workout.items.some((x) => x.name === 'Sled push') && W.state.workout.items.length === n0 + 1, 'remove from today');
+    W.state.wOpen = 0; const firstName = W.state.workout.items[0].name; W.renderVals().wv.blocks[0].rows[0].remove(); ok(W.state.workout.items[0].name !== firstName && W.state.wOpen === -1, 'remove from the how-to panel');
+    // the list sheet
+    W.state.wList = { area: 'Legs', addG: null }; const wl = W.renderVals().wl; ok(wl.open && wl.groups.length === 6 && wl.groups[1].label === 'Squat (quads)' && wl.areas.length === 5, 'list sheet: each part of the Legs workout');
+    W.state.wList = { area: 'Back', addG: null }; const bh = W.renderVals().wl.groups.find((g) => g.label.indexOf('Hinge') === 0); ok(bh.rows.find((r) => r.name === 'Rack pull').off && bh.rows.find((r) => r.name === 'Rack pull').actLabel === 'Bring back', 'removed ones show Bring back');
+    const mineRow = W.renderVals().wl.groups.find((g) => g.label === 'Lats and rear delts').rows.find((r) => r.mine); mineRow.act(); ok(W.state.wx.mine.length === 0, 'delete my exercise');
+    // saved and loaded
+    const saved2 = JSON.parse(JSON.stringify({ wx: W.state.wx })); ok(saved2.wx.off['backHinge|Rack pull'] === true, 'exercise list choices are saved'); }
   const saved = PB.splice(0, PB.length), savedD = DB.splice(0, DB.length); // the tests below use small made-up books
   const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
   ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');

@@ -552,6 +552,23 @@ const EXERCISES = {
   biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 10–12'], ['Incline dumbbell curl', '3 × 10'], ['Concentration curl', '3 × 10 each arm']],
   triceps: [['Cable triceps pushdown', '3 × 10–12'], ['Overhead cable triceps extension', '3 × 10–12'], ['Skull crushers', '3 × 8–10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 10–15']]
 };
+// What each list is for, as shown in Edit exercise list (Lance, Nov 2026: add or remove exercises).
+const JOB_LABEL = { mobBack: 'Warm-up & mobility', mobChest: 'Warm-up & mobility', mobLegs: 'Warm-up & mobility', mobArms: 'Warm-up & mobility',
+  cardioMain: 'Main cardio session', cardioShort: 'Short second piece',
+  backHinge: 'Hinge (lower back, hamstrings)', backPull: 'Vertical pull (lats)', backRow: 'Heavy row (mid-back)', backUni: 'One-arm or cable row', backIso: 'Lats and rear delts',
+  chestFlat: 'Flat press', chestIncline: 'Incline press (upper chest)', chestFly: 'Fly (stretch)', chestBw: 'Push-ups and dips', chestPress: 'Press variation (triceps, inner chest)',
+  legSquat: 'Squat (quads)', legHinge: 'Hinge (hamstrings)', legSingle: 'Single-leg', legGlute: 'Glutes', legCalf: 'Calves and inner thigh',
+  press: 'Overhead press (front delts)', armSide: 'Side delts', armRear: 'Rear delts and shoulder health', biceps: 'Biceps', triceps: 'Triceps' };
+function areaGroups(area) { if (area === 'Cardio') return ['mobLegs', 'cardioMain', 'cardioShort']; const p = WORKOUT_PLAN[area]; return [p.mob].concat(p.str); }
+function blockOf(group) { return /^mob/.test(group) ? 'warm' : /^cardio(Main|Short)$/.test(group) ? 'cardio' : 'strength'; }
+// The exercises a list can pick from: the built-in ones Lance hasn't removed plus the ones he added.
+// wx = { off: { 'group|name': true }, mine: [{ group, name, scheme, how }] }. A list never ends up empty.
+function exPool(group, wx) {
+  wx = wx || {}; const off = wx.off || {};
+  const pool = EXERCISES[group].filter(function (x) { return !off[group + '|' + x[0]]; }).concat((wx.mine || []).filter(function (m) { return m.group === group; }).map(function (m) { return [m.name, m.scheme]; }));
+  return pool.length ? pool : EXERCISES[group];
+}
+function howFor(name, wx) { const m = ((wx && wx.mine) || []).filter(function (x) { return x.name === name; })[0]; return HOW[name] || (m && m.how) || ''; }
 const BIG_GROUPS = ['backHinge', 'backPull', 'backRow', 'chestFlat', 'chestIncline', 'legSquat', 'legHinge', 'press'];
 const WORKOUT_PLAN = {
   // Back: hinge, vertical pull, heavy row, one-arm/cable row, lats + rear delts
@@ -1113,8 +1130,9 @@ function logLift(lifts, name, date, w) {
 function lastLift(lifts, name, date) { const l = (lifts[name] || []).filter(function (x) { return x.date < date; }); return l.length ? l[l.length - 1] : null; }
 function fmtLb(n) { return (Math.round(n * 10) / 10) + ' lb'; }
 // Pick one exercise for a slot, never repeating one already in the workout.
-function pickExercise(group, taken, R, block) {
-  const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
+function pickExercise(group, taken, R, block, wx) {
+  let pool = exPool(group, wx).filter(function (x) { return taken.indexOf(x[0]) < 0; }); if (!pool.length) pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; });
+  const pick = pool[Math.floor(R() * pool.length)] || exPool(group, wx)[0];
   const big = BIG_GROUPS.indexOf(group) >= 0;
   const it = { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 90 s–2 min') : '', group: group, block: block, done: false };
   if (pick[2]) it.mins = pick[2]; return it;
@@ -1128,18 +1146,18 @@ function workoutMinutes(w) { return Math.round(w.items.reduce(function (t, it) {
 // then a finisher (about 10 min): heavy bag rounds or a short run.
 // Cardio day: same warm-up (leg mobility), a main session (~25-32 min) plus a short second piece (~8-11 min), then an
 // easy walk. About 50-60 min, all counted toward the weekly aerobic guideline (HHS Physical Activity Guidelines).
-function generateWorkout(area, finisher, R) {
+function generateWorkout(area, finisher, R, wx) {
   R = R || Math.random; const items = []; const taken = () => items.map(function (x) { return x.name; });
   items.push({ name: CARDIO[0], scheme: CARDIO[1], rest: '', group: 'cardio', block: 'warm', done: false });
   if (area === 'Cardio') {
-    for (let i = 0; i < 4; i++) items.push(pickExercise('mobLegs', taken(), R, 'warm'));
-    items.push(pickExercise('cardioMain', taken(), R, 'cardio')); items.push(pickExercise('cardioShort', taken(), R, 'cardio'));
+    for (let i = 0; i < 4; i++) items.push(pickExercise('mobLegs', taken(), R, 'warm', wx));
+    items.push(pickExercise('cardioMain', taken(), R, 'cardio', wx)); items.push(pickExercise('cardioShort', taken(), R, 'cardio', wx));
     items.push({ name: 'Easy walk', scheme: '5 min, let your breathing settle', rest: '', group: 'walk', block: 'cool', mins: 5, done: false });
     return { area: area, finisher: null, items: items };
   }
   const plan = WORKOUT_PLAN[area];
-  for (let i = 0; i < 4; i++) items.push(pickExercise(plan.mob, taken(), R, 'warm'));
-  plan.str.forEach(function (g) { items.push(pickExercise(g, taken(), R, 'strength')); });
+  for (let i = 0; i < 4; i++) items.push(pickExercise(plan.mob, taken(), R, 'warm', wx));
+  plan.str.forEach(function (g) { items.push(pickExercise(g, taken(), R, 'strength', wx)); });
   const kind = finisher === 'run' ? 'run' : 'bag'; items.push(finisherItem(kind));
   return { area: area, finisher: kind, items: items };
 }
@@ -1296,7 +1314,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, rAdd: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', fGroups: {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, rAdd: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wx: { off: (S.wx && S.wx.off) || {}, mine: (S.wx && Array.isArray(S.wx.mine)) ? S.wx.mine.filter(function (m) { return EXERCISES[m.group]; }) : [] }, wAdd: null, wList: null, wlMsg: '', wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', fGroups: {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -1305,7 +1323,7 @@ class Component extends DCLogic {
   }
   persist() {
     const s = this.state; const names = {}; FACTORS.forEach(function (f) { names[f.id] = f.name; });
-    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, wlog: s.wlog, food: s.food, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
+    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, wlog: s.wlog, wx: s.wx, food: s.food, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
       setupDone: s.setupDone, whist: WHIST, fhist: FHIST, names: names, defImp: DEF_IMP, focus0: FOCUS };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
@@ -1610,7 +1628,34 @@ class Component extends DCLogic {
   deleteSection(id) { const s = this.state.notes; this.setState({ notes: Object.assign({}, s, { sections: s.sections.filter((x) => x.id !== id), items: s.items.filter((x) => x.sid !== id) }), nSel: null, nDel: 0 }); }
   // Workout generator
   setWorkout(w) { this.setState({ workout: w }); }
-  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(Object.assign(generateWorkout(this.state.wArea, this.state.wFinisher), { wid: Date.now() })); }
+  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(Object.assign(generateWorkout(this.state.wArea, this.state.wFinisher, Math.random, this.state.wx), { wid: Date.now() })); }
+  // Today's workout: take one out, or add one (from the area's lists, or typed in)
+  removeExercise(i) { const w = this.state.workout; if (!w || w.items.length <= 1) return; this.setState({ wOpen: -1 }); this.setWorkout(Object.assign({}, w, { items: w.items.filter((x, j) => j !== i) })); }
+  addExercise(group, name, scheme) {
+    const w = this.state.workout; if (!w) return; const block = group === 'custom' ? 'strength' : blockOf(group);
+    const pick = group === 'custom' ? null : exPool(group, this.state.wx).filter((x) => x[0] === name)[0];
+    const it = { name: name, scheme: pick ? pick[1] : scheme, rest: block === 'strength' ? (BIG_GROUPS.indexOf(group) >= 0 ? 'rest 2–3 min' : 'rest 90 s–2 min') : '', group: group, block: block, done: false };
+    if (pick && pick[2]) it.mins = pick[2];
+    // goes at the end of its part (warm-up, strength or cardio), before the finisher / cool-down
+    const items = w.items.slice(); let at = -1; items.forEach((x, j) => { if (x.block === block) at = j; });
+    if (at < 0) { at = items.findIndex((x) => x.block === 'finish' || x.block === 'cool'); at = at < 0 ? items.length - 1 : at - 1; }
+    items.splice(at + 1, 0, it); this.setWorkout(Object.assign({}, w, { items: items })); this.setState({ wAdd: null, wMsg: 'Added ' + name + '.' });
+  }
+  // My exercise list: remove built-in ones from future workouts, add my own
+  patchWx(p) { this.setState({ wx: Object.assign({ off: {}, mine: [] }, this.state.wx, p) }); }
+  toggleOff(group, name) {
+    const wx = this.state.wx || {}; const off = Object.assign({}, wx.off || {}); const k = group + '|' + name;
+    if (off[k]) delete off[k]; else { if (exPool(group, wx).length <= 1 && exPool(group, wx)[0][0] === name) { this.setState({ wlMsg: 'Keep at least one exercise in each part so every workout stays complete.' }); return; } off[k] = true; }
+    this.patchWx({ off: off }); this.setState({ wlMsg: '' });
+  }
+  saveMyExercise() {
+    const L = this.state.wList; if (!L || !L.addG) return; const name = (L.name || '').trim(); const scheme = (L.scheme || '').trim() || '3 × 10';
+    if (!name) { this.setState({ wlMsg: 'Give the exercise a name.' }); return; }
+    const wx = this.state.wx || {}; if (exPool(L.addG, wx).some((x) => x[0].toLowerCase() === name.toLowerCase())) { this.setState({ wlMsg: name + ' is already in that list.' }); return; }
+    this.patchWx({ mine: (wx.mine || []).concat([{ group: L.addG, name: name.slice(0, 60), scheme: scheme.slice(0, 60), how: (L.how || '').trim().slice(0, 300) }]) });
+    this.setState({ wList: Object.assign({}, L, { addG: null, name: '', scheme: '', how: '' }), wlMsg: 'Added ' + name + '.' });
+  }
+  deleteMyExercise(group, name) { const wx = this.state.wx || {}; this.patchWx({ mine: (wx.mine || []).filter((m) => !(m.group === group && m.name === name)) }); this.setState({ wlMsg: '' }); }
   // Everything else done on a day, for History: the other to-do list, logged workouts and notes activity.
   dayLog(k, hw) {
     const s = this.state; const out = []; const row = (text, sub, done) => ({ text: text, sub: sub || '', hasSub: !!sub, done: !!done, notDone: !done, textStyle: done ? 'color: #FFFFFF' : 'color: #C7C7CC' });
@@ -1726,8 +1771,8 @@ class Component extends DCLogic {
       const items = w.items.slice(); items[i] = finisherItem(items[i].group === 'run' ? 'bag' : 'run'); this.setState({ wFinisher: items[i].group }); this.setWorkout(Object.assign({}, w, { items: items })); return;
     }
     const items = w.items.slice(); const taken = items.map(function (x) { return x.name; });
-    if (EXERCISES[items[i].group].filter(function (x) { return taken.indexOf(x[0]) < 0; }).length === 0) return; // nothing left to swap in
-    items[i] = pickExercise(items[i].group, taken, Math.random, items[i].block); this.setWorkout(Object.assign({}, w, { items: items }));
+    if (!EXERCISES[items[i].group] || exPool(items[i].group, this.state.wx).filter(function (x) { return taken.indexOf(x[0]) < 0; }).length === 0) return; // nothing left to swap in
+    items[i] = pickExercise(items[i].group, taken, Math.random, items[i].block, this.state.wx); this.setWorkout(Object.assign({}, w, { items: items }));
   }
   liftRow(x, i) {
     if (x.block !== 'strength') return { hasLift: false };
@@ -2234,17 +2279,42 @@ class Component extends DCLogic {
       blocks: W ? BLK.map((b) => {
         const rows = []; W.items.forEach((x, i) => { if (x.block !== b[0]) return; rows.push({ name: x.name, scheme: x.scheme + (x.rest ? ' · ' + x.rest : ''), done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
           aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
-          canSwap: x.group !== 'cardio' && x.group !== 'walk', swap: () => this.swapExercise(i), swapAria: x.block === 'finish' ? (x.group === 'run' ? 'Switch to heavy bag' : 'Switch to a short run') : 'Swap ' + x.name,
-          how: HOW[x.name] || '', open: s.wOpen === i, openStr: s.wOpen === i ? 'true' : 'false', infoAria: (s.wOpen === i ? 'Hide how-to: ' : 'How to do: ') + x.name,
+          canSwap: x.group !== 'cardio' && x.group !== 'walk' && x.group !== 'custom', swap: () => this.swapExercise(i), remove: () => this.removeExercise(i), removeAria: 'Remove ' + x.name + ' from today', canRemove: W.items.length > 1, swapAria: x.block === 'finish' ? (x.group === 'run' ? 'Switch to heavy bag' : 'Switch to a short run') : 'Swap ' + x.name,
+          how: howFor(x.name, s.wx) || 'Your own exercise.', open: s.wOpen === i, openStr: s.wOpen === i ? 'true' : 'false', infoAria: (s.wOpen === i ? 'Hide how-to: ' : 'How to do: ') + x.name,
           info: () => this.setState({ wOpen: this.state.wOpen === i ? -1 : i }),
           ...this.liftRow(x, i), toggle: () => this.toggleExercise(i) }); });
         const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + itemMinutes(x), 0));
         return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
       }).filter((b) => b.rows.length) : [],
       toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg,
+      openAdd: () => this.setState({ wAdd: { name: '', scheme: '' }, wMsg: '' }), openList: () => this.setState({ wList: { area: W ? W.area : s.wArea, addG: null, name: '', scheme: '', how: '' }, wlMsg: '' }),
       finish: () => this.finishWorkout(), finLabel: W && s.wlog.some((e) => e.wid === W.wid && e.date === TODAY) ? 'Update Logged Workout' : 'Finish Workout'
     };
 
+    // Add an exercise to today's workout (sheet)
+    let wa = { open: false };
+    if (s.wAdd && W) { const taken = W.items.map((x) => x.name);
+      wa = { open: true, title: 'Add to ' + workoutTitle(W.area), name: s.wAdd.name, scheme: s.wAdd.scheme,
+        onName: (ev) => this.setState({ wAdd: Object.assign({}, this.state.wAdd, { name: ev.target.value }) }), onScheme: (ev) => this.setState({ wAdd: Object.assign({}, this.state.wAdd, { scheme: ev.target.value }) }),
+        addOwn: () => { const n = (this.state.wAdd.name || '').trim(); if (n) this.addExercise('custom', n.slice(0, 60), (this.state.wAdd.scheme || '').trim() || '3 × 10'); },
+        cancel: () => this.setState({ wAdd: null }),
+        groups: areaGroups(W.area).map((g) => ({ label: JOB_LABEL[g], rows: exPool(g, s.wx).filter((x) => taken.indexOf(x[0]) < 0).map((x) => ({ name: x[0], scheme: x[1], add: () => this.addExercise(g, x[0]), aria: 'Add ' + x[0] })) })).filter((g) => g.rows.length) }; }
+    // Edit exercise list (sheet): every list for an area, built-in ones can be removed / brought back, my own deleted
+    let wl = { open: false };
+    if (s.wList) { const L = s.wList; const wx = s.wx || { off: {}, mine: [] };
+      wl = { open: true, msg: s.wlMsg || '', hasMsg: !!s.wlMsg, close: () => this.setState({ wList: null, wlMsg: '' }),
+        areas: WORKOUT_AREAS.map((a) => ({ name: a === 'Arms/Shoulders' ? 'Arms' : a, selStr: L.area === a ? 'true' : 'false', style: L.area === a ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', pick: () => this.setState({ wList: Object.assign({}, L, { area: a, addG: null }), wlMsg: '' }) })),
+        groups: areaGroups(L.area).map((g) => {
+          const mine = (wx.mine || []).filter((m) => m.group === g); const adding = L.addG === g;
+          const rows = EXERCISES[g].map((x) => { const off = !!(wx.off || {})[g + '|' + x[0]]; return { name: x[0], scheme: x[1], off: off, on: !off, mine: false, notMine: true, nameStyle: off ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
+            act: () => this.toggleOff(g, x[0]), actLabel: off ? 'Bring back' : 'Remove', actStyle: off ? 'color: #409CFF' : 'color: #FF6961', aria: (off ? 'Bring back ' : 'Remove ') + x[0] }; })
+            .concat(mine.map((m) => ({ name: m.name, scheme: m.scheme + ' · yours', off: false, on: true, mine: true, notMine: false, nameStyle: 'color: #FFFFFF', act: () => this.deleteMyExercise(g, m.name), actLabel: 'Delete', actStyle: 'color: #FF6961', aria: 'Delete ' + m.name })));
+          return { label: JOB_LABEL[g], count: exPool(g, wx).length + ' in use', rows: rows, adding: adding, notAdding: !adding,
+            startAdd: () => this.setState({ wList: Object.assign({}, this.state.wList, { addG: g, name: '', scheme: '', how: '' }), wlMsg: '' }), addAria: 'Add an exercise to ' + JOB_LABEL[g],
+            name: L.name, scheme: L.scheme, how: L.how, idN: 'wln-' + g, idS: 'wls-' + g, idH: 'wlh-' + g,
+            onName: (ev) => this.setState({ wList: Object.assign({}, this.state.wList, { name: ev.target.value }) }), onScheme: (ev) => this.setState({ wList: Object.assign({}, this.state.wList, { scheme: ev.target.value }) }),
+            onHow: (ev) => this.setState({ wList: Object.assign({}, this.state.wList, { how: ev.target.value }) }), save: () => this.saveMyExercise(), cancel: () => this.setState({ wList: Object.assign({}, this.state.wList, { addG: null }), wlMsg: '' }) };
+        }) }; }
     // food tab: Meal Prep | Dinners | Grocery List
     const F = s.food; const seg = (v) => ({ str: s.fView === v ? 'true' : 'false', style: s.fView === v ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.setState({ fView: v }) });
     const gl = groceryList(F); let got = 0;
@@ -2324,7 +2394,7 @@ class Component extends DCLogic {
       goSettings: () => this.setState({ tab: 'settings', sel: null, msg: '', delStep: 0, set: this.freshDraft() }),
       runSetup: () => this.setState({ setup: { step: 0 }, set: this.freshDraft(), msg: '' }),
       tabc: { summary: s.tab === 'summary' ? on : off2, planner: s.tab === 'planner' ? on : off2, workout: s.tab === 'workout' ? on : off2, food: s.tab === 'food' ? on : off2, history: s.tab === 'history' ? on : off2 },
-      pl: pl, pn: pn, fv: fv, ra: ra,
+      pl: pl, pn: pn, fv: fv, ra: ra, wa: wa, wl: wl,
       tipsOn: s.online, tipsOff: !s.online && latRecs.items.length > 0,
       goPlanner: () => this.go('planner'),
       toNote: () => this.patchInp({ phase: 'note' }),

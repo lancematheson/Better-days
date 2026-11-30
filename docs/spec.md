@@ -176,6 +176,18 @@ from Summary) and Notes moved into Planner.
    (2.5 min big, 1.75 min other); cardio 5, mobility drill 1.25, heavy bag 11, run 10 min. Every generated workout lands
    about 50–65 min. No exercise repeats within a workout. ↻ swaps one exercise (same slot, same block); on the finisher
    it switches heavy bag ↔ run (and remembers the choice); the easy cardio can't be swapped.
+   **Editing (Lance, Nov 2026: "add or remove workouts… add it to today's workout but also edit the total list"):**
+   - *Today's workout:* the how-to panel (tap the name) has **Remove from today's workout** (not on the last one left).
+     **＋ Add exercise** (under the workout) opens a sheet: **Your own** (name + sets × reps, 3 × 10 if blank; goes in
+     Strength with a weight box, no ↻, how-to "Your own exercise.") and every list for the workout's area (warm-up
+     and the 5 strength parts, or for Cardio day the leg warm-up, main and short cardio) minus what's already in it,
+     each with Add. An added exercise goes at the end of its part (before the finisher / cool-down).
+   - **Edit exercise list** (under Generate): a sheet with Back | Chest | Legs | Arms | Cardio, showing each part
+     (labels like "Hinge (lower back, hamstrings)", "Fly (stretch)") with its exercises, "N in use", **Remove** (struck
+     through, **Bring back** to undo) and **＋ Add an exercise** (name, sets × reps, optional how-to; "· yours", Delete).
+     New workouts and ↻ only pick from exercises in use (`exPool`). The last exercise in use in a part can't be
+     removed ("Keep at least one…"); no duplicate names in a list. Saved as `wx` = { off: { 'group|name': true },
+     mine: [{ group, name, scheme, how }] } in `dayscore.v1`.
    **How-to:** tapping an exercise name (marked ⓘ) shows a 1–2 sentence how-to under it; tap again to hide; one open at
    a time. Every exercise has one (standard coaching cues, as in the ACE Exercise Library).
    Exercises can be checked off; the current workout is saved and stays until a new one

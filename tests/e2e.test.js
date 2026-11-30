@@ -125,6 +125,15 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.getByLabel(/^Weight for /).first().fill('135'); await p.waitForTimeout(150);
   await p.getByLabel(/^Weight for /).first().scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOTS + '/11c1-workout-weight.png' });
   log('weight saved:', JSON.stringify(await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('dayscore.v1')).lifts || {}).map((l) => l.map((x) => x.w)))));
+  // edit today's workout and the exercise list
+  await p.getByRole('button', { name: '＋ Add exercise' }).click(); await p.waitForTimeout(100);
+  await p.screenshot({ path: SHOTS + '/11c3-workout-add.png' });
+  await p.getByLabel('Exercise name').fill('Sled push'); await p.getByRole('button', { name: 'Add to Workout' }).click(); await p.waitForTimeout(150);
+  await p.getByRole('button', { name: 'Edit exercise list' }).click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: 'Remove Dumbbell fly' }).click(); await p.waitForTimeout(100);
+  await p.screenshot({ path: SHOTS + '/11c4-workout-list.png' });
+  await p.getByRole('button', { name: 'Done', exact: true }).click(); await p.waitForTimeout(400);
+  log('workout edits:', JSON.stringify(await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('dayscore.v1')); return [d.workout.items.some((x) => x.name === 'Sled push'), Object.keys(d.wx.off)]; })));
   await p.evaluate(() => window.scrollTo(0, 0)); await p.locator('main, body').first().evaluate((el) => { document.querySelectorAll('*').forEach((n) => { if (n.scrollTop) n.scrollTop = 0; }); });
   await p.screenshot({ path: SHOTS + '/11c-workout.png' });
   await p.getByRole('button', { name: /^Mark done: / }).nth(5).click(); await p.getByRole('button', { name: 'Finish Workout' }).click(); await p.waitForTimeout(700);
