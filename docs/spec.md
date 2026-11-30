@@ -136,19 +136,22 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
    (Diet was left out on purpose; Lance can add a Diet list with + New Section.)
 6. **Workout** — its own tab (moved out of Notes, Nov 2026; a Workout note section from the preview is removed on load).
    Generates **1-hour workouts focused on mobility and strength** for a full gym plus kettlebells and a heavy bag. Pick
-   **Back, Chest, Legs or Arms/Shoulders** and tap Generate. Each workout has three blocks, in order:
+   **Back, Chest, Legs or Arms/Shoulders**, pick **Finish with: Heavy bag / Short run** (default heavy bag) and tap
+   Generate. Each workout has three blocks, in order:
    - **Warm-up & mobility (~10 min):** 5 min easy cardio (bike, rower, jump rope or light bag work) + 4 dynamic mobility
      drills for that area.
-   - **Strength (~35–45 min):** 5 exercises with sets × reps and rest, big lifts first. Back / Chest = 2 big lifts + 3
+   - **Strength (~33–45 min):** 5 exercises with sets × reps and rest, big lifts first. Back / Chest = 2 big lifts + 3
      accessories; Legs = 1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps +
-     1 triceps. Rest: big lifts 2–3 min, others 1–2 min (ACSM 2009 resistance-training position stand). The optional
-     **heavy bag finisher** (3 × 2 min rounds, 1 min rest) replaces the last strength exercise so it still fits the hour.
-   - **Cool-down stretches (~10 min):** 4 static stretches for that area, 2 × 30 s each (ACSM 2011: hold 10–30 s,
-     about 60 s per stretch in total).
-   The header shows "≈ N min · n of 14 done". Estimate: strength = 1 min setup + 45 s per set + rest between sets
-   (2.5 min big, 1.5 min other); cardio 5, mobility drill 1.25, stretch 2.5, finisher 8 min. Every generated workout
-   lands about 50–65 min. No exercise repeats within a workout. ↻ swaps one exercise (same slot, same block); cardio and
-   the finisher can't be swapped. Exercises can be checked off; the current workout is saved and stays until a new one
+     1 triceps. Rest: big lifts 2–3 min, others 1–2 min (ACSM 2009 resistance-training position stand).
+   - **Finisher (~10 min), separate from strength:** **Heavy bag** 4 × 2 min rounds, 1 min rest, or **Short run** 10 min,
+     easy start then steady. Every workout ends with one. (This replaced the cool-down stretches, Nov 2026, at Lance's request.)
+   The header shows "≈ N min · n of 11 done". Estimate: strength = 1 min setup + 45 s per set + rest between sets
+   (2.5 min big, 1.5 min other); cardio 5, mobility drill 1.25, heavy bag 11, run 10 min. Every generated workout lands
+   about 50–65 min. No exercise repeats within a workout. ↻ swaps one exercise (same slot, same block); on the finisher
+   it switches heavy bag ↔ run (and remembers the choice); the easy cardio can't be swapped.
+   **How-to:** tapping an exercise name (marked ⓘ) shows a 1–2 sentence how-to under it; tap again to hide; one open at
+   a time. Every exercise has one (standard coaching cues, as in the ACE Exercise Library).
+   Exercises can be checked off; the current workout is saved and stays until a new one
    is generated. **Weights:** each strength exercise (not warm-up, stretches or the bag finisher) has a weight box in
    **lb** (one working weight, optional). Typing saves it for today under the exercise's name (one entry per day, kept in
    `lifts` as { name: [{ date, w }] }; shared across areas, e.g. Kettlebell swing). Next time that exercise comes up,

@@ -499,8 +499,7 @@ function migrateNotes(n) {
 // Built for a full gym plus kettlebells and a heavy bag. Structure and numbers follow ACSM guidance:
 //  - strength: multi-joint lifts first, 2-3 min rest after big lifts, 1-2 min after accessories, 8-12 reps for most work
 //    (ACSM position stand, Progression Models in Resistance Training for Healthy Adults, 2009)
-//  - flexibility: hold each static stretch 10-30 s, 2-4 times, about 60 s per stretch in total
-//    (ACSM position stand, Quantity and Quality of Exercise, 2011)
+//  - warm-up, mobility and cardio finisher (ACSM position stand, Quantity and Quality of Exercise, 2011)
 // Each entry: [name, sets x reps or time]. Big-lift groups get the longer rest.
 const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders'];
 const EXERCISES = {
@@ -520,22 +519,107 @@ const EXERCISES = {
   press: [['Standing barbell overhead press', '4 × 6–8'], ['Seated dumbbell shoulder press', '3 × 8–10'], ['Arnold press', '3 × 8–10'], ['Kettlebell push press', '3 × 8 each side']],
   shoulder: [['Dumbbell lateral raise', '3 × 12'], ['Cable lateral raise', '3 × 12 each side'], ['Rear-delt fly', '3 × 12–15'], ['Face pulls', '3 × 12–15'], ['Kettlebell halo', '3 × 8 each way'], ['Kettlebell Turkish get-up', '3 × 2 each side']],
   biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 10–12'], ['Incline dumbbell curl', '3 × 10'], ['Preacher curl', '3 × 10']],
-  triceps: [['Cable triceps pushdown', '3 × 10–12'], ['Overhead cable triceps extension', '3 × 10–12'], ['Skull crushers', '3 × 8–10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 10–15']],
-  // cool-down stretches (static, 2 × 30 s = about 60 s per stretch)
-  strBack: [['Child’s pose', '2 × 30 s'], ['Lat stretch on a bench or rack', '2 × 30 s each side'], ['Knees-to-chest', '2 × 30 s'], ['Seated spinal twist', '2 × 30 s each side'], ['Thread the needle', '2 × 30 s each side']],
-  strChest: [['Doorway chest stretch', '2 × 30 s each side'], ['Cross-body shoulder stretch', '2 × 30 s each side'], ['Overhead triceps stretch', '2 × 30 s each side'], ['Child’s pose with side reach', '2 × 30 s each side'], ['Lying chest opener on a foam roller', '2 × 30 s']],
-  strLegs: [['Kneeling hip-flexor stretch', '2 × 30 s each side'], ['Lying hamstring stretch', '2 × 30 s each side'], ['Figure-4 glute stretch', '2 × 30 s each side'], ['Calf stretch against a wall', '2 × 30 s each side'], ['Standing quad stretch', '2 × 30 s each side']],
-  strArms: [['Cross-body shoulder stretch', '2 × 30 s each side'], ['Overhead triceps stretch', '2 × 30 s each side'], ['Biceps wall stretch', '2 × 30 s each side'], ['Wrist flexor and extensor stretch', '2 × 30 s each'], ['Doorway chest stretch', '2 × 30 s each side']]
+  triceps: [['Cable triceps pushdown', '3 × 10–12'], ['Overhead cable triceps extension', '3 × 10–12'], ['Skull crushers', '3 × 8–10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 10–15']]
 };
 const BIG_GROUPS = ['backBig', 'chestBig', 'legSquat', 'legHinge', 'press'];
 const WORKOUT_PLAN = {
-  'Back': { mob: 'mobBack', str: ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'], cool: 'strBack' },
-  'Chest': { mob: 'mobChest', str: ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'], cool: 'strChest' },
-  'Legs': { mob: 'mobLegs', str: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'], cool: 'strLegs' },
-  'Arms/Shoulders': { mob: 'mobArms', str: ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'], cool: 'strArms' }
+  'Back': { mob: 'mobBack', str: ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'] },
+  'Chest': { mob: 'mobChest', str: ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'] },
+  'Legs': { mob: 'mobLegs', str: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'] },
+  'Arms/Shoulders': { mob: 'mobArms', str: ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] }
 };
 const CARDIO = ['Easy cardio', '5 min: bike, rower, jump rope or light heavy-bag work'];
-const FINISHER = ['Heavy bag finisher', '3 × 2 min rounds, 1 min rest'];
+// Every workout ends with a conditioning finisher, separate from strength: heavy bag or a short run.
+const FINISHERS = { bag: ['Heavy bag', '4 × 2 min rounds, 1 min rest'], run: ['Short run', '10 min, easy start then steady'] };
+function finisherItem(kind) { const f = FINISHERS[kind] || FINISHERS.bag; return { name: f[0], scheme: f[1], rest: '', group: kind === 'run' ? 'run' : 'bag', block: 'finish', done: false }; }
+// Quick how-to for each move (tap an exercise to show it). Standard coaching cues, as in the ACE Exercise Library.
+const HOW = {
+  'Easy cardio': 'Go easy enough to talk in full sentences. The goal is to get warm and breathing a little harder, not tired.',
+  'Cat-cow': 'On hands and knees, slowly round your back up toward the ceiling, then let your belly drop and lift your chest. Move with your breath.',
+  'Thoracic open books': 'Lie on your side with knees bent and arms out in front. Open the top arm across to the other side, following it with your eyes, then return.',
+  'Band pull-aparts': 'Hold a band at shoulder height with straight arms. Pull it apart until it touches your chest, squeezing your shoulder blades. Return slowly.',
+  'Scapular wall slides': 'Back and arms against a wall in a "W". Slide your arms up into a "Y" while keeping your back, elbows and wrists touching the wall.',
+  'Dead hang': 'Hang from a pull-up bar with straight arms and relaxed shoulders. Breathe and let your upper back and lats stretch. Step down if your grip fails.',
+  'Child’s pose to cobra': 'Sit back on your heels with arms forward, then slide forward onto your stomach and press your chest up with hips down. Flow back and forth.',
+  'Arm circles': 'Arms straight out to the sides. Make small circles that grow bigger, then switch direction.',
+  'Band shoulder pass-throughs': 'Hold a band or stick wide with straight arms. Lift it over your head and behind you, then back to the front. Go wider if it pinches.',
+  'Thoracic rotations on all fours': 'On hands and knees, put one hand behind your head. Turn that elbow down toward the other arm, then up toward the ceiling.',
+  'Push-up to downward dog': 'Do a push-up, then push your hips up and back into a "V", pressing heels toward the floor. Return to plank and repeat.',
+  'Scapular push-ups': 'In a plank with straight arms, let your chest sink between your shoulder blades, then push the floor away to spread them. Elbows stay straight.',
+  'Wall angels': 'Stand with your back flat against a wall, arms in a "W". Slide your arms up and down while keeping them touching the wall.',
+  'Leg swings, front to back': 'Hold onto something for balance. Swing one straight-ish leg forward and back, letting the range grow with each swing.',
+  'Leg swings, side to side': 'Face a wall or rack and hold on. Swing one leg across your body and out to the side, keeping your hips facing forward.',
+  '90/90 hip switches': 'Sit with both knees bent at 90°, both pointing the same way. Rotate both knees over to the other side without using your hands if you can.',
+  'Bodyweight squat with pause': 'Feet about shoulder width. Sit down between your heels as deep as is comfortable, pause 2–3 seconds with chest up, then stand.',
+  'Walking lunge with overhead reach': 'Step into a lunge and reach both arms overhead, leaning slightly away from the front leg. Step through to the next lunge.',
+  'Ankle rocks': 'Half-kneel facing a wall. Rock your front knee forward over your toes toward the wall, keeping the heel down. Then rock back.',
+  'Wall slides': 'Forearms on a wall at shoulder height. Slide them up the wall as high as you can without shrugging, then lower.',
+  'Wrist circles and rocks': 'Circle your wrists both ways. Then on hands and knees, gently rock forward and back over your hands, fingers forward and then turned back.',
+  'Deadlift': 'Bar over mid-foot. Hinge down, grip just outside your legs, chest up and back flat. Push the floor away and stand tall, bar close to your legs.',
+  'Barbell bent-over row': 'Hinge forward with a flat back, about 45°. Pull the bar to your lower ribs, squeezing your shoulder blades, then lower with control.',
+  'Pull-ups': 'Hang with hands just wider than shoulders. Pull your chest toward the bar, elbows down and back. Lower all the way. Use a band or machine if needed.',
+  'Rack pull': 'A deadlift from pins set around knee height. Flat back, brace, and drive your hips forward to stand tall. Lower to the pins with control.',
+  'T-bar or landmine row': 'Straddle the bar, hinge forward with a flat back. Pull the handle to your chest, squeeze your back, then lower slowly.',
+  'Lat pulldown': 'Grip a little wider than shoulders, sit tall and lean back slightly. Pull the bar to your upper chest, elbows down, then let it up slowly.',
+  'Seated cable row': 'Sit tall with a slight knee bend. Pull the handle to your stomach, squeezing your shoulder blades. Do not rock your body.',
+  'One-arm dumbbell row': 'One hand and knee on a bench, back flat. Pull the dumbbell toward your hip, elbow close to your side, then lower fully.',
+  'Chest-supported dumbbell row': 'Lie face down on an incline bench. Row both dumbbells up toward your hips, squeeze, and lower with control.',
+  'Straight-arm cable pulldown': 'Face a high cable with arms nearly straight. Sweep the bar down to your thighs using your lats, then let it rise slowly.',
+  'Face pulls': 'Rope on a cable at face height. Pull the rope toward your eyes, pulling the ends apart, elbows high. Pause, then return.',
+  'Kettlebell swing': 'Hinge, not squat. Hike the bell back between your legs, then snap your hips forward to float it to chest height. Arms just guide it.',
+  'Back extension': 'On the back extension bench, hinge down with a flat back, then raise until your body is in a straight line. Do not over-arch at the top.',
+  'Single-arm cable row': 'Stand or kneel facing the cable. Row the handle to your side, rotating slightly, keeping your hips square. Return slowly.',
+  'Barbell bench press': 'Eyes under the bar, feet flat, shoulder blades pinched. Lower the bar to mid-chest, elbows about 45° from your body, then press up. Use a spotter or safeties.',
+  'Incline barbell bench press': 'Bench at about 30°. Lower the bar to your upper chest with control, then press straight up. Use safeties or a spotter.',
+  'Dumbbell bench press': 'Lie flat with dumbbells over your chest. Lower until your elbows are just below the bench, then press up and slightly together.',
+  'Incline dumbbell press': 'Bench at about 30°. Lower the dumbbells to the sides of your upper chest, then press up over your shoulders.',
+  'Cable fly': 'Cables at shoulder height, slight bend in the elbows. Hug the handles together in front of your chest, then open slowly until you feel a stretch.',
+  'Low-to-high cable fly': 'Cables set low. With a slight elbow bend, sweep the handles up and together to chest height, then lower slowly.',
+  'Dumbbell fly': 'Lie flat with dumbbells over your chest, slight elbow bend. Open your arms wide until you feel a chest stretch, then bring them back together.',
+  'Push-ups': 'Hands just wider than shoulders, body in a straight line. Lower your chest to the floor, then push up. Drop to your knees if needed.',
+  'Dips': 'On parallel bars, start with straight arms. Lower until your shoulders are about level with your elbows, lean slightly forward, then press up.',
+  'Close-grip bench press': 'Like a bench press with hands about shoulder width. Keep your elbows closer to your sides to work your triceps.',
+  'Kettlebell floor press': 'Lie on the floor with a kettlebell in one hand. Lower until your upper arm touches the floor, pause, then press up.',
+  'Single-arm cable press': 'Stand in a split stance facing away from the cable. Press the handle forward at chest height without twisting, then return.',
+  'Back squat': 'Bar on your upper back, feet about shoulder width. Brace, sit down and back until your thighs are at least parallel, then drive up. Use safeties.',
+  'Front squat': 'Bar resting on the front of your shoulders, elbows high. Squat down keeping your chest up, then stand. Use safeties.',
+  'Bulgarian split squat': 'Back foot on a bench, front foot well forward. Lower straight down until your front thigh is about parallel, then push up through the front heel.',
+  'Goblet squat (kettlebell)': 'Hold a kettlebell at your chest. Squat down between your knees with your chest up, then stand.',
+  'Leg press': 'Feet shoulder width on the platform. Lower until your knees are about 90°, keeping your lower back on the pad, then press. Do not lock your knees hard.',
+  'Romanian deadlift': 'Stand holding the bar. Soft knees, push your hips back and slide the bar down your legs until you feel your hamstrings stretch, then stand tall.',
+  'Barbell hip thrust': 'Upper back on a bench, bar over your hips (use a pad). Drive your hips up until your body is flat from knees to shoulders, squeeze, lower.',
+  'Cable pull-through': 'Face away from a low cable, rope between your legs. Hinge back, then drive your hips forward to stand tall and squeeze your glutes.',
+  'Good mornings': 'Light bar on your upper back. Soft knees, hinge forward with a flat back until you feel your hamstrings, then stand. Go light.',
+  'Walking lunges (dumbbells)': 'Holding dumbbells, step forward and lower until both knees are about 90°. Push off and step through into the next lunge.',
+  'Step-ups': 'Step onto a bench or box with one foot and drive up to stand on it. Lower with control. Push mostly with the top leg.',
+  'Leg curl': 'On the machine, curl the pad toward your glutes, squeeze, then lower slowly. Keep your hips down.',
+  'Leg extension': 'On the machine, straighten your knees to lift the pad, squeeze your thighs, then lower slowly.',
+  'Standing calf raises': 'Balls of your feet on a step or plate. Rise up as high as you can, pause, then lower your heels below the step for a stretch.',
+  'Reverse lunges': 'Step one foot back and lower until both knees are about 90°. Push through the front heel to return.',
+  'Kettlebell sumo deadlift': 'Wide stance, toes out, kettlebell between your feet. Hinge with a flat back, grip it, and stand tall by driving your hips forward.',
+  'Copenhagen side plank': 'Side plank with your top leg resting on a bench and bottom leg under it. Hold your hips up in a straight line. Use your knee on the bench to make it easier.',
+  'Standing barbell overhead press': 'Bar at your collarbones, grip just outside your shoulders. Squeeze glutes and abs, press straight up, moving your head back then through.',
+  'Seated dumbbell shoulder press': 'Sit tall with back support. Press the dumbbells from shoulder height to overhead, then lower to about ear level.',
+  'Arnold press': 'Start with dumbbells at shoulder height, palms facing you. Rotate your palms forward as you press overhead, and reverse on the way down.',
+  'Kettlebell push press': 'Kettlebell at your shoulder. Dip your knees slightly, then drive up with your legs and press the bell overhead. Lower with control.',
+  'Dumbbell lateral raise': 'Slight bend in the elbows. Raise the dumbbells out to the sides up to shoulder height, then lower slowly. Do not swing.',
+  'Cable lateral raise': 'Stand side-on to a low cable, handle in the far hand. Raise your arm out to shoulder height, then lower slowly.',
+  'Rear-delt fly': 'Hinge forward or lie face down on an incline bench. With slight elbow bend, raise the dumbbells out to the sides, squeezing the back of your shoulders.',
+  'Kettlebell halo': 'Hold a light kettlebell upside down by the horns. Circle it slowly around your head, close to your neck, keeping your core tight.',
+  'Kettlebell Turkish get-up': 'Lying down, press a light kettlebell up and keep your eyes on it. Move step by step to standing and back down. Learn it first with no weight.',
+  'Barbell curl': 'Stand tall, elbows at your sides. Curl the bar up without swinging, squeeze, then lower all the way.',
+  'Hammer curl': 'Palms facing each other. Curl the dumbbells up, keeping your elbows still, then lower slowly.',
+  'Cable curl': 'Facing a low cable, curl the bar or handle up with your elbows at your sides, then lower slowly.',
+  'Incline dumbbell curl': 'Sit back on an incline bench with arms hanging. Curl the dumbbells up without moving your elbows forward, then lower fully.',
+  'Preacher curl': 'Upper arms on the preacher pad. Curl up, then lower slowly until your arms are almost straight.',
+  'Cable triceps pushdown': 'Facing a high cable, elbows tucked at your sides. Push the bar or rope down until your arms are straight, then let it rise slowly.',
+  'Overhead cable triceps extension': 'Facing away from the cable, rope behind your head, elbows pointing forward. Straighten your arms overhead, then bend back slowly.',
+  'Skull crushers': 'Lie on a bench with an EZ-bar or dumbbells over your chest. Bend only at the elbows to lower toward your forehead, then straighten.',
+  'Close-grip push-ups': 'A push-up with hands under your shoulders and elbows brushing your sides.',
+  'Heavy bag': 'Wrap your hands and wear gloves. Stay light on your feet with hands up. Mix jabs, crosses, hooks and body shots at a hard but steady pace.',
+  'Short run': 'Treadmill or outside. Start easy for the first 2 minutes, then hold a steady pace where you can only say a few words at a time.'
+};
+
 // Weight log: { 'Exercise name': [{ date, w }] }, one entry per day (newest last). Shared by name across areas.
 function parseWeight(v) { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); const n = m ? +m[0] : NaN; return n > 0 && n < 2000 ? Math.round(n * 10) / 10 : null; }
 function logLift(lifts, name, date, w) {
@@ -555,20 +639,17 @@ function pickExercise(group, taken, R, block) {
 // Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.5 min others),
 // plus a minute to set up and move on.
 function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.5); }
-function workoutMinutes(w) {
-  return Math.round(w.items.reduce(function (t, it) { return t + (it.block === 'strength' ? strengthMinutes(it) : it.group === 'cardio' ? 5 : it.group === 'finisher' ? 8 : it.block === 'warm' ? 1.25 : 2.5); }, 0));
-}
-// 1 hour: 5 min cardio + 4 mobility drills (about 10 min), 5 strength exercises (about 40 min), 4 stretches (about 10 min).
-// The heavy bag finisher takes the place of the last strength exercise so it still fits in about an hour.
+function itemMinutes(it) { return it.block === 'strength' ? strengthMinutes(it) : it.block === 'finish' ? (it.group === 'run' ? 10 : 11) : it.group === 'cardio' ? 5 : 1.25; }
+function workoutMinutes(w) { return Math.round(w.items.reduce(function (t, it) { return t + itemMinutes(it); }, 0)); }
+// 1 hour: 5 min cardio + 4 mobility drills (about 10 min), 5 strength exercises (about 35-45 min),
+// then a finisher (about 10 min): heavy bag rounds or a short run.
 function generateWorkout(area, finisher, R) {
   R = R || Math.random; const plan = WORKOUT_PLAN[area]; const items = []; const taken = () => items.map(function (x) { return x.name; });
   items.push({ name: CARDIO[0], scheme: CARDIO[1], rest: '', group: 'cardio', block: 'warm', done: false });
   for (let i = 0; i < 4; i++) items.push(pickExercise(plan.mob, taken(), R, 'warm'));
-  const slots = finisher ? plan.str.slice(0, 4) : plan.str;
-  slots.forEach(function (g) { items.push(pickExercise(g, taken(), R, 'strength')); });
-  if (finisher) items.push({ name: FINISHER[0], scheme: FINISHER[1], rest: '', group: 'finisher', block: 'strength', done: false });
-  for (let i = 0; i < 4; i++) items.push(pickExercise(plan.cool, taken(), R, 'cool'));
-  return { area: area, finisher: !!finisher, items: items };
+  plan.str.forEach(function (g) { items.push(pickExercise(g, taken(), R, 'strength')); });
+  const kind = finisher === 'run' ? 'run' : 'bag'; items.push(finisherItem(kind));
+  return { area: area, finisher: kind, items: items };
 }
 // "$45", "45.50", "45" -> 45.5; anything else -> null
 function parsePrice(t) { const m = String(t || '').replace(/[, ]/g, '').match(/^\$?(\d+(?:\.\d{1,2})?)$/); return m ? +m[1] : null; }
@@ -711,7 +792,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items[0].block) ? S.workout : null, lifts: S.lifts || {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: false, nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -1029,15 +1110,18 @@ class Component extends DCLogic {
   deleteSection(id) { const s = this.state.notes; this.setState({ notes: Object.assign({}, s, { sections: s.sections.filter((x) => x.id !== id), items: s.items.filter((x) => x.sid !== id) }), nSel: null, nDel: 0 }); }
   // Workout generator
   setWorkout(w) { this.setState({ workout: w }); }
-  genWorkout() { this.setWorkout(generateWorkout(this.state.wArea, this.state.wFinisher)); }
+  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(generateWorkout(this.state.wArea, this.state.wFinisher)); }
   swapExercise(i) {
-    const w = this.state.workout; if (!w || w.items[i].group === 'finisher' || w.items[i].group === 'cardio') return;
+    const w = this.state.workout; if (!w || w.items[i].group === 'cardio') return;
+    if (w.items[i].block === 'finish') { // ↻ on the finisher switches heavy bag <-> run
+      const items = w.items.slice(); items[i] = finisherItem(items[i].group === 'run' ? 'bag' : 'run'); this.setState({ wFinisher: items[i].group }); this.setWorkout(Object.assign({}, w, { items: items })); return;
+    }
     const items = w.items.slice(); const taken = items.map(function (x) { return x.name; });
     if (EXERCISES[items[i].group].filter(function (x) { return taken.indexOf(x[0]) < 0; }).length === 0) return; // nothing left to swap in
     items[i] = pickExercise(items[i].group, taken, Math.random, items[i].block); this.setWorkout(Object.assign({}, w, { items: items }));
   }
   liftRow(x, i) {
-    if (x.block !== 'strength' || x.group === 'finisher') return { hasLift: false };
+    if (x.block !== 'strength') return { hasLift: false };
     const typed = x.wDate === TODAY ? x.weight || '' : ''; // a weight typed on an earlier day becomes "last time"
     const last = lastLift(this.state.lifts, x.name, TODAY); const now = parseWeight(typed); let cmp = '', col = '#98989F';
     if (last && now != null) {
@@ -1546,20 +1630,21 @@ class Component extends DCLogic {
     }
 
     // workout tab
-    const W = s.workout; const BLK = [['warm', 'Warm-up & mobility'], ['strength', 'Strength'], ['cool', 'Cool-down stretches']];
+    const W = s.workout; const BLK = [['warm', 'Warm-up & mobility'], ['strength', 'Strength'], ['finish', 'Finisher']];
     const wv = {
       areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
-      finStr: s.wFinisher ? 'true' : 'false', finTrack: s.wFinisher ? 'background: #30D158; justify-content: flex-end' : 'background: #39393D; justify-content: flex-start',
-      toggleFin: () => this.setState({ wFinisher: !this.state.wFinisher }),
+      fins: [['bag', 'Heavy bag'], ['run', 'Short run']].map((f) => ({ name: f[1], selStr: s.wFinisher === f[0] ? 'true' : 'false', style: s.wFinisher === f[0] ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', pick: () => this.setState({ wFinisher: f[0] }) })),
       generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: (W ? 'Generate New ' : 'Generate ') + s.wArea + ' Workout',
       has: !!W, none: !W, title: W ? W.area + ' workout' : '',
       sub: W ? '≈ ' + workoutMinutes(W) + ' min · ' + W.items.filter((x) => x.done).length + ' of ' + W.items.length + ' done' : '',
       blocks: W ? BLK.map((b) => {
         const rows = []; W.items.forEach((x, i) => { if (x.block !== b[0]) return; rows.push({ name: x.name, scheme: x.scheme + (x.rest ? ' · ' + x.rest : ''), done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
           aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
-          canSwap: x.group !== 'finisher' && x.group !== 'cardio', swap: () => this.swapExercise(i),
-          ...this.liftRow(x, i), toggle: () => this.toggleExercise(i), swapAria: 'Swap ' + x.name }); });
-        const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + (x.block === 'strength' ? (x.group === 'finisher' ? 8 : strengthMinutes(x)) : x.group === 'cardio' ? 5 : x.block === 'warm' ? 1.25 : 2.5), 0));
+          canSwap: x.group !== 'cardio', swap: () => this.swapExercise(i), swapAria: x.block === 'finish' ? (x.group === 'run' ? 'Switch to heavy bag' : 'Switch to a short run') : 'Swap ' + x.name,
+          how: HOW[x.name] || '', open: s.wOpen === i, openStr: s.wOpen === i ? 'true' : 'false', infoAria: (s.wOpen === i ? 'Hide how-to: ' : 'How to do: ') + x.name,
+          info: () => this.setState({ wOpen: this.state.wOpen === i ? -1 : i }),
+          ...this.liftRow(x, i), toggle: () => this.toggleExercise(i) }); });
+        const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + itemMinutes(x), 0));
         return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
       }) : [],
       toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg

@@ -118,6 +118,9 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.screenshot({ path: SHOTS + '/11c0-workout-empty.png' });
   await p.getByRole('button', { name: 'Chest', exact: true }).click(); await p.getByRole('button', { name: /Generate Chest Workout/ }).click(); await p.waitForTimeout(150);
   await p.getByRole('button', { name: /^Swap / }).first().click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: /^How to do: / }).nth(5).click(); await p.waitForTimeout(150);
+  await p.getByRole('button', { name: /^Hide how-to: / }).scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOTS + '/11c2-workout-howto.png' });
+  log('how-to open:', await p.getByRole('button', { name: /^Hide how-to: / }).count() === 1);
   await p.getByLabel(/^Weight for /).first().fill('135'); await p.waitForTimeout(150);
   await p.getByLabel(/^Weight for /).first().scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOTS + '/11c1-workout-weight.png' });
   log('weight saved:', JSON.stringify(await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('dayscore.v1')).lifts || {}).map((l) => l.map((x) => x.w)))));

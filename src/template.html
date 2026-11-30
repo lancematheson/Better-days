@@ -919,14 +919,18 @@
         <button onClick="{{o.pick}}" aria-pressed="{{o.selStr}}" style="min-height: 44px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; {{o.style}}">{{o.name}}</button>
       </sc-for>
     </div>
-    <button onClick="{{wv.toggleFin}}" role="switch" aria-checked="{{wv.finStr}}" style="background: transparent; border: none; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0; font-size: 15px; text-align: left">
-      <span>Heavy bag finisher <span style="color: #98989F">(3 × 2 min rounds)</span></span>
-      <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; flex: none; {{wv.finTrack}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>
-    </button>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px">
+      <span style="font-size: 15px; color: #FFFFFF">Finish with</span>
+      <div style="display: flex; background: #2C2C2E; border-radius: 10px; padding: 2px" role="group" aria-label="Finisher">
+        <sc-for list="{{wv.fins}}" as="f" hint-placeholder-count="2">
+          <button onClick="{{f.pick}}" aria-pressed="{{f.selStr}}" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: none; font-size: 15px; font-weight: 600; {{f.style}}">{{f.name}}</button>
+        </sc-for>
+      </div>
+    </div>
     <button onClick="{{wv.generate}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{wv.genLabel}}</button>
   </div>
   <sc-if value="{{wv.none}}" hint-placeholder-val="{{false}}">
-    <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Pick an area and tap Generate. Each workout is about an hour: warm-up and mobility, strength, then stretches.</span>
+    <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Pick an area and tap Generate. Each workout is about an hour: warm-up and mobility, strength, then a heavy bag or running finisher.</span>
   </sc-if>
   <sc-if value="{{wv.has}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 4px 0">
@@ -946,8 +950,11 @@
               <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366"></span></sc-if>
             </button>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 0">
-              <span style="font-size: 16px; font-weight: 600; {{t.textStyle}}">{{t.name}}</span>
-              <span style="font-size: 13px; color: #98989F">{{t.scheme}}</span>
+              <button onClick="{{t.info}}" aria-expanded="{{t.openStr}}" aria-label="{{t.infoAria}}" style="background: transparent; border: none; padding: 0; margin: 0; text-align: left; display: flex; flex-direction: column; gap: 1px; min-height: 44px; justify-content: center; color: inherit">
+                <span style="font-size: 16px; font-weight: 600; {{t.textStyle}}">{{t.name}} <span style="font-size: 13px; font-weight: 600; color: #409CFF; text-decoration: none">ⓘ</span></span>
+                <span style="font-size: 13px; color: #98989F">{{t.scheme}}</span>
+              </button>
+              <sc-if value="{{t.open}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 1.4; color: #E5E5EA; background: #2C2C2E; border-radius: 10px; padding: 8px 10px; margin: 2px 0 4px">{{t.how}}</span></sc-if>
               <sc-if value="{{t.hasLift}}" hint-placeholder-val="{{true}}">
                 <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px">
                   <label for="{{t.liftId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.liftAria}}</label>
@@ -965,11 +972,11 @@
     </sc-for>
     <button onClick="{{wv.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
     <sc-if value="{{wv.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{wv.msg}}</span></sc-if>
-    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap one exercise. Type the weight you used and it’s saved for next time. Pick weights you can finish every set with good form. Stretch to mild tension, never pain.</span>
+    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an exercise for a quick how-to. Tap ↻ to swap one (on the finisher it switches bag and run). Type the weight you used and it’s saved for next time. Pick weights you can finish every set with good form.</span>
   </sc-if>
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
     <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
-    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps, rest times and exercise order follow the American College of Sports Medicine (ACSM). Stretch holds follow ACSM’s flexibility guidance. Exercises are standard moves found in trusted exercise libraries.</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps, rest times and exercise order follow the American College of Sports Medicine (ACSM). The warm-up, mobility work and cardio finisher follow ACSM’s exercise guidance. Exercises and how-tos are standard moves and cues found in trusted exercise libraries.</span>
     <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: Resistance training for healthy adults (2009)</a>
     <a href="https://pubmed.ncbi.nlm.nih.gov/21694556/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: Exercise and flexibility guidance (2011)</a>
     <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACE Exercise Library (how to do each move)</a>
