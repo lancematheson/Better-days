@@ -220,13 +220,17 @@ from Summary) and Notes moved into Planner.
 
 7. **Food** (5th tab, Nov 2026). Lance: lunches are **meal prep from the Stealth Health cookbook only**; dinners are
    simple, made the same day. Kicker "Week of [Mon]". Switch: **Prep · Dinners · Grocery List**.
+   - **Recipe directory (both Prep and Dinners, Nov 2026):** a **Search recipes** box, then the book's recipes **grouped by
+     main meat** (the meat item with the most ounces): ★ Favorites (only if any; open by default), Chicken, Beef, Pork,
+     Turkey, Seafood, Meatless, each a tappable header with "N recipes" (closed by default; all open while searching).
+     Each row: ☆/★ favorite (kept in `food.fav`, shared by both books), name ⓘ, "p. N · cal, protein · makes N", and Pick /
+     Add (or "✓ This week" / "✓ Added", tap to undo). Tap a recipe for its ingredient list (amounts for the whole recipe;
+     spices "to taste") and "Cook from the book: [book], p. N". (The books' instructions are not copied into the app,
+     whose code is public; see §10 for the private-file idea.)
    - **Prep:** **one meal prep a week** covers the lunches (Lance, Nov 2026). The chosen card ("This week's meal prep ·
      covers your lunches") shows name, "Stealth Health · p. N · recipe makes N", ✕ (skip this week) and **Make − N
-     portions +** (1–14, default 5). Below: a **Search recipes** box (matches words at the start of words in the name) and
-     the **whole cookbook**: ☆/★ **favorite** button (kept across weeks in `food.fav`), name, "p. N · makes N · uses N
-     things you have", and **Pick** (or "✓ This week"). Order: favorites, then recipes using what you have, then A–Z.
-     Picking another recipe replaces this week's and keeps the portion count. Only each recipe's name, page, serves and
-     ingredient amounts are stored. **The book (Nov 2026):** Stealth Health Slow Cooker Cookbook (Tom Walsh, 2026 update),
+     portions +** (1–14, default 5). Picking another recipe replaces this week's and keeps the portion count. Only each
+     recipe's name, page, serves and ingredient amounts are stored. **The book (Nov 2026):** Stealth Health Slow Cooker Cookbook (Tom Walsh, 2026 update),
      the meals on pp. 23–88 **minus the six burritos** (Lance: ignore them; the Honey Chipotle Chicken Burrito *Bowls*
      are kept) = **60 recipes**, each with page, servings, calories and protein per serving (shown in the list). The
      book's separate Proteins section (pp. 90–118) isn't included. Ingredient amounts were read from the PDF by
@@ -246,12 +250,12 @@ from Summary) and Notes moved into Planner.
      pieces, how many people the batch feeds: 6 tacos → 3, mini pizzas → 1, 12 tenders → 2, 3 tostadas → 1), with
      calories and protein per dinner. Jars (pickles, roasted peppers, pickled jalapeños, pepperoncini) and the corn
      flakes box count once per week on the list; amounts under 1 oz show as 1 oz. Entries can also take a website
-     `link`, a star `rating` and `mins`. Cooking for − N people + (1–6) and
-     Plan This Week's Dinners / Plan New Dinners: **7 dinners** (fewer if the book is smaller), no repeats, chosen one at a
-     time to **share ingredients**: +2 per ingredient you have, +1.5 per ingredient already bought for another dinner or
-     the prep, −1 per new item, plus a little randomness (pantry staples don't count). ↻ swaps one the same way. Header
-     "N ingredients across 7 dinners · M used on more than one day". Each row: day · date, name, "Stealth Health Cookbook
-     p. N · cal, protein · serves N", green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
+     `link`, a star `rating` and `mins`. **Dinners are picked from the list** (Lance, Nov 2026, replacing the
+     auto-plan): Cooking for − N people + (1–6), "N of 7 dinners picked", the picked dinners (✕ to remove), then a
+     **Goes well with your picks** card (once 1+ is picked): the 5 best other dinners by shared ingredients (+2 per item
+     you have, +1.5 per item already on the list from picked dinners or the prep, −1 per new item), each "Shares N: …"
+     with Add, then the directory. Up to **7** dinners; at 7 the Add buttons show "7 picked". (`planDinners` remains for
+     tests and the preview's sample week.), green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
    - **Grocery List:** dinners × people ÷ serves + prep × portions ÷ serves, rounded up to what you'd buy (cups to the next
      ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; pantry staples "check you have"),
      grouped by aisle (Produce, Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry), A–Z. Tap an

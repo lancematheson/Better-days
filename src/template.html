@@ -990,25 +990,43 @@
     <sc-if value="{{fv.canAdd}}" hint-placeholder-val="{{true}}">
       <label for="prepsearch" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search recipes</label>
       <input id="prepsearch" type="search" value="{{fv.search}}" onChange="{{fv.onSearch}}" placeholder="Search recipes" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #1C1C1E; color: #FFFFFF; padding: 0 14px; font-size: 16px">
-      <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
-        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">Stealth Health recipes · ★ favorites first</span>
-        <sc-for list="{{fv.book}}" as="b" hint-placeholder-count="4">
-          <div style="display: flex; align-items: center; gap: 6px; border-top: 1px solid #38383A; min-height: 56px">
-            <button onClick="{{b.toggleFav}}" aria-label="{{b.favAria}}" aria-pressed="{{b.favStr}}" style="width: 40px; height: 44px; margin-left: -8px; background: transparent; border: none; font-size: 22px; flex: none; {{b.favStyle}}">{{b.favIcon}}</button>
-            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-              <span style="font-size: 16px; font-weight: 600">{{b.name}}</span>
-              <span style="font-size: 13px; color: #98989F">{{b.sub}}</span>
+      <sc-if value="{{fv.dirEmpty}}" hint-placeholder-val="{{false}}"><span style="font-size: 15px; color: #98989F; text-align: center; padding: 8px">No recipes match.</span></sc-if>
+      <sc-for list="{{fv.dir}}" as="g" hint-placeholder-count="4">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
+          <button onClick="{{g.toggle}}" aria-expanded="{{g.openStr}}" style="display: flex; align-items: center; gap: 8px; min-height: 52px; background: transparent; border: none; color: #FFFFFF; padding: 0; text-align: left">
+            <span style="flex: 1; font-size: 17px; font-weight: 800">{{g.name}}</span>
+            <span style="font-size: 13px; color: #98989F">{{g.count}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="color: #8E8E93; transform: rotate({{g.rot}}deg)"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+          <sc-for list="{{g.rows}}" as="b" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #38383A">
+              <div style="display: flex; align-items: center; gap: 6px; min-height: 56px">
+                <button onClick="{{b.toggleFav}}" aria-label="{{b.favAria}}" aria-pressed="{{b.favStr}}" style="width: 40px; height: 44px; margin-left: -8px; background: transparent; border: none; font-size: 22px; flex: none; {{b.favStyle}}">{{b.favIcon}}</button>
+                <button onClick="{{b.info}}" aria-expanded="{{b.openStr}}" aria-label="{{b.infoAria}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; background: transparent; border: none; padding: 6px 0; text-align: left; color: inherit">
+                  <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{b.name}} <span style="font-size: 13px; color: #409CFF">ⓘ</span></span>
+                  <span style="font-size: 13px; color: #98989F">{{b.sub}}</span>
+                </button>
+                <sc-if value="{{b.full}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #8E8E93; flex: none">7 picked</span></sc-if>
+                <sc-if value="{{b.canAdd}}" hint-placeholder-val="{{true}}"><button onClick="{{b.add}}" aria-label="{{b.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">{{b.addLabel}}</button></sc-if>
+                <sc-if value="{{b.picked}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unpick}}" style="min-height: 36px; padding: 0 10px; border-radius: 18px; border: none; background: transparent; color: #30D158; font-size: 14px; font-weight: 700; flex: none">{{b.pickedLabel}}</button></sc-if>
+              </div>
+              <sc-if value="{{b.open}}" hint-placeholder-val="{{false}}">
+                <div style="background: #2C2C2E; border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 4px">
+                  <sc-for list="{{b.ing}}" as="i" hint-placeholder-count="5">
+                    <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA">{{i.name}}</span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
+                  </sc-for>
+                  <span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span>
+                </div>
+              </sc-if>
             </div>
-            <sc-if value="{{b.notPicked}}" hint-placeholder-val="{{true}}"><button onClick="{{b.add}}" aria-label="{{b.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">Pick</button></sc-if>
-            <sc-if value="{{b.picked}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; font-weight: 700; color: #30D158; flex: none">✓ This week</span></sc-if>
-          </div>
-        </sc-for>
-      </div>
+          </sc-for>
+        </div>
+      </sc-for>
     </sc-if>
     <sc-if value="{{fv.noBook}}" hint-placeholder-val="{{false}}">
       <div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #C7C7CC; line-height: 1.45">Stealth Health cookbook recipes will show up here once they’re added. Pick one each week for your lunches, set how many portions, and it goes on the grocery list. Star your favorites to keep them at the top.</div>
     </sc-if>
-    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Cook from the book; the app keeps each recipe’s ingredients so the grocery list adds up.</span>
+    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap a recipe for its ingredients and page. Star your favorites to keep them on top.</span>
   </sc-if>
 
   <sc-if value="{{fv.isDin}}" hint-placeholder-val="{{false}}">
@@ -1021,39 +1039,77 @@
           <button onClick="{{fv.more}}" aria-label="More people" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700; flex: none">+</button>
         </div>
       </div>
-      <sc-if value="{{fv.canPlan}}" hint-placeholder-val="{{true}}"><button onClick="{{fv.plan}}" style="width: 100%; min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{fv.planLabel}}</button></sc-if>
     </div>
     <sc-if value="{{fv.noDinBook}}" hint-placeholder-val="{{false}}">
       <div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #C7C7CC; line-height: 1.45">Your dinner recipes will show up here once they’re added. Then Plan This Week’s Dinners picks 7 that share ingredients and use what you have.</div>
     </sc-if>
-    <sc-if value="{{fv.canPlan}}" hint-placeholder-val="{{true}}"><sc-if value="{{fv.noDin}}" hint-placeholder-val="{{false}}">
-      <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Plan 7 simple dinners you cook the same day. Swap any you don’t want.</span>
-    </sc-if></sc-if>
-    <sc-if value="{{fv.hasDin}}" hint-placeholder-val="{{true}}">
+    <sc-if value="{{fv.canPlan}}" hint-placeholder-val="{{true}}">
       <span style="font-size: 14px; color: #98989F; padding: 0 4px">{{fv.dinHead}}</span>
-      <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
-        <sc-for list="{{fv.days}}" as="m" hint-placeholder-count="7">
-          <div style="display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #38383A">
-            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-              <div style="display: flex; flex-direction: column; gap: 1px; padding: 6px 0">
-                <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #30D158">{{m.day}}</span>
-                <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{m.name}}</span>
-                <span style="font-size: 13px; color: #98989F">{{m.sub}}</span>
-                <sc-if value="{{m.hasHave}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #30D158">{{m.haveTxt}}</span></sc-if>
-                <sc-if value="{{m.hasLink}}" hint-placeholder-val="{{false}}"><a href="{{m.link}}" target="_blank" rel="noopener" aria-label="{{m.linkAria}}" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Open recipe ›</a></sc-if>
-              </div>
+      <sc-if value="{{fv.noDin}}" hint-placeholder-val="{{false}}"><span style="font-size: 15px; color: #98989F; padding: 0 4px">Tap Add on up to 7 dinners below. Ideas that share ingredients with your picks show up here.</span></sc-if>
+      <sc-if value="{{fv.hasDin}}" hint-placeholder-val="{{true}}">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
+          <sc-for list="{{fv.picked}}" as="m" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid #38383A">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{m.name}}</span><span style="font-size: 13px; color: #98989F">{{m.sub}}</span></div>
+              <button onClick="{{m.remove}}" aria-label="{{m.removeAria}}" style="width: 36px; height: 44px; background: transparent; border: none; color: #8E8E93; display: flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
             </div>
-            <button onClick="{{m.swap}}" aria-label="{{m.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
-          </div>
-        </sc-for>
-      </div>
-      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap a dinner. Cook from the recipe’s source.</span>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{fv.hasSuggest}}" hint-placeholder-val="{{false}}">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column; border: 1px solid #30D158">
+          <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">Goes well with your picks</span>
+          <sc-for list="{{fv.suggest}}" as="o" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 8px; min-height: 56px; border-top: 1px solid #38383A">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{o.name}}</span><span style="font-size: 13px; color: #98989F">{{o.sub}}</span></div>
+              <sc-if value="{{o.full}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #8E8E93; flex: none">7 picked</span></sc-if>
+              <sc-if value="{{o.notFull}}" hint-placeholder-val="{{true}}"><button onClick="{{o.add}}" aria-label="{{o.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">Add</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    <sc-if value="{{fv.canAdd}}" hint-placeholder-val="{{true}}">
+      <label for="dinsearch" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search recipes</label>
+      <input id="dinsearch" type="search" value="{{fv.search}}" onChange="{{fv.onSearch}}" placeholder="Search recipes" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #1C1C1E; color: #FFFFFF; padding: 0 14px; font-size: 16px">
+      <sc-if value="{{fv.dirEmpty}}" hint-placeholder-val="{{false}}"><span style="font-size: 15px; color: #98989F; text-align: center; padding: 8px">No recipes match.</span></sc-if>
+      <sc-for list="{{fv.dir}}" as="g" hint-placeholder-count="4">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
+          <button onClick="{{g.toggle}}" aria-expanded="{{g.openStr}}" style="display: flex; align-items: center; gap: 8px; min-height: 52px; background: transparent; border: none; color: #FFFFFF; padding: 0; text-align: left">
+            <span style="flex: 1; font-size: 17px; font-weight: 800">{{g.name}}</span>
+            <span style="font-size: 13px; color: #98989F">{{g.count}}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="color: #8E8E93; transform: rotate({{g.rot}}deg)"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+          <sc-for list="{{g.rows}}" as="b" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #38383A">
+              <div style="display: flex; align-items: center; gap: 6px; min-height: 56px">
+                <button onClick="{{b.toggleFav}}" aria-label="{{b.favAria}}" aria-pressed="{{b.favStr}}" style="width: 40px; height: 44px; margin-left: -8px; background: transparent; border: none; font-size: 22px; flex: none; {{b.favStyle}}">{{b.favIcon}}</button>
+                <button onClick="{{b.info}}" aria-expanded="{{b.openStr}}" aria-label="{{b.infoAria}}" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; background: transparent; border: none; padding: 6px 0; text-align: left; color: inherit">
+                  <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{b.name}} <span style="font-size: 13px; color: #409CFF">ⓘ</span></span>
+                  <span style="font-size: 13px; color: #98989F">{{b.sub}}</span>
+                </button>
+                <sc-if value="{{b.full}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #8E8E93; flex: none">7 picked</span></sc-if>
+                <sc-if value="{{b.canAdd}}" hint-placeholder-val="{{true}}"><button onClick="{{b.add}}" aria-label="{{b.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">{{b.addLabel}}</button></sc-if>
+                <sc-if value="{{b.picked}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unpick}}" style="min-height: 36px; padding: 0 10px; border-radius: 18px; border: none; background: transparent; color: #30D158; font-size: 14px; font-weight: 700; flex: none">{{b.pickedLabel}}</button></sc-if>
+              </div>
+              <sc-if value="{{b.open}}" hint-placeholder-val="{{false}}">
+                <div style="background: #2C2C2E; border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 4px">
+                  <sc-for list="{{b.ing}}" as="i" hint-placeholder-count="5">
+                    <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA">{{i.name}}</span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
+                  </sc-for>
+                  <span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </sc-if>
     </sc-if>
   </sc-if>
 
   <sc-if value="{{fv.isList}}" hint-placeholder-val="{{false}}">
     <sc-if value="{{fv.emptyList}}" hint-placeholder-val="{{false}}">
-      <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Pick your meal prep and plan dinners, and everything you need shows up here by aisle.</span>
+      <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Pick your meal prep and dinners, and everything you need shows up here by aisle.</span>
     </sc-if>
     <span style="font-size: 14px; color: #98989F; padding: 0 4px">{{fv.listHead}}</span>
     <sc-if value="{{fv.hasAsk}}" hint-placeholder-val="{{false}}">
