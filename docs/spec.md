@@ -226,8 +226,15 @@ from Summary) and Notes moved into Planner.
      the **whole cookbook**: ☆/★ **favorite** button (kept across weeks in `food.fav`), name, "p. N · makes N · uses N
      things you have", and **Pick** (or "✓ This week"). Order: favorites, then recipes using what you have, then A–Z.
      Picking another recipe replaces this week's and keeps the portion count. Only each recipe's name, page, serves and
-     ingredient amounts are stored
-     (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
+     ingredient amounts are stored. **The book (Nov 2026):** Stealth Health Slow Cooker Cookbook (Tom Walsh, 2026 update),
+     the meals on pp. 23–88 **minus the six burritos** (Lance: ignore them; the Honey Chipotle Chicken Burrito *Bowls*
+     are kept) = **60 recipes**, each with page, servings, calories and protein per serving (shown in the list). The
+     book's separate Proteins section (pp. 90–118) isn't included. Ingredient amounts were read from the PDF by
+     `tools/cookbook.py` and turned into shopping units: meat, cheese, pasta and yogurt in oz; rice, milk and broth in
+     cups (rice dry); produce, cans, slices and bunches as counts; a few chipotle peppers = one can; herbs = one bunch;
+     per-sandwich/per-bowl items × servings; "OR" alternatives left out; spices and sauces listed with no amount
+     ("check you have"; salt, pepper and water left out). Similar names are merged (e.g. any 0% Greek yogurt or skyr,
+     any Parmigiano). (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
    - **Dinners:** from **Lance's own recipe references** (cookbooks or websites he sends; Nov 2026 the 14 dinners written
      for the app were removed at his request). `DINNER_BOOK` in app.js stores name, source, optional link and ★ rating,

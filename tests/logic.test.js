@@ -425,6 +425,16 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 // Food: meal prep + dinners both come from Lance's recipe references; empty until added. Dinners share ingredients,
 // use what you have, and everything adds up to one grocery list.
 {
+  // the real cookbook: 60 Stealth Health meals (pp. 23-88) without the 6 burritos; every one usable on the grocery list
+  const PB = L.PREP_BOOK; const AIS = ['Produce', 'Meat & seafood', 'Dairy & eggs', 'Bread & grains', 'Canned & dry', 'Frozen', 'Pantry'];
+  ok(PB.length === 60 && !PB.some((r) => /burrito(?!\s*bowl)/i.test(r.name)) && PB.some((r) => /Burrito Bowls/.test(r.name)), 'cookbook: 60 meals, burritos left out (burrito bowls kept)');
+  ok(PB.every((r) => r.page >= 23 && r.page <= 88 && r.serves >= 5 && r.cal > 300 && r.protein >= 30 && r.ing.length >= 4), 'every recipe has page, servings, calories and protein');
+  ok(PB.every((r) => r.ing.some((g) => g[3] === 'Meat & seafood' || /Greek yogurt|cottage/i.test(g[0])) && r.ing.every((g) => AIS.indexOf(g[3]) >= 0 && (g[2] === '' ? g[1] === 0 : g[1] > 0))), 'every recipe has a protein; every item has an aisle and an amount (or none for pantry)');
+  ok(new Set(PB.map((r) => r.id)).size === 60 && PB.every((r) => new Set(r.ing.map((g) => g[0])).size === r.ing.length), 'ids unique; no item listed twice in a recipe');
+  const qm = PB.find((r) => r.page === 23); const gq = (n) => qm.ing.find((x) => x[0] === n);
+  ok(qm.name === 'Queso Chicken Mac N’ Cheese' && qm.serves === 10 && qm.cal === 540 && gq('Chicken breast')[1] === 32 && gq('Pasta (any shape)')[1] === 24 && gq('Bell peppers')[1] === 4 && gq('Diced fire-roasted tomatoes (14 oz can)')[2] === 'can', 'p. 23 matches the book (32 oz chicken, 24 oz pasta, 4 peppers, 1 can tomatoes)');
+  const ib = PB.find((r) => r.page === 73); ok(ib.ing.find((x) => x[0] === 'Hoagie rolls')[1] === 10 && ib.ing.find((x) => x[0] === 'Provolone')[1] === 10, 'per-sandwich items scaled to the 10 servings');
+  const saved = PB.splice(0, PB.length); // the tests below use small made-up books
   const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
   ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');
   v0.plan(); ok(T0.state.food.dinner === null, 'planning does nothing until dinner recipes exist');
@@ -494,7 +504,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   v.ask.find((q) => q.name === 'Eggs').no(); v = T.renderVals().fv; ok(!T.state.food.have.Eggs && v.aisles.some((a) => a.items.some((i) => i.name === 'Eggs')), 'Need it: back on the list and forgotten');
   T.addPrep('tp3'); ok(Object.keys(T.state.food.got).length === 0, 'changing the plan resets the checks');
   ok(L.migrateFood({ dinner: null, prep: [], have: ['chicken'] }).have && !Array.isArray(L.migrateFood({ dinner: null, prep: [], have: ['chicken'] }).have), 'old typed Have list is dropped');
-  L.PREP_BOOK.length = 0; L.DINNER_BOOK.length = 0;
+  L.PREP_BOOK.length = 0; L.DINNER_BOOK.length = 0; saved.forEach((r) => L.PREP_BOOK.push(r));
 }
 // Layout: 4 tabs, check-in from Summary, Notes inside Planner; Finish Workout logs to History with everything done that day.
 {
