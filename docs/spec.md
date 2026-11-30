@@ -201,25 +201,32 @@ from Summary) and Notes moved into Planner.
    (Replaced: ACSM 2009 and 2011 position stands and the NSCA link.)
 
 
-7. **Food** (5th tab, Nov 2026; Lance chose: meal plan → grocery list, its own tab, general healthy eating, lunch +
-   dinner). **Cooking for** − N people + (1–6, default 1) and **Plan This Week** (then "Plan a New Week") make a week
-   (Mon–Sun of the current week) of **7 lunches + 7 dinners**, no meal twice, from 12 lunches and 14 dinners. Kicker:
-   "Week of [Mon] · lunch + dinner". **Meals | Grocery List** switch:
-   - Meals: a card per day (e.g. "Mon · Nov 30") with Lunch and Dinner rows: name ⓘ, main ingredients · minutes. Tap a
-     meal for a short how-to-make (one open at a time); ↻ swaps that meal for one not already in the week.
-   - Grocery List: "N items · n in the cart (· for N people)", grouped by aisle (Produce, Meat & seafood, Dairy & eggs,
-     Bread & grains, Canned & dry, Frozen, Pantry (check you have)), A–Z inside. Amount = sum of every meal's per-serving
-     amount × people, **rounded up** to what you'd buy: cups to the next ¼, whole items/cans/slices/cloves/stalks/bunches
-     to the next whole one, ounces to the nearest oz plus pounds when 16 oz+ ("22 oz (1.4 lb)"); pantry staples (olive
-     oil, soy sauce, spices) say "check you have". Tap an item to put it in the cart (green check, struck through).
-     Swapping a meal or planning a new week clears the checks; changing people keeps them.
-   - Stored in `food` { week, people, plan: { lunch: [7 ids], dinner: [7 ids] }, got: { 'name|unit': true } }.
-   - **Sources card:** Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) and HHS's current
-     guidelines page. Meals follow it: mostly whole, minimally processed foods, protein every meal, vegetables and fruit,
-     whole grains, healthy fats (olive oil, nuts, avocado), plain dairy, little added sugar, lower sodium (low-sodium broth
-     and soy sauce, no-salt-added tomatoes, rinsed beans). The card says the recipes are simple dishes written for the
-     app, plus "not medical advice". (Found by web search; links not opened from the build session.)
-   - Food is not logged to History.
+7. **Food** (5th tab, Nov 2026). Lance: lunches are **meal prep from the Stealth Health cookbook only**; dinners are
+   simple, made the same day. Kicker "Week of [Mon]". Switch: **Prep · Dinners · Have · List**.
+   - **Prep:** pick **1–2 cookbook recipes** a week; each card shows name, "Stealth Health · p. N · recipe makes N", ✕, and
+     **Make − N portions +** (1–14, default 5). Below, the cookbook list with Add (recipes that use things you have
+     first, "uses N things you have"). Only each recipe's name, page, serves and ingredient amounts are stored
+     (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
+     code is public). Until recipes are added the section says they'll appear here.
+   - **Dinners:** Cooking for − N people + (1–6) and Plan This Week's Dinners / Plan New Dinners: **7 dinners**, no repeats,
+     from 14. Chosen one at a time to **share ingredients**: each candidate scores +2 per ingredient you have, +1.5 per
+     ingredient already bought for another dinner or the prep, −1 per new item, plus a little randomness (pantry staples
+     don't count). ↻ swaps one the same way. Header "N ingredients across 7 dinners · M used on more than one day"
+     (about 25 different items vs 29 for random picks). Each row: day · date, name ⓘ (tap for how-to-make), ingredients ·
+     minutes, and in green "Uses what you have: …".
+   - **Have:** type what's already in the fridge/pantry (Enter or Add; no duplicates; ✕ removes; kept week to week).
+     Each shows "Used in N dinners + N prep" or "Not in this week's plan yet". **Re-plan Dinners Around These**. Matching
+     is loose by words ("chicken" → Chicken breast, "tomato" → Cherry tomatoes; plurals ignored).
+   - **List:** dinners × people + prep × portions, rounded up to what you'd buy (cups to the next ¼, whole items/cans etc.
+     up to whole, oz to the nearest oz plus lb at 16 oz+; pantry staples "check you have"), grouped by aisle (Produce,
+     Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry). Items you have leave the aisles and show
+     in a "You already have" card. Header "N to buy · n in the cart · N you have". Tap to put in the cart. Changing the
+     prep or dinners clears the checks; changing people, portions or Have keeps them.
+   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }], have: [text], got: { 'name|unit':
+     true } }. Older saves (lunch + dinner plan) keep their dinners; the old lunch list was removed.
+   - **Sources card:** the Stealth Health cookbook for prep; dinners follow the Dietary Guidelines for Americans,
+     2025–2030 (USDA/HHS, Jan 2026; realfood.gov) and HHS's current guidelines page. Dinner recipes are simple dishes
+     written for the app; "not medical advice". Food is not logged to History.
 
 ## 6. Advice / tips
 - **Needs Attention lists only factors swiped Bad** (days typed before the swipe check-in: factors below 7.0). Pillar and overall percentages no longer add lines. The Summary card reads "N factors rated Bad on [date]" or "Nothing rated Bad".
