@@ -357,6 +357,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(minM >= 50 && maxM <= 66, 'every workout is about an hour (' + minM + '–' + maxM + ' min)');
   const missing = Object.values(L.EXERCISES).flat().map((x) => x[0]).concat(['Easy cardio', 'Heavy bag', 'Short run']).filter((n) => !L.HOW[n] || L.HOW[n].length < 30);
   ok(missing.length === 0, 'every exercise has a how-to ' + missing.join());
+  const names = Object.values(L.EXERCISES).flat().map((x) => x[0].toLowerCase()).join('|') + '|' + L.generateWorkout('Back').items[0].scheme.toLowerCase();
+  ok(!/leg press|leg curl|leg extension|bike|preacher|back extension|machine/.test(names), 'only home-gym equipment: no leg machines, no bike');
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.nextId = 1; T.state.workout = null; T.state.tab = 'workout';
   let v = T.renderVals(); ok(v.show.workout && !v.show.notes && v.wv.none && v.wv.genLabel === 'Generate Back Workout' && v.wv.fins[0].selStr === 'true', 'Workout is its own tab, starts empty, heavy bag picked');
   ok(!T.renderVals().nt.sections.some((x) => x.name === 'Workout'), 'no Workout section in Notes');

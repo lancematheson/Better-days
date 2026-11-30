@@ -142,10 +142,12 @@ from Summary) and Notes moved into Planner.
    through) and "Clear bought gifts" removes them. Items stay until deleted; saved only on the phone.
    (Diet was left out on purpose; Lance can add a Diet list with + New Section.)
 6. **Workout** — its own tab (moved out of Notes, Nov 2026; a Workout note section from the preview is removed on load).
-   Generates **1-hour workouts focused on mobility and strength** for a full gym plus kettlebells and a heavy bag. Pick
+   Generates **1-hour workouts focused on mobility and strength** using only Lance's home gym: squat rack with pull-up bar,
+   barbell and plates, bench, cable machine, dumbbells, kettlebells, bands and a heavy bag. **No leg machines** (leg
+   press, leg curl, leg extension) and **no bike** (Nov 2026); the easy cardio is jump rope, light bag work or jumping jacks. Pick
    **Back, Chest, Legs or Arms/Shoulders**, pick **Finish with: Heavy bag / Short run** (default heavy bag) and tap
    Generate. Each workout has three blocks, in order:
-   - **Warm-up & mobility (~10 min):** 5 min easy cardio (bike, rower, jump rope or light bag work) + 4 dynamic mobility
+   - **Warm-up & mobility (~10 min):** 5 min easy cardio (jump rope, light bag work or jumping jacks) + 4 dynamic mobility
      drills for that area.
    - **Strength (~33–45 min):** 5 exercises with sets × reps and rest, big lifts first. Back / Chest = 2 big lifts + 3
      accessories; Legs = 1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps +

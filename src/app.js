@@ -496,7 +496,9 @@ function migrateNotes(n) {
   const out = Object.assign({}, n, { sections: n.sections.filter(function (x) { return x.kind !== 'workout'; }) }); delete out.workout; return out;
 }
 // ---------- Workout tab: 1-hour workouts for mobility and strength ----------
-// Built for a full gym plus kettlebells and a heavy bag. Structure and numbers follow ACSM guidance:
+// Built for Lance's home gym: squat rack with pull-up bar, barbell and plates, bench, cable machine, dumbbells,
+// kettlebells and a heavy bag. No leg machines (leg press, leg curl, leg extension) and no bike.
+// Structure and numbers follow ACSM guidance:
 //  - strength: multi-joint lifts first, 2-3 min rest after big lifts, 1-2 min after accessories, 8-12 reps for most work
 //    (ACSM position stand, Progression Models in Resistance Training for Healthy Adults, 2009)
 //  - warm-up, mobility and cardio finisher (ACSM position stand, Quantity and Quality of Exercise, 2011)
@@ -509,16 +511,16 @@ const EXERCISES = {
   mobLegs: [['Leg swings, front to back', '10 each leg'], ['Leg swings, side to side', '10 each leg'], ['90/90 hip switches', '8 each side'], ['Bodyweight squat with pause', '10 reps'], ['Walking lunge with overhead reach', '6 each leg'], ['Ankle rocks', '10 each ankle']],
   mobArms: [['Arm circles', '10 each way'], ['Band pull-aparts', '15 reps'], ['Band shoulder pass-throughs', '10 reps'], ['Wall slides', '10 reps'], ['Wrist circles and rocks', '10 each way'], ['Scapular push-ups', '10 reps']],
   // strength
-  backBig: [['Deadlift', '4 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['T-bar or landmine row', '3 × 8–10']],
-  backMore: [['Lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12'], ['Face pulls', '3 × 12–15'], ['Kettlebell swing', '3 × 15'], ['Back extension', '3 × 12'], ['Single-arm cable row', '3 × 12 each side']],
+  backBig: [['Deadlift', '4 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['Landmine row', '3 × 8–10']],
+  backMore: [['Kneeling cable lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12'], ['Face pulls', '3 × 12–15'], ['Kettlebell swing', '3 × 15'], ['Renegade row (dumbbells)', '3 × 8 each side'], ['Single-arm cable row', '3 × 12 each side']],
   chestBig: [['Barbell bench press', '4 × 6–8'], ['Incline barbell bench press', '3 × 6–8'], ['Dumbbell bench press', '3 × 8–10'], ['Incline dumbbell press', '3 × 8–10']],
   chestMore: [['Cable fly', '3 × 12'], ['Low-to-high cable fly', '3 × 12'], ['Dumbbell fly', '3 × 12'], ['Push-ups', '3 × 10–15'], ['Dips', '3 × 8–12'], ['Close-grip bench press', '3 × 8–10'], ['Kettlebell floor press', '3 × 10 each side'], ['Single-arm cable press', '3 × 12 each side']],
-  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Bulgarian split squat', '3 × 8 each leg'], ['Goblet squat (kettlebell)', '3 × 10–12'], ['Leg press', '3 × 10–12']],
+  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Bulgarian split squat', '3 × 8 each leg'], ['Goblet squat (kettlebell)', '3 × 10–12'], ['Front-foot-elevated split squat', '3 × 8 each leg']],
   legHinge: [['Romanian deadlift', '3 × 8–10'], ['Barbell hip thrust', '3 × 8–10'], ['Kettlebell swing', '3 × 15'], ['Cable pull-through', '3 × 12'], ['Good mornings', '3 × 10']],
-  legMore: [['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Leg curl', '3 × 10–12'], ['Leg extension', '3 × 10–12'], ['Standing calf raises', '3 × 12–15'], ['Reverse lunges', '3 × 10 each leg'], ['Kettlebell sumo deadlift', '3 × 12'], ['Copenhagen side plank', '3 × 20 s each side']],
+  legMore: [['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Single-leg Romanian deadlift', '3 × 8 each leg'], ['Lateral lunge (kettlebell)', '3 × 8 each side'], ['Standing calf raises', '3 × 12–15'], ['Reverse lunges', '3 × 10 each leg'], ['Kettlebell sumo deadlift', '3 × 12'], ['Copenhagen side plank', '3 × 20 s each side']],
   press: [['Standing barbell overhead press', '4 × 6–8'], ['Seated dumbbell shoulder press', '3 × 8–10'], ['Arnold press', '3 × 8–10'], ['Kettlebell push press', '3 × 8 each side']],
   shoulder: [['Dumbbell lateral raise', '3 × 12'], ['Cable lateral raise', '3 × 12 each side'], ['Rear-delt fly', '3 × 12–15'], ['Face pulls', '3 × 12–15'], ['Kettlebell halo', '3 × 8 each way'], ['Kettlebell Turkish get-up', '3 × 2 each side']],
-  biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 10–12'], ['Incline dumbbell curl', '3 × 10'], ['Preacher curl', '3 × 10']],
+  biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 10–12'], ['Incline dumbbell curl', '3 × 10'], ['Concentration curl', '3 × 10 each arm']],
   triceps: [['Cable triceps pushdown', '3 × 10–12'], ['Overhead cable triceps extension', '3 × 10–12'], ['Skull crushers', '3 × 8–10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 10–15']]
 };
 const BIG_GROUPS = ['backBig', 'chestBig', 'legSquat', 'legHinge', 'press'];
@@ -528,7 +530,7 @@ const WORKOUT_PLAN = {
   'Legs': { mob: 'mobLegs', str: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'] },
   'Arms/Shoulders': { mob: 'mobArms', str: ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] }
 };
-const CARDIO = ['Easy cardio', '5 min: bike, rower, jump rope or light heavy-bag work'];
+const CARDIO = ['Easy cardio', '5 min: jump rope, light heavy-bag work or jumping jacks'];
 // Every workout ends with a conditioning finisher, separate from strength: heavy bag or a short run.
 const FINISHERS = { bag: ['Heavy bag', '4 × 2 min rounds, 1 min rest'], run: ['Short run', '10 min, easy start then steady'] };
 function finisherItem(kind) { const f = FINISHERS[kind] || FINISHERS.bag; return { name: f[0], scheme: f[1], rest: '', group: kind === 'run' ? 'run' : 'bag', block: 'finish', done: false }; }
@@ -559,15 +561,15 @@ const HOW = {
   'Barbell bent-over row': 'Hinge forward with a flat back, about 45°. Pull the bar to your lower ribs, squeezing your shoulder blades, then lower with control.',
   'Pull-ups': 'Hang with hands just wider than shoulders. Pull your chest toward the bar, elbows down and back. Lower all the way. Use a band or machine if needed.',
   'Rack pull': 'A deadlift from pins set around knee height. Flat back, brace, and drive your hips forward to stand tall. Lower to the pins with control.',
-  'T-bar or landmine row': 'Straddle the bar, hinge forward with a flat back. Pull the handle to your chest, squeeze your back, then lower slowly.',
-  'Lat pulldown': 'Grip a little wider than shoulders, sit tall and lean back slightly. Pull the bar to your upper chest, elbows down, then let it up slowly.',
+  'Landmine row': 'Wedge one end of the barbell in a corner or landmine. Straddle the bar, hinge forward with a flat back, pull the plate end to your chest, then lower slowly.',
+  'Kneeling cable lat pulldown': 'Kneel facing a high cable with a bar or two handles. Pull down to your upper chest, elbows toward your ribs, then let it up slowly.',
   'Seated cable row': 'Sit tall with a slight knee bend. Pull the handle to your stomach, squeezing your shoulder blades. Do not rock your body.',
   'One-arm dumbbell row': 'One hand and knee on a bench, back flat. Pull the dumbbell toward your hip, elbow close to your side, then lower fully.',
   'Chest-supported dumbbell row': 'Lie face down on an incline bench. Row both dumbbells up toward your hips, squeeze, and lower with control.',
   'Straight-arm cable pulldown': 'Face a high cable with arms nearly straight. Sweep the bar down to your thighs using your lats, then let it rise slowly.',
   'Face pulls': 'Rope on a cable at face height. Pull the rope toward your eyes, pulling the ends apart, elbows high. Pause, then return.',
   'Kettlebell swing': 'Hinge, not squat. Hike the bell back between your legs, then snap your hips forward to float it to chest height. Arms just guide it.',
-  'Back extension': 'On the back extension bench, hinge down with a flat back, then raise until your body is in a straight line. Do not over-arch at the top.',
+  'Renegade row (dumbbells)': 'Push-up position holding dumbbells, feet wide. Row one dumbbell to your hip without twisting, lower it, then the other side.',
   'Single-arm cable row': 'Stand or kneel facing the cable. Row the handle to your side, rotating slightly, keeping your hips square. Return slowly.',
   'Barbell bench press': 'Eyes under the bar, feet flat, shoulder blades pinched. Lower the bar to mid-chest, elbows about 45° from your body, then press up. Use a spotter or safeties.',
   'Incline barbell bench press': 'Bench at about 30°. Lower the bar to your upper chest with control, then press straight up. Use safeties or a spotter.',
@@ -585,15 +587,15 @@ const HOW = {
   'Front squat': 'Bar resting on the front of your shoulders, elbows high. Squat down keeping your chest up, then stand. Use safeties.',
   'Bulgarian split squat': 'Back foot on a bench, front foot well forward. Lower straight down until your front thigh is about parallel, then push up through the front heel.',
   'Goblet squat (kettlebell)': 'Hold a kettlebell at your chest. Squat down between your knees with your chest up, then stand.',
-  'Leg press': 'Feet shoulder width on the platform. Lower until your knees are about 90°, keeping your lower back on the pad, then press. Do not lock your knees hard.',
+  'Front-foot-elevated split squat': 'Front foot on a low plate or step, dumbbells at your sides. Lower your back knee toward the floor, then push up through the front heel.',
   'Romanian deadlift': 'Stand holding the bar. Soft knees, push your hips back and slide the bar down your legs until you feel your hamstrings stretch, then stand tall.',
   'Barbell hip thrust': 'Upper back on a bench, bar over your hips (use a pad). Drive your hips up until your body is flat from knees to shoulders, squeeze, lower.',
   'Cable pull-through': 'Face away from a low cable, rope between your legs. Hinge back, then drive your hips forward to stand tall and squeeze your glutes.',
   'Good mornings': 'Light bar on your upper back. Soft knees, hinge forward with a flat back until you feel your hamstrings, then stand. Go light.',
   'Walking lunges (dumbbells)': 'Holding dumbbells, step forward and lower until both knees are about 90°. Push off and step through into the next lunge.',
   'Step-ups': 'Step onto a bench or box with one foot and drive up to stand on it. Lower with control. Push mostly with the top leg.',
-  'Leg curl': 'On the machine, curl the pad toward your glutes, squeeze, then lower slowly. Keep your hips down.',
-  'Leg extension': 'On the machine, straighten your knees to lift the pad, squeeze your thighs, then lower slowly.',
+  'Single-leg Romanian deadlift': 'Dumbbell in the opposite hand. Hinge on one leg, letting the other leg go straight back, until you feel your hamstring. Stand back up. Hold the rack for balance if needed.',
+  'Lateral lunge (kettlebell)': 'Hold a kettlebell at your chest. Step wide to one side and sit your hips back over that foot, keeping the other leg straight. Push back to standing.',
   'Standing calf raises': 'Balls of your feet on a step or plate. Rise up as high as you can, pause, then lower your heels below the step for a stretch.',
   'Reverse lunges': 'Step one foot back and lower until both knees are about 90°. Push through the front heel to return.',
   'Kettlebell sumo deadlift': 'Wide stance, toes out, kettlebell between your feet. Hinge with a flat back, grip it, and stand tall by driving your hips forward.',
@@ -611,7 +613,7 @@ const HOW = {
   'Hammer curl': 'Palms facing each other. Curl the dumbbells up, keeping your elbows still, then lower slowly.',
   'Cable curl': 'Facing a low cable, curl the bar or handle up with your elbows at your sides, then lower slowly.',
   'Incline dumbbell curl': 'Sit back on an incline bench with arms hanging. Curl the dumbbells up without moving your elbows forward, then lower fully.',
-  'Preacher curl': 'Upper arms on the preacher pad. Curl up, then lower slowly until your arms are almost straight.',
+  'Concentration curl': 'Sit on the bench, elbow braced on the inside of your thigh. Curl the dumbbell up, squeeze, then lower slowly.',
   'Cable triceps pushdown': 'Facing a high cable, elbows tucked at your sides. Push the bar or rope down until your arms are straight, then let it rise slowly.',
   'Overhead cable triceps extension': 'Facing away from the cable, rope behind your head, elbows pointing forward. Straighten your arms overhead, then bend back slowly.',
   'Skull crushers': 'Lie on a bench with an EZ-bar or dumbbells over your chest. Bend only at the elbows to lower toward your forehead, then straighten.',
