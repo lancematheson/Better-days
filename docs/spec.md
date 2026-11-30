@@ -58,7 +58,7 @@ Used on rings, grades, graphs, dots and the History calendar (each checked-in da
 Pillar tags on to-dos use their own colors so they never read as grades: Physical cyan, Emotional pink, Financial purple.
 
 ## 5. Pages (iOS tab bar, Apple Fitness–style dark look)
-Tabs, in order: **Summary · Planner · Workout · History** (4 tabs, Nov 2026). The Check-in tab was removed (check-in starts
+Tabs, in order: **Summary · Planner · Workout · Food · History** (Food added as a 5th tab, Nov 2026). The Check-in tab was removed (check-in starts
 from Summary) and Notes moved into Planner.
 
 1. **Summary** — gear icon opens Settings. Top to bottom:
@@ -200,6 +200,26 @@ from Summary) and Notes moved into Planner.
    themselves could not be opened from the build session (blocked there), so check the links open on the phone.
    (Replaced: ACSM 2009 and 2011 position stands and the NSCA link.)
 
+
+7. **Food** (5th tab, Nov 2026; Lance chose: meal plan → grocery list, its own tab, general healthy eating, lunch +
+   dinner). **Cooking for** − N people + (1–6, default 1) and **Plan This Week** (then "Plan a New Week") make a week
+   (Mon–Sun of the current week) of **7 lunches + 7 dinners**, no meal twice, from 12 lunches and 14 dinners. Kicker:
+   "Week of [Mon] · lunch + dinner". **Meals | Grocery List** switch:
+   - Meals: a card per day (e.g. "Mon · Nov 30") with Lunch and Dinner rows: name ⓘ, main ingredients · minutes. Tap a
+     meal for a short how-to-make (one open at a time); ↻ swaps that meal for one not already in the week.
+   - Grocery List: "N items · n in the cart (· for N people)", grouped by aisle (Produce, Meat & seafood, Dairy & eggs,
+     Bread & grains, Canned & dry, Frozen, Pantry (check you have)), A–Z inside. Amount = sum of every meal's per-serving
+     amount × people, **rounded up** to what you'd buy: cups to the next ¼, whole items/cans/slices/cloves/stalks/bunches
+     to the next whole one, ounces to the nearest oz plus pounds when 16 oz+ ("22 oz (1.4 lb)"); pantry staples (olive
+     oil, soy sauce, spices) say "check you have". Tap an item to put it in the cart (green check, struck through).
+     Swapping a meal or planning a new week clears the checks; changing people keeps them.
+   - Stored in `food` { week, people, plan: { lunch: [7 ids], dinner: [7 ids] }, got: { 'name|unit': true } }.
+   - **Sources card:** Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) and HHS's current
+     guidelines page. Meals follow it: mostly whole, minimally processed foods, protein every meal, vegetables and fruit,
+     whole grains, healthy fats (olive oil, nuts, avocado), plain dairy, little added sugar, lower sodium (low-sodium broth
+     and soy sauce, no-salt-added tomatoes, rinsed beans). The card says the recipes are simple dishes written for the
+     app, plus "not medical advice". (Found by web search; links not opened from the build session.)
+   - Food is not logged to History.
 
 ## 6. Advice / tips
 - **Needs Attention lists only factors swiped Bad** (days typed before the swipe check-in: factors below 7.0). Pillar and overall percentages no longer add lines. The Summary card reads "N factors rated Bad on [date]" or "Nothing rated Bad".

@@ -131,6 +131,14 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.getByRole('button', { name: 'Add to Today’s To-Dos' }).click(); await p.waitForTimeout(400);
   log('workout:', await p.getByText('Chest workout').first().isVisible(), (await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).tasks.map((t) => t.text))).includes('Chest workout'));
   log('notes saved:', (await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).notes.items.map((x) => x.text + (x.who ? ' for ' + x.who : '') + (x.price ? ' $' + x.price : '')))));
+  await btn('Food').click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: 'More people' }).click(); await p.getByRole('button', { name: 'Plan This Week' }).click(); await p.waitForTimeout(200);
+  await p.getByRole('button', { name: /^How to make: / }).first().click(); await p.waitForTimeout(100);
+  await p.screenshot({ path: SHOTS + '/11e-food-meals.png' });
+  await p.getByRole('button', { name: /^Swap dinner on Tue/ }).click(); await p.getByRole('button', { name: 'Grocery List', exact: true }).click(); await p.waitForTimeout(150);
+  await p.getByRole('button', { name: /^Need: / }).first().click(); await p.waitForTimeout(500);
+  await p.screenshot({ path: SHOTS + '/11f-food-list.png' });
+  log('food:', JSON.stringify(await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('dayscore.v1')).food; return [f.people, f.plan.lunch.length, f.plan.dinner.length, Object.keys(f.got).length]; })));
   await btn('History').click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11-history.png' });
   { const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; const t = new Date();

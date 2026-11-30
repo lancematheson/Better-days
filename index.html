@@ -1015,14 +1015,90 @@ input,select,textarea{font-size:16px!important}
 </div>
 </sc-if>
 
+<!-- ================= FOOD ================= -->
+<sc-if value="{{show.food}}" hint-placeholder-val="{{false}}">
+<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+    <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{fv.kicker}}</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Food</h1>
+  </div>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+      <span style="font-size: 15px; color: #FFFFFF">Cooking for</span>
+      <div style="display: flex; align-items: center; gap: 6px">
+        <button onClick="{{fv.less}}" aria-label="Fewer people" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700">−</button>
+        <span style="min-width: 76px; text-align: center; font-size: 16px; font-weight: 700" aria-live="polite">{{fv.peopleTxt}}</span>
+        <button onClick="{{fv.more}}" aria-label="More people" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700">+</button>
+      </div>
+    </div>
+    <button onClick="{{fv.plan}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{fv.planLabel}}</button>
+  </div>
+  <sc-if value="{{fv.none}}" hint-placeholder-val="{{false}}">
+    <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Tap Plan This Week for 7 healthy lunches and 7 dinners, then a grocery list grouped by aisle.</span>
+  </sc-if>
+  <sc-if value="{{fv.has}}" hint-placeholder-val="{{true}}">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #1C1C1E; border-radius: 12px; padding: 3px" role="group" aria-label="Meals or grocery list">
+      <button onClick="{{fv.toMeals}}" aria-pressed="{{fv.mealsStr}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.mealsStyle}}">Meals</button>
+      <button onClick="{{fv.toList}}" aria-pressed="{{fv.listStr}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.listStyle}}">Grocery List</button>
+    </div>
+    <sc-if value="{{fv.isMeals}}" hint-placeholder-val="{{true}}">
+      <sc-for list="{{fv.days}}" as="d" hint-placeholder-count="7">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">{{d.day}}</span>
+          <sc-for list="{{d.meals}}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A; padding: 4px 0">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <button onClick="{{m.info}}" aria-expanded="{{m.openStr}}" aria-label="{{m.infoAria}}" style="background: transparent; border: none; padding: 4px 0; margin: 0; text-align: left; display: flex; flex-direction: column; gap: 1px; min-height: 44px; justify-content: center; color: inherit">
+                  <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #98989F">{{m.slot}}</span>
+                  <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{m.name}} <span style="font-size: 13px; color: #409CFF">ⓘ</span></span>
+                  <span style="font-size: 13px; color: #98989F">{{m.sub}}</span>
+                </button>
+                <sc-if value="{{m.open}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 1.4; color: #E5E5EA; background: #2C2C2E; border-radius: 10px; padding: 8px 10px; margin: 2px 0 6px">{{m.how}}</span></sc-if>
+              </div>
+              <button onClick="{{m.swap}}" aria-label="{{m.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap a meal for how to make it. Tap ↻ to swap one; the grocery list updates (and its checks reset).</span>
+    </sc-if>
+    <sc-if value="{{fv.isList}}" hint-placeholder-val="{{false}}">
+      <span style="font-size: 14px; color: #98989F; padding: 0 4px">{{fv.listHead}}</span>
+      <sc-for list="{{fv.aisles}}" as="a" hint-placeholder-count="5">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">{{a.name}}</span>
+          <sc-for list="{{a.items}}" as="t" hint-placeholder-count="4">
+            <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; border: none; border-top: 1px solid #38383A; background: transparent; padding: 0; text-align: left; color: inherit">
+              <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #30D158; display: flex; align-items: center; justify-content: center; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
+              <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366; flex: none"></span></sc-if>
+              <span style="flex: 1; min-width: 0; font-size: 16px; {{t.textStyle}}">{{t.name}}</span>
+              <span style="font-size: 14px; color: #98989F; text-align: right">{{t.amt}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an item to put it in the cart. Amounts are rounded up to what you’d buy.</span>
+    </sc-if>
+  </sc-if>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Meals follow the Dietary Guidelines for Americans, 2025–2030 (USDA and HHS, January 2026): mostly whole, minimally processed foods, protein at every meal, plenty of vegetables and fruit, whole grains, healthy fats like olive oil, nuts and avocado, and little added sugar or salt (low-sodium broth, soy sauce and rinsed canned beans).</span>
+    <a href="https://realfood.gov" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Dietary Guidelines for Americans, 2025–2030</a>
+    <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/dietary-guidelines/current-dietary-guidelines" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">HHS: current Dietary Guidelines</a>
+    <span style="font-size: 12px; color: #98989F; line-height: 1.4">The meals and recipes are simple everyday dishes written for this app, not taken from a source. General nutrition information, not medical advice. Ask a doctor or dietitian if you have a health condition or allergy.</span>
+  </div>
+</div>
+</sc-if>
+
 </div>
 
 <!-- ================= TAB BAR ================= -->
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
-<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
+<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
   <button onClick="{{goSummary}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.summary}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle></svg>Summary</button>
   <button onClick="{{goPlanner}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.planner}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg>Planner</button>
   <button onClick="{{goWorkout}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.workout}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"></path></svg>Workout</button>
+  <button onClick="{{goFood}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.food}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M7 3v7M5 3v4.5a2 2 0 0 0 4 0V3M7 10v11M17 21V3c-2.2 0-3.5 2.6-3.5 6.5S15 13 17 13"></path></svg>Food</button>
   <button onClick="{{goHistory}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.history}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>History</button>
 </nav>
 </sc-if>
@@ -1579,7 +1655,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · 3fc2dd1'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · 56880e7'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2237,6 +2313,119 @@ const HOW = {
   'Short run': 'Treadmill or outside. Start easy for the first 2 minutes, then hold a steady pace where you can only say a few words at a time.'
 };
 
+// ---------- Food tab: a week of healthy lunches and dinners -> grocery list ----------
+// Follows the Dietary Guidelines for Americans, 2025-2030 (USDA/HHS, Jan 2026): mostly whole, minimally processed foods;
+// protein at every meal; vegetables and fruit; whole grains instead of refined; healthy fats like olive oil, nuts and
+// avocado; plain dairy; little added sugar; lower sodium (low-sodium broth, soy sauce and canned beans rinsed).
+// Ingredients are per serving: [item, amount, unit, aisle]. Unit '' = pantry staple (just check you have it).
+const AISLES = ['Produce', 'Meat & seafood', 'Dairy & eggs', 'Bread & grains', 'Canned & dry', 'Frozen', 'Pantry'];
+const MEALS = {
+  lunch: [
+    { id: 'l1', name: 'Chicken quinoa bowl', sub: 'Chicken, quinoa, spinach, tomatoes, feta', mins: 25,
+      ing: [['Chicken breast', 5, 'oz', 'Meat & seafood'], ['Quinoa', 0.33, 'cup', 'Bread & grains'], ['Spinach', 1, 'cup', 'Produce'], ['Cherry tomatoes', 0.5, 'cup', 'Produce'], ['Cucumber', 0.5, 'each', 'Produce'], ['Feta', 1, 'oz', 'Dairy & eggs'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Cook the quinoa. Season and pan-cook or bake the chicken, then slice. Pile on spinach with tomatoes, cucumber and feta; dress with olive oil and lemon.' },
+    { id: 'l2', name: 'Turkey hummus wrap + apple', sub: 'Turkey, hummus, spinach, pepper, whole-wheat wrap', mins: 10,
+      ing: [['Whole-wheat tortillas', 1, 'each', 'Bread & grains'], ['Sliced turkey (low-sodium)', 4, 'oz', 'Meat & seafood'], ['Hummus', 0.125, 'cup', 'Dairy & eggs'], ['Spinach', 1, 'cup', 'Produce'], ['Bell pepper', 0.5, 'each', 'Produce'], ['Apples', 1, 'each', 'Produce']],
+      how: 'Spread hummus on the tortilla, layer turkey, spinach and sliced pepper, roll tight and cut in half. Apple on the side.' },
+    { id: 'l3', name: 'Tuna white bean salad', sub: 'Tuna, cannellini beans, greens, lemon', mins: 10,
+      ing: [['Canned tuna (in water)', 1, 'can', 'Canned & dry'], ['Cannellini beans (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Mixed greens', 2, 'cup', 'Produce'], ['Celery', 1, 'stalk', 'Produce'], ['Red onion', 0.25, 'each', 'Produce'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Drain the tuna and rinse the beans. Mix with chopped celery and red onion, olive oil and lemon. Serve over the greens.' },
+    { id: 'l4', name: 'Greek yogurt chicken salad', sub: 'Chicken, yogurt, celery, grapes, walnuts, greens', mins: 15,
+      ing: [['Chicken breast', 5, 'oz', 'Meat & seafood'], ['Plain Greek yogurt', 0.33, 'cup', 'Dairy & eggs'], ['Celery', 1, 'stalk', 'Produce'], ['Grapes', 0.5, 'cup', 'Produce'], ['Walnuts', 1, 'oz', 'Canned & dry'], ['Mixed greens', 2, 'cup', 'Produce']],
+      how: 'Chop cooked chicken and mix with yogurt, celery, halved grapes and walnuts, plus salt and pepper. Serve on the greens.' },
+    { id: 'l5', name: 'Black bean sweet potato bowl', sub: 'Sweet potato, black beans, brown rice, avocado, salsa', mins: 30,
+      ing: [['Sweet potatoes', 1, 'each', 'Produce'], ['Black beans (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Avocados', 0.5, 'each', 'Produce'], ['Salsa', 0.125, 'cup', 'Canned & dry'], ['Plain Greek yogurt', 0.125, 'cup', 'Dairy & eggs']],
+      how: 'Cook the rice. Cube and roast the sweet potato at 425°F about 25 min. Warm the rinsed beans. Top with avocado, salsa and a spoon of yogurt.' },
+    { id: 'l6', name: 'Salmon rice bowl', sub: 'Canned salmon, brown rice, edamame, cucumber, avocado', mins: 20,
+      ing: [['Canned salmon', 1, 'can', 'Canned & dry'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Frozen edamame', 0.5, 'cup', 'Frozen'], ['Cucumber', 0.5, 'each', 'Produce'], ['Avocados', 0.5, 'each', 'Produce'], ['Low-sodium soy sauce', 0, '', 'Pantry']],
+      how: 'Cook the rice and edamame. Top the rice with flaked salmon, edamame, sliced cucumber and avocado, and a splash of soy sauce.' },
+    { id: 'l7', name: 'Eggs, toast and greens', sub: 'Eggs, whole-grain toast, spinach, tomatoes, orange', mins: 10,
+      ing: [['Eggs', 3, 'each', 'Dairy & eggs'], ['Whole-grain bread', 2, 'slice', 'Bread & grains'], ['Spinach', 1, 'cup', 'Produce'], ['Cherry tomatoes', 0.5, 'cup', 'Produce'], ['Oranges', 1, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Scramble or fry the eggs in a little olive oil, wilting the spinach in the same pan. Serve with toast, tomatoes and an orange.' },
+    { id: 'l8', name: 'Lentil soup + side salad', sub: 'Lentils, carrots, celery, tomatoes, greens', mins: 40,
+      ing: [['Dry lentils', 0.33, 'cup', 'Canned & dry'], ['Carrots', 1, 'each', 'Produce'], ['Celery', 1, 'stalk', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Diced tomatoes (no salt added)', 0.5, 'can', 'Canned & dry'], ['Low-sodium broth', 1.5, 'cup', 'Canned & dry'], ['Mixed greens', 1, 'cup', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Soften chopped onion, carrot and celery in olive oil. Add rinsed lentils, tomatoes and broth; simmer about 25 min. Makes great leftovers.' },
+    { id: 'l9', name: 'Cottage cheese protein plate', sub: 'Cottage cheese, berries, almonds, crackers, carrots', mins: 5,
+      ing: [['Cottage cheese', 1, 'cup', 'Dairy & eggs'], ['Berries', 1, 'cup', 'Produce'], ['Almonds', 1, 'oz', 'Canned & dry'], ['Whole-grain crackers', 1, 'oz', 'Bread & grains'], ['Baby carrots', 1, 'cup', 'Produce']],
+      how: 'No cooking. Cottage cheese with berries on top, plus almonds, whole-grain crackers and baby carrots on the side.' },
+    { id: 'l10', name: 'Steak arugula farro salad', sub: 'Sirloin, farro, arugula, tomatoes, parmesan', mins: 30,
+      ing: [['Sirloin steak', 5, 'oz', 'Meat & seafood'], ['Farro', 0.33, 'cup', 'Bread & grains'], ['Arugula', 2, 'cup', 'Produce'], ['Cherry tomatoes', 0.5, 'cup', 'Produce'], ['Parmesan', 0.5, 'oz', 'Dairy & eggs'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Cook the farro. Sear the steak 3–4 min a side, rest 5 min, slice thin. Toss arugula, farro and tomatoes with olive oil and lemon; top with steak and parmesan.' },
+    { id: 'l11', name: 'Chicken burrito bowl', sub: 'Chicken, brown rice, black beans, corn, salsa', mins: 25,
+      ing: [['Chicken breast', 5, 'oz', 'Meat & seafood'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Black beans (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Frozen corn', 0.5, 'cup', 'Frozen'], ['Salsa', 0.125, 'cup', 'Canned & dry'], ['Romaine', 1.5, 'cup', 'Produce'], ['Cheddar', 1, 'oz', 'Dairy & eggs']],
+      how: 'Cook the rice. Season and cook the chicken with chili powder and cumin, then slice. Bowl it over romaine with beans, corn, salsa and cheese.' },
+    { id: 'l12', name: 'Mediterranean chickpea salad', sub: 'Chickpeas, cucumber, tomatoes, feta, eggs, pita', mins: 15,
+      ing: [['Chickpeas (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Cucumber', 0.5, 'each', 'Produce'], ['Cherry tomatoes', 0.5, 'cup', 'Produce'], ['Red onion', 0.25, 'each', 'Produce'], ['Feta', 1, 'oz', 'Dairy & eggs'], ['Eggs', 2, 'each', 'Dairy & eggs'], ['Whole-wheat pita', 1, 'each', 'Bread & grains'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Hard-boil the eggs (10 min). Toss rinsed chickpeas, chopped cucumber, tomatoes, red onion and feta with olive oil and lemon. Eggs and pita on the side.' }
+  ],
+  dinner: [
+    { id: 'd1', name: 'Sheet-pan salmon, broccoli + potatoes', sub: 'Salmon, broccoli, baby potatoes, lemon', mins: 35,
+      ing: [['Salmon fillets', 6, 'oz', 'Meat & seafood'], ['Broccoli', 1.5, 'cup', 'Produce'], ['Baby potatoes', 6, 'oz', 'Produce'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Roast halved potatoes with olive oil at 425°F for 15 min. Add broccoli and salmon, season, and roast 12–15 min more until the salmon flakes. Squeeze lemon over.' },
+    { id: 'd2', name: 'Turkey chili', sub: 'Ground turkey, kidney beans, tomatoes, peppers', mins: 40,
+      ing: [['Ground turkey', 5, 'oz', 'Meat & seafood'], ['Kidney beans (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Diced tomatoes (no salt added)', 0.5, 'can', 'Canned & dry'], ['Onions', 0.5, 'each', 'Produce'], ['Bell pepper', 0.5, 'each', 'Produce'], ['Cheddar', 0.5, 'oz', 'Dairy & eggs'], ['Chili powder', 0, '', 'Pantry']],
+      how: 'Brown the turkey with chopped onion and pepper. Add rinsed beans, tomatoes and chili powder; simmer 20–30 min. Top with a little cheese.' },
+    { id: 'd3', name: 'Chicken veggie stir-fry', sub: 'Chicken, stir-fry vegetables, brown rice', mins: 25,
+      ing: [['Chicken breast', 6, 'oz', 'Meat & seafood'], ['Frozen stir-fry vegetables', 1.5, 'cup', 'Frozen'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Garlic', 1, 'clove', 'Produce'], ['Low-sodium soy sauce', 0, '', 'Pantry'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Cook the rice. Stir-fry sliced chicken in a hot pan until cooked, add garlic and vegetables for 5 min, then a splash of soy sauce. Serve over rice.' },
+    { id: 'd4', name: 'Lean beef tacos', sub: 'Lean ground beef, corn tortillas, lettuce, avocado', mins: 20,
+      ing: [['Lean ground beef (93%)', 5, 'oz', 'Meat & seafood'], ['Corn tortillas', 3, 'each', 'Bread & grains'], ['Romaine', 1, 'cup', 'Produce'], ['Tomatoes', 1, 'each', 'Produce'], ['Avocados', 0.5, 'each', 'Produce'], ['Plain Greek yogurt', 0.125, 'cup', 'Dairy & eggs'], ['Limes', 0.5, 'each', 'Produce'], ['Chili powder', 0, '', 'Pantry']],
+      how: 'Brown the beef with chili powder and cumin. Warm the tortillas. Fill with beef, lettuce, tomato, avocado, a spoon of yogurt and lime.' },
+    { id: 'd5', name: 'Baked cod, quinoa + green beans', sub: 'Cod, quinoa, green beans, lemon', mins: 25,
+      ing: [['Cod fillets', 6, 'oz', 'Meat & seafood'], ['Quinoa', 0.33, 'cup', 'Bread & grains'], ['Green beans', 1.5, 'cup', 'Produce'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Cook the quinoa. Bake the cod with olive oil, lemon and pepper at 400°F for 12–15 min. Steam or sauté the green beans.' },
+    { id: 'd6', name: 'Turkey meatball whole-wheat pasta', sub: 'Turkey meatballs, whole-wheat pasta, spinach, marinara', mins: 35,
+      ing: [['Ground turkey', 5, 'oz', 'Meat & seafood'], ['Whole-wheat pasta', 2, 'oz', 'Bread & grains'], ['Marinara (no sugar added)', 0.5, 'cup', 'Canned & dry'], ['Spinach', 1, 'cup', 'Produce'], ['Parmesan', 0.5, 'oz', 'Dairy & eggs'], ['Garlic', 1, 'clove', 'Produce']],
+      how: 'Mix turkey with garlic and a little parmesan, roll into meatballs and bake at 400°F for 18 min. Cook the pasta. Warm the marinara with the spinach and meatballs.' },
+    { id: 'd7', name: 'Chicken, sweet potato + salad', sub: 'Grilled chicken, baked sweet potato, big salad', mins: 45,
+      ing: [['Chicken breast', 6, 'oz', 'Meat & seafood'], ['Sweet potatoes', 1, 'each', 'Produce'], ['Mixed greens', 2, 'cup', 'Produce'], ['Cucumber', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Bake the sweet potato at 400°F about 45 min (or microwave 6–8 min). Grill or pan-cook the chicken. Serve with greens and cucumber dressed with olive oil.' },
+    { id: 'd8', name: 'Shrimp fajitas', sub: 'Shrimp, peppers, onion, whole-wheat tortillas', mins: 20,
+      ing: [['Shrimp', 6, 'oz', 'Meat & seafood'], ['Bell pepper', 1, 'each', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Whole-wheat tortillas', 2, 'each', 'Bread & grains'], ['Avocados', 0.5, 'each', 'Produce'], ['Limes', 0.5, 'each', 'Produce'], ['Chili powder', 0, '', 'Pantry']],
+      how: 'Sauté sliced pepper and onion until soft, add shrimp and chili powder and cook 3–4 min until pink. Serve in warm tortillas with avocado and lime.' },
+    { id: 'd9', name: 'Pork tenderloin, carrots + farro', sub: 'Pork tenderloin, roasted carrots, farro', mins: 35,
+      ing: [['Pork tenderloin', 5, 'oz', 'Meat & seafood'], ['Carrots', 2, 'each', 'Produce'], ['Farro', 0.33, 'cup', 'Bread & grains'], ['Garlic', 1, 'clove', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Cook the farro. Rub the pork with garlic, oil and pepper, sear, then roast at 400°F with the carrots for about 20 min (145°F inside). Rest, slice.' },
+    { id: 'd10', name: 'Chickpea spinach curry', sub: 'Chickpeas, spinach, tomatoes, light coconut milk, rice', mins: 30,
+      ing: [['Chickpeas (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Light coconut milk', 0.25, 'can', 'Canned & dry'], ['Diced tomatoes (no salt added)', 0.5, 'can', 'Canned & dry'], ['Spinach', 2, 'cup', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Plain Greek yogurt', 0.25, 'cup', 'Dairy & eggs'], ['Curry powder', 0, '', 'Pantry']],
+      how: 'Cook the rice. Soften the onion, stir in curry powder, then add rinsed chickpeas, tomatoes and coconut milk; simmer 15 min and stir in spinach. Top with yogurt.' },
+    { id: 'd11', name: 'Steak, asparagus + baked potato', sub: 'Sirloin, asparagus, baked potato, yogurt', mins: 40,
+      ing: [['Sirloin steak', 6, 'oz', 'Meat & seafood'], ['Asparagus', 0.5, 'bunch', 'Produce'], ['Russet potatoes', 1, 'each', 'Produce'], ['Plain Greek yogurt', 0.125, 'cup', 'Dairy & eggs'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Bake the potato (400°F about 45 min, or microwave 8 min). Sear the steak 3–4 min a side and rest. Roast or pan-cook the asparagus. Yogurt on the potato.' },
+    { id: 'd12', name: 'Veggie frittata + toast', sub: 'Eggs, peppers, spinach, feta, whole-grain toast, berries', mins: 25,
+      ing: [['Eggs', 3, 'each', 'Dairy & eggs'], ['Bell pepper', 0.5, 'each', 'Produce'], ['Spinach', 1, 'cup', 'Produce'], ['Onions', 0.25, 'each', 'Produce'], ['Feta', 1, 'oz', 'Dairy & eggs'], ['Whole-grain bread', 1, 'slice', 'Bread & grains'], ['Berries', 0.5, 'cup', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Soften pepper, onion and spinach in an oven-safe pan. Pour in beaten eggs, add feta, cook 3 min, then bake at 375°F for 10 min. Toast and berries on the side.' },
+    { id: 'd13', name: 'Chicken vegetable soup', sub: 'Chicken, carrots, celery, broth, brown rice', mins: 40,
+      ing: [['Chicken breast', 5, 'oz', 'Meat & seafood'], ['Carrots', 1, 'each', 'Produce'], ['Celery', 1, 'stalk', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Low-sodium broth', 2, 'cup', 'Canned & dry'], ['Brown rice', 0.25, 'cup', 'Bread & grains'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Soften chopped onion, carrot and celery in oil. Add broth, rice and the chicken; simmer 25 min. Shred the chicken back into the pot.' },
+    { id: 'd14', name: 'Turkey burger lettuce wraps + sweet potato fries', sub: 'Turkey burger, lettuce, tomato, baked fries', mins: 35,
+      ing: [['Ground turkey', 5, 'oz', 'Meat & seafood'], ['Romaine', 1, 'cup', 'Produce'], ['Tomatoes', 0.5, 'each', 'Produce'], ['Sweet potatoes', 1, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
+      how: 'Cut the sweet potato into fries, toss with oil and bake at 425°F for 25 min, flipping once. Cook the turkey patty to 165°F inside. Wrap in lettuce with tomato.' }
+  ]
+};
+const DAYS3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function mealById(id) { return MEALS.lunch.concat(MEALS.dinner).filter(function (m) { return m.id === id; })[0]; }
+// A week: 7 lunches and 7 dinners, no meal twice.
+function planWeek(R) {
+  R = R || Math.random; const pick = function (list) { const a = list.slice(); const out = []; for (let i = 0; i < 7; i++) out.push(a.splice(Math.floor(R() * a.length), 1)[0].id); return out; };
+  return { lunch: pick(MEALS.lunch), dinner: pick(MEALS.dinner) };
+}
+// Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
+function groceryList(plan, people) {
+  const map = {};
+  ['lunch', 'dinner'].forEach(function (slot) { plan[slot].forEach(function (id) { mealById(id).ing.forEach(function (g) {
+    const k = g[0] + '|' + g[2]; if (!map[k]) map[k] = { name: g[0], unit: g[2], aisle: g[3], qty: 0, meals: 0 }; map[k].qty += g[1] * people; map[k].meals++;
+  }); }); });
+  return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return AISLES.indexOf(a.aisle) - AISLES.indexOf(b.aisle) || (a.name < b.name ? -1 : 1); });
+}
+function fmtAmt(q, unit) {
+  if (!unit) return 'check you have';
+  const up = function (x, step) { return Math.ceil(x / step - 1e-9) * step; };
+  if (unit === 'oz') { const n = Math.round(q); return n + ' oz' + (n >= 16 ? ' (' + (Math.round(n / 16 * 10) / 10) + ' lb)' : ''); }
+  if (unit === 'cup') { const n = up(q, 0.25); const w = Math.floor(n), f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[Math.round((n - w) * 100) / 100] || ''; return (w || !f ? w : '') + f + (n > 1 ? ' cups' : ' cup'); }
+  const n = up(q, 1); const plural = { each: '', can: n > 1 ? ' cans' : ' can', slice: n > 1 ? ' slices' : ' slice', clove: n > 1 ? ' cloves' : ' clove', stalk: n > 1 ? ' stalks' : ' stalk', bunch: n > 1 ? ' bunches' : ' bunch' };
+  return n + (plural[unit] != null ? plural[unit] : ' ' + unit);
+}
 // Weight log: { 'Exercise name': [{ date, w }] }, one entry per day (newest last). Shared by name across areas.
 function parseWeight(v) { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); const n = m ? +m[0] : NaN; return n > 0 && n < 2000 ? Math.round(n * 10) / 10 : null; }
 function logLift(lifts, name, date, w) {
@@ -2420,12 +2609,12 @@ class Component extends DCLogic {
     // Preview builds (window.BD_DEMO) start with sample data so every screen has something to show.
     if (!SAVED && typeof window !== 'undefined' && window.BD_DEMO) {
       START = addDays(TODAY, -60); // sample data runs up to yesterday
-      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), wlog: makeWlog(), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
+      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), wlog: makeWlog(), food: { week: weekKey(TODAY), people: 1, plan: planWeek(rng(11)), got: {} }, series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
     }
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: S.food && S.food.plan ? S.food : null, fView: 'meals', fOpen: null, fPeople: (S.food && S.food.people) || 1, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -2434,7 +2623,7 @@ class Component extends DCLogic {
   }
   persist() {
     const s = this.state; const names = {}; FACTORS.forEach(function (f) { names[f.id] = f.name; });
-    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, wlog: s.wlog, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
+    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, wlog: s.wlog, food: s.food, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
       setupDone: s.setupDone, whist: WHIST, fhist: FHIST, names: names, defImp: DEF_IMP, focus0: FOCUS };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
@@ -2764,6 +2953,15 @@ class Component extends DCLogic {
     if (nRows.length) out.push({ title: 'Notes', count: nRows.length === 1 ? '1 change' : nRows.length + ' changes', rows: nRows });
     return out;
   }
+  // Food: plan a week, swap a meal, check off groceries. Changing the plan clears the checks.
+  planFood() { this.setState({ food: { week: weekKey(TODAY), people: this.state.fPeople, plan: planWeek(), got: {} }, fOpen: null }); }
+  swapMeal(slot, day) {
+    const f = this.state.food; const used = f.plan[slot]; const pool = MEALS[slot].filter(function (m) { return used.indexOf(m.id) < 0; }); if (!pool.length) return;
+    const plan = Object.assign({}, f.plan); plan[slot] = used.slice(); plan[slot][day] = pool[Math.floor(Math.random() * pool.length)].id;
+    this.setState({ food: Object.assign({}, f, { plan: plan, got: {} }), fOpen: null });
+  }
+  setPeople(n) { n = Math.max(1, Math.min(6, n)); const f = this.state.food; this.setState({ fPeople: n, food: f ? Object.assign({}, f, { people: n }) : f }); }
+  toggleGot(k) { const f = this.state.food; const got = Object.assign({}, f.got); if (got[k]) delete got[k]; else got[k] = true; this.setState({ food: Object.assign({}, f, { got: got }) }); }
   // Finish Workout: save what was checked off (with weights) to today's History. Finishing again updates the same entry.
   finishWorkout() {
     const w = this.state.workout; if (!w) return; const done = w.items.filter(function (x) { return x.done; });
@@ -3114,7 +3312,7 @@ class Component extends DCLogic {
       delLabel: s.delStep === 0 ? 'Delete All Data' : 'Tap again to permanently delete everything',
       del: () => {
         if (this.state.delStep === 0) { this.setState({ delStep: 1 }); return; }
-        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, wlog: [], nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
+        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, wlog: [], food: null, nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
       }
     };
     // setup flow
@@ -3131,7 +3329,7 @@ class Component extends DCLogic {
       open: !!s.setup, num: sstep + 1, total: SU.length, prog: Math.round((sstep + 1) / SU.length * 100), title: sd0.title, body: sd0.body,
       isWeights: !!sd0.isWeights, isImp: !!sd0.isImp, isFocus: !!sd0.isFocus, isWelcome: !!sd0.isWelcome, isDone: !!sd0.isDone,
       features: [['Summary', 'Nightly swipe check-in, plus your grade, rings and trends.', '#30D158'],
-        ['Planner', 'Personal and work to-dos, plus your Notes lists.', '#BF5AF2'], ['Workout', '1-hour mobility and strength workouts.', '#FF9F0A'], ['History', 'Every day colored, with everything you did.', '#FFD60A']]
+        ['Planner', 'Personal and work to-dos, plus your Notes lists.', '#BF5AF2'], ['Workout', '1-hour mobility and strength workouts.', '#FF9F0A'], ['Food', 'A week of healthy lunches and dinners, plus the grocery list.', '#30D158'], ['History', 'Every day colored, with everything you did.', '#FFD60A']]
         .map(function (r, i) { return { name: r[0], txt: r[1], col: r[2], sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
       tips: ['Swipe left does nothing; use the Back button to change an answer.', 'Your first night has no “expected” yet. Predictions start the next day.', 'Everything is saved only on this phone. Export a backup in Settings now and then.']
         .map(function (t, i) { return { n: String(i + 1), txt: t, sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
@@ -3310,17 +3508,35 @@ class Component extends DCLogic {
       finish: () => this.finishWorkout(), finLabel: W && s.wlog.some((e) => e.wid === W.wid && e.date === TODAY) ? 'Update Logged Workout' : 'Finish Workout'
     };
 
+    // food tab
+    const F = s.food; const segF = (v) => (s.fView === v ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC');
+    const fv = { has: !!F, none: !F, people: String(s.fPeople), peopleTxt: s.fPeople === 1 ? '1 person' : s.fPeople + ' people',
+      less: () => this.setPeople(this.state.fPeople - 1), more: () => this.setPeople(this.state.fPeople + 1),
+      plan: () => this.planFood(), planLabel: F ? 'Plan a New Week' : 'Plan This Week',
+      kicker: F ? 'Week of ' + fmtShort(F.week) + ' · lunch + dinner' : 'Healthy lunch + dinner',
+      isMeals: s.fView === 'meals', isList: s.fView === 'list', mealsStyle: segF('meals'), listStyle: segF('list'), mealsStr: s.fView === 'meals' ? 'true' : 'false', listStr: s.fView === 'list' ? 'true' : 'false',
+      toMeals: () => this.setState({ fView: 'meals' }), toList: () => this.setState({ fView: 'list' }), days: [], aisles: [], listHead: '' };
+    if (F) {
+      fv.days = DAYS3.map((d, i) => ({ day: d + ' · ' + fmtShort(addDays(F.week, i)), meals: ['lunch', 'dinner'].map((slot) => { const m = mealById(F.plan[slot][i]); const key = slot + i; const o = s.fOpen === key;
+        return { slot: slot === 'lunch' ? 'Lunch' : 'Dinner', name: m.name, sub: m.sub + ' · ' + m.mins + ' min', how: m.how, open: o, openStr: o ? 'true' : 'false',
+          info: () => this.setState({ fOpen: this.state.fOpen === key ? null : key }), infoAria: (o ? 'Hide recipe: ' : 'How to make: ') + m.name, swap: () => this.swapMeal(slot, i), swapAria: 'Swap ' + (slot === 'lunch' ? 'lunch' : 'dinner') + ' on ' + d }; }) }));
+      const gl = groceryList(F.plan, F.people); let got = 0;
+      fv.aisles = AISLES.map((a) => ({ name: a === 'Pantry' ? 'Pantry (check you have)' : a, items: gl.filter((g) => g.aisle === a).map((g) => { const k = g.name + '|' + g.unit; const gotIt = !!F.got[k]; if (gotIt) got++;
+        return { name: g.name, amt: fmtAmt(g.qty, g.unit), done: gotIt, notDone: !gotIt, doneStr: gotIt ? 'true' : 'false', aria: (gotIt ? 'Got it: ' : 'Need: ') + g.name, toggle: () => this.toggleGot(k), textStyle: gotIt ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF' }; }) })).filter((a) => a.items.length);
+      fv.listHead = gl.length + ' items · ' + got + ' in the cart' + (F.people > 1 ? ' · for ' + F.people + ' people' : '');
+    }
+
     const on = '#409CFF', off2 = '#8E8E93';
     return {
-      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', workout: s.tab === 'workout', history: s.tab === 'history', settings: s.tab === 'settings' },
+      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', workout: s.tab === 'workout', food: s.tab === 'food', history: s.tab === 'history', settings: s.tab === 'settings' },
       showTabs: !(s.tab === 'input' && s.inp && s.inp.phase === 'q'), qFill: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'height: 100%; box-sizing: border-box;' : '', scrollPad: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'padding-bottom: env(safe-area-inset-bottom)' : '',
       st: st, su: su, ad: ad, dsheet: dsheet, hasData: hasData, noData: !hasData, wk: wk2, pm: pm, nt: nt, wv: wv, pk: dpk, scv: scv, onScanFile: (ev) => this.onScanFile(ev),
       openPick: () => { const st = this.state; const c = st.pMode === 'work' ? st.wDate : (st.pView === 'day' ? st.pDate : st.pWeek); const pp = c.split('-'); this.setState({ pick: { y: +pp[0], m: +pp[1] - 1 } }); }, vdb: vdb, attn: attn,
       appVersion: APP_VERSION,
       goSettings: () => this.setState({ tab: 'settings', sel: null, msg: '', delStep: 0, set: this.freshDraft() }),
       runSetup: () => this.setState({ setup: { step: 0 }, set: this.freshDraft(), msg: '' }),
-      tabc: { summary: s.tab === 'summary' ? on : off2, planner: s.tab === 'planner' ? on : off2, workout: s.tab === 'workout' ? on : off2, history: s.tab === 'history' ? on : off2 },
-      pl: pl, pn: pn,
+      tabc: { summary: s.tab === 'summary' ? on : off2, planner: s.tab === 'planner' ? on : off2, workout: s.tab === 'workout' ? on : off2, food: s.tab === 'food' ? on : off2, history: s.tab === 'history' ? on : off2 },
+      pl: pl, pn: pn, fv: fv,
       tipsOn: s.online, tipsOff: !s.online && latRecs.items.length > 0,
       goPlanner: () => this.go('planner'),
       toNote: () => this.patchInp({ phase: 'note' }),
@@ -3329,7 +3545,7 @@ class Component extends DCLogic {
       iv: iv, res: res, cal: cal, sheet: sheet,
       sci: (() => { const e = days[TODAY];
         return { label: e ? 'Edit Today’s Check-in' : 'Start Today’s Check-in', sub: e ? 'Checked in today · ' + badge(scoreDay(e, 'score').overall).pct : 'Rate today in 15 quick swipes', done: !!e, todo: !e, go: () => this.startInput(TODAY) }; })(),
-      goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goWorkout: () => this.go('workout'), goHistory: () => this.go('history'),
+      goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goWorkout: () => this.go('workout'), goFood: () => this.go('food'), goHistory: () => this.go('history'),
       back: () => this.back(), save: () => this.save(),
       onNote: (ev) => this.patchInp({ note: ev.target.value }),
       prevMonth: () => this.shiftMonth(-1), nextMonth: () => this.shiftMonth(1), closeSheet: () => this.setState({ sel: null })

@@ -965,14 +965,90 @@
 </div>
 </sc-if>
 
+<!-- ================= FOOD ================= -->
+<sc-if value="{{show.food}}" hint-placeholder-val="{{false}}">
+<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+    <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{fv.kicker}}</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Food</h1>
+  </div>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+      <span style="font-size: 15px; color: #FFFFFF">Cooking for</span>
+      <div style="display: flex; align-items: center; gap: 6px">
+        <button onClick="{{fv.less}}" aria-label="Fewer people" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700">−</button>
+        <span style="min-width: 76px; text-align: center; font-size: 16px; font-weight: 700" aria-live="polite">{{fv.peopleTxt}}</span>
+        <button onClick="{{fv.more}}" aria-label="More people" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700">+</button>
+      </div>
+    </div>
+    <button onClick="{{fv.plan}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{fv.planLabel}}</button>
+  </div>
+  <sc-if value="{{fv.none}}" hint-placeholder-val="{{false}}">
+    <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Tap Plan This Week for 7 healthy lunches and 7 dinners, then a grocery list grouped by aisle.</span>
+  </sc-if>
+  <sc-if value="{{fv.has}}" hint-placeholder-val="{{true}}">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #1C1C1E; border-radius: 12px; padding: 3px" role="group" aria-label="Meals or grocery list">
+      <button onClick="{{fv.toMeals}}" aria-pressed="{{fv.mealsStr}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.mealsStyle}}">Meals</button>
+      <button onClick="{{fv.toList}}" aria-pressed="{{fv.listStr}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.listStyle}}">Grocery List</button>
+    </div>
+    <sc-if value="{{fv.isMeals}}" hint-placeholder-val="{{true}}">
+      <sc-for list="{{fv.days}}" as="d" hint-placeholder-count="7">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">{{d.day}}</span>
+          <sc-for list="{{d.meals}}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A; padding: 4px 0">
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <button onClick="{{m.info}}" aria-expanded="{{m.openStr}}" aria-label="{{m.infoAria}}" style="background: transparent; border: none; padding: 4px 0; margin: 0; text-align: left; display: flex; flex-direction: column; gap: 1px; min-height: 44px; justify-content: center; color: inherit">
+                  <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #98989F">{{m.slot}}</span>
+                  <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{m.name}} <span style="font-size: 13px; color: #409CFF">ⓘ</span></span>
+                  <span style="font-size: 13px; color: #98989F">{{m.sub}}</span>
+                </button>
+                <sc-if value="{{m.open}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 1.4; color: #E5E5EA; background: #2C2C2E; border-radius: 10px; padding: 8px 10px; margin: 2px 0 6px">{{m.how}}</span></sc-if>
+              </div>
+              <button onClick="{{m.swap}}" aria-label="{{m.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap a meal for how to make it. Tap ↻ to swap one; the grocery list updates (and its checks reset).</span>
+    </sc-if>
+    <sc-if value="{{fv.isList}}" hint-placeholder-val="{{false}}">
+      <span style="font-size: 14px; color: #98989F; padding: 0 4px">{{fv.listHead}}</span>
+      <sc-for list="{{fv.aisles}}" as="a" hint-placeholder-count="5">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">{{a.name}}</span>
+          <sc-for list="{{a.items}}" as="t" hint-placeholder-count="4">
+            <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; border: none; border-top: 1px solid #38383A; background: transparent; padding: 0; text-align: left; color: inherit">
+              <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #30D158; display: flex; align-items: center; justify-content: center; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
+              <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366; flex: none"></span></sc-if>
+              <span style="flex: 1; min-width: 0; font-size: 16px; {{t.textStyle}}">{{t.name}}</span>
+              <span style="font-size: 14px; color: #98989F; text-align: right">{{t.amt}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an item to put it in the cart. Amounts are rounded up to what you’d buy.</span>
+    </sc-if>
+  </sc-if>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Meals follow the Dietary Guidelines for Americans, 2025–2030 (USDA and HHS, January 2026): mostly whole, minimally processed foods, protein at every meal, plenty of vegetables and fruit, whole grains, healthy fats like olive oil, nuts and avocado, and little added sugar or salt (low-sodium broth, soy sauce and rinsed canned beans).</span>
+    <a href="https://realfood.gov" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Dietary Guidelines for Americans, 2025–2030</a>
+    <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/dietary-guidelines/current-dietary-guidelines" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">HHS: current Dietary Guidelines</a>
+    <span style="font-size: 12px; color: #98989F; line-height: 1.4">The meals and recipes are simple everyday dishes written for this app, not taken from a source. General nutrition information, not medical advice. Ask a doctor or dietitian if you have a health condition or allergy.</span>
+  </div>
+</div>
+</sc-if>
+
 </div>
 
 <!-- ================= TAB BAR ================= -->
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
-<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
+<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
   <button onClick="{{goSummary}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.summary}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle></svg>Summary</button>
   <button onClick="{{goPlanner}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.planner}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg>Planner</button>
   <button onClick="{{goWorkout}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.workout}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"></path></svg>Workout</button>
+  <button onClick="{{goFood}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.food}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M7 3v7M5 3v4.5a2 2 0 0 0 4 0V3M7 10v11M17 21V3c-2.2 0-3.5 2.6-3.5 6.5S15 13 17 13"></path></svg>Food</button>
   <button onClick="{{goHistory}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.history}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>History</button>
 </nav>
 </sc-if>

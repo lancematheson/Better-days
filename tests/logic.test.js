@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, planWeek, groceryList, fmtAmt, MEALS, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -418,11 +418,33 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   T.renderVals().wv.blocks[1].rows[0].toggle(); T.renderVals().wv.finish(); ok(T.state.wlog[0].area === 'Cardio' && /Cardio 1$/.test(T.renderVals().wv.week), 'cardio day logs and counts this week');
   T.renderVals().wv.toToday(); ok(T.state.tasks[0].text === 'Cardio day' && T.state.tasks[0].pillar === 'physical', 'adds "Cardio day" to today');
 }
+// Food: 7 lunches + 7 dinners, no repeats; grocery list adds up meals x people and rounds up to what you'd buy.
+{
+  let ok1 = true; for (let r = 0; r < 500; r++) { const p = L.planWeek(); if (p.lunch.length !== 7 || p.dinner.length !== 7 || new Set(p.lunch).size !== 7 || new Set(p.dinner).size !== 7) ok1 = false; }
+  ok(ok1, '500 weeks: 7 lunches + 7 dinners, no meal twice');
+  const all = L.MEALS.lunch.concat(L.MEALS.dinner);
+  ok(L.MEALS.lunch.length >= 12 && L.MEALS.dinner.length >= 14 && all.every((m) => m.name && m.how.length > 40 && m.ing.length >= 4 && m.ing.some((g) => g[3] === 'Meat & seafood' || /Eggs|yogurt|Cottage|beans|Chickpeas|lentils|tuna|salmon/i.test(g[0]))), 'every meal has a recipe and a protein');
+  const plan = { lunch: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7'], dinner: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'] };
+  const g = (pp, name) => { const x = L.groceryList(plan, pp).find((y) => y.name === name); return L.fmtAmt(x.qty, x.unit); };
+  ok(g(1, 'Chicken breast') === '22 oz (1.4 lb)' && g(2, 'Chicken breast') === '44 oz (2.8 lb)', 'chicken: 5+5+6+6 oz, doubled for 2 people');
+  ok(g(1, 'Spinach') === '4 cups' && g(1, 'Brown rice') === '1 cup' && g(2, 'Brown rice') === '2 cups' && g(1, 'Avocados') === '2' && g(1, 'Olive oil') === 'check you have', 'cups round up to the quarter, whole items round up, pantry just checked');
+  ok(L.fmtAmt(0.5, 'cup') === '½ cup' && L.fmtAmt(2.6, 'cup') === '2¾ cups' && L.fmtAmt(1.5, 'can') === '2 cans' && L.fmtAmt(1, 'can') === '1 can' && L.fmtAmt(12, 'oz') === '12 oz', 'amount wording');
+  const gl = L.groceryList(plan, 1); ok(gl.every((x, i) => i === 0 || ['Produce', 'Meat & seafood', 'Dairy & eggs', 'Bread & grains', 'Canned & dry', 'Frozen', 'Pantry'].indexOf(gl[i - 1].aisle) <= ['Produce', 'Meat & seafood', 'Dairy & eggs', 'Bread & grains', 'Canned & dry', 'Frozen', 'Pantry'].indexOf(x.aisle)), 'list sorted by aisle');
+  const T = new L.Component({}); T.state.food = null; T.state.fPeople = 1; T.state.tab = 'food'; let v = T.renderVals();
+  ok(v.show.food && v.fv.none && v.fv.planLabel === 'Plan This Week', 'Food tab starts empty');
+  v.fv.more(); v.fv.plan(); v = T.renderVals().fv; ok(T.state.food.people === 2 && v.days.length === 7 && v.days[0].meals.map((m) => m.slot).join() === 'Lunch,Dinner' && /^Week of /.test(v.kicker), 'plan a week for 2');
+  const before = T.state.food.plan.dinner.slice(); v.days[3].meals[1].swap(); const after = T.state.food.plan.dinner;
+  ok(after[3] !== before[3] && after.filter((x, i) => i !== 3).join() === before.filter((x, i) => i !== 3).join() && new Set(after).size === 7, 'swap one dinner, no repeats');
+  T.renderVals().fv.toList(); v = T.renderVals().fv; const first = v.aisles[0].items[0]; first.toggle();
+  ok(T.renderVals().fv.aisles[0].items[0].done && /1 in the cart · for 2 people$/.test(T.renderVals().fv.listHead), 'check off groceries: ' + T.renderVals().fv.listHead);
+  T.renderVals().fv.days; T.swapMeal('lunch', 0); ok(Object.keys(T.state.food.got).length === 0, 'changing a meal resets the checks');
+  v = T.renderVals().fv; v.days = T.renderVals().fv.days; T.state.fView = 'meals'; T.renderVals().fv.days[0].meals[0].info(); ok(T.renderVals().fv.days[0].meals[0].open, 'tap a meal for its recipe');
+}
 // Layout: 4 tabs, check-in from Summary, Notes inside Planner; Finish Workout logs to History with everything done that day.
 {
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.work = []; T.state.nextId = 1; T.state.workout = null; T.state.wlog = []; T.state.lifts = {}; T.state.days = {};
   T.state.tab = 'summary'; let v = T.renderVals();
-  ok(Object.keys(v.tabc).join() === 'summary,planner,workout,history', 'four tabs: Summary, Planner, Workout, History');
+  ok(Object.keys(v.tabc).join() === 'summary,planner,workout,food,history', 'five tabs: Summary, Planner, Workout, Food, History');
   ok(v.sci.label === 'Start Today’s Check-in' && v.sci.todo, 'Summary has the check-in button'); v.sci.go(); ok(T.state.tab === 'input' && T.state.inp.phase === 'q', 'it opens the swipe cards');
   T.back(); ok(T.state.tab === 'summary', 'Back returns to Summary');
   T.go('notes'); ok(T.state.tab === 'planner' && T.state.pMode === 'notes' && T.renderVals().pm.isNotes && !T.renderVals().pm.tools && T.renderVals().pm.kicker === 'Lists to keep', 'Notes is a section of Planner');
