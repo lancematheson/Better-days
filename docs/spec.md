@@ -152,7 +152,7 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
    **How-to:** tapping an exercise name (marked ⓘ) shows a 1–2 sentence how-to under it; tap again to hide; one open at
    a time. Every exercise has one (standard coaching cues, as in the ACE Exercise Library).
    Exercises can be checked off; the current workout is saved and stays until a new one
-   is generated. **Weights:** each strength exercise (not warm-up, stretches or the bag finisher) has a weight box in
+   is generated. **Weights:** each strength exercise (not warm-up or the finisher) has a weight box in
    **lb** (one working weight, optional). Typing saves it for today under the exercise's name (one entry per day, kept in
    `lifts` as { name: [{ date, w }] }; shared across areas, e.g. Kettlebell swing). Next time that exercise comes up,
    the box shows last weight as a faint hint plus "Last time: N lb on [date]"; once you type, it adds "▲ Up N lb",
