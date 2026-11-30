@@ -58,9 +58,12 @@ Used on rings, grades, graphs, dots and the History calendar (each checked-in da
 Pillar tags on to-dos use their own colors so they never read as grades: Physical cyan, Emotional pink, Financial purple.
 
 ## 5. Pages (iOS tab bar, Apple Fitness–style dark look)
-Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
+Tabs, in order: **Summary · Planner · Workout · History** (4 tabs, Nov 2026). The Check-in tab was removed (check-in starts
+from Summary) and Notes moved into Planner.
 
 1. **Summary** — gear icon opens Settings. Top to bottom:
+   - A big blue **Start Today's Check-in** button ("Edit Today's Check-in · Checked in today · N%" once saved). It opens
+     the swipe cards directly. (Before any data, the Welcome card's button does the same.)
    - Latest day as three nested rings in grade colors (outer Physical, middle Emotional, inner Financial) with overall grade.
    - **[Today/Yesterday] vs. Expected**: overall and each pillar as actual %, ▲ Above / ▼ Below / On target compared
      with the prediction made the night before, and "expected N%"; then "Better than expected: …" and "Worse than
@@ -69,10 +72,9 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
    - Needs Attention (expandable; tips).
    - Highlights (streak, biggest improvement, biggest drop, expectation record).
    - Expandable cards: 7-Day Score, 30-Day Score (graph with trend line, pillar filter), Big Three.
-2. **Check-in**:
-   - Opens on a big **Start Today's Check-in** button (or "Edit…" if already saved), with **today's to-dos below**, grouped
-     by pillar (Physical, Emotional, Financial, then Other for old untagged ones), each with ✓ / ✗. They can be checked
-     off anytime during the day; this is the review step.
+2. **Check-in** (no tab of its own; started from Summary, Planner's day card, or History's Edit / Fill In This Day):
+   - Opens straight on the first swipe card. Back on the first card leaves the check-in and returns to the page it was
+     started from. (The old review screen with today's to-dos was removed; to-dos are checked off in Planner.)
    - Rate: **swipe cards**, one per factor (15). Each card takes two swipes: first **today**, then **Expected
      tomorrow** (the today swipe shows "Expected today: Good" from last night's prediction, when there is one; the tomorrow swipe shows "Today: Good"). On the swipe pages answers are always words; an older typed number uses midpoints between 9 / 7 / 4 (8+ Good, 5.5–7.9 Okay, below 5.5 Bad). Elsewhere, older typed days keep their numbers. The card fills most of the screen, framed by
      big colored bars that show the directions and can be tapped: **green "↑ Good" across the top, yellow "Okay →" down
@@ -92,7 +94,8 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
      and is capped at 340 wide. The pillar to-do reminder above the card is one line.
    - Plan Tomorrow: add to-dos for tomorrow (pillar required).
    - Optional free-text note, then Save Day → results (rings, expected vs. actual, Needs Attention, safety message).
-3. **Planner** — a big **Personal | Work** switch at the top. Tapping the date opens a **pop-up month calendar** (dots on
+3. **Planner** — a big **Personal | Work | Notes** switch at the top (Notes = the lists in item 5; Scan and + are hidden there,
+   and tapping Notes again returns to the list of sections). Tapping the date opens a **pop-up month calendar** (dots on
    days with to-dos in the current list; Today button); picking a day jumps the list to it. This calendar only picks dates
    and is separate from History.
    - **Personal:** Day / Week views. Blue + opens an add sheet: text, **pillar (required: Physical / Emotional /
@@ -124,9 +127,13 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
    first day and up to 12 months ahead. Every day can be tapped, past or future: a day with no check-in shows its to-dos,
    an **Add a To-Do** button (opens Planner's add sheet on that day, in the chosen list) and, up to today, Fill In This Day. Tap a day for its full detail: rings, grade and expected vs. actual on top, then
    tappable sections (Physical, Emotional, Financial with each pillar's %, To-dos with count, and Note). Tap a section to open it (factor scores, importance, expected). The Note starts open; the rest start collapsed each time a day is opened.
-   "Edited on [date]" shows under the date. Every past day can be filled in or edited anytime. (The old Compare page was removed; its
+   Below those, everything else done that day (Nov 2026), always open: the **other to-do list** (Work to-dos when
+   viewing Personal, and vice versa), each **logged workout** ("[Area] workout · ≈ N min · n of 11 done", with each
+   exercise checked off, sets × reps and the weight plus ▲/▼/same vs the previous time), and **Notes** changes that day
+   ("Added to [section]", "Checked off in [section]"; items carry `added` / `doneOn` dates from Nov 2026, older items have
+   none). Then Edit This Day. "Edited on [date]" shows under the date. Every past day can be filled in or edited anytime. (The old Compare page was removed; its
    key numbers live in the Summary card and each day's detail.)
-5. **Notes** — long-term lists in sections (replaced the daily Journal, Nov 2026). Starts with **Gift Ideas, Bucket
+5. **Notes** (inside Planner) — long-term lists in sections (replaced the daily Journal, Nov 2026). Starts with **Gift Ideas, Bucket
    List, Grocery List, General**; **+ New Section** adds more (a name containing "gift" makes a gift-style section); each
    section can be renamed or deleted (second tap confirms; deletes its items). Inside a section: add items with an
    optional detail; tap the circle to check off; checked items go to a collapsible **Done (n)** area with **Clear**.
@@ -158,6 +165,10 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
    the box shows last weight as a faint hint plus "Last time: N lb on [date]"; once you type, it adds "▲ Up N lb",
    "▼ Down N lb" or "Same as last time" (vs the latest entry before today). A weight typed on an earlier day is not
    carried into today's box. Clearing the box removes today's entry. Delete All Data clears weights too.
+   **Finish Workout** (green) logs it to today in History: the checked-off exercises with weights typed today, minutes
+   for those, and "n of 11". Nothing checked → "Check off what you did first". Tapping again ("Update Logged Workout")
+   replaces that entry; a newly generated workout the same day is a separate entry. Kept in `wlog` [{ wid, date, area,
+   mins, of, items: [{ name, scheme, block, w }] }]; Delete All Data clears it.
    **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
    **Sources card** (built-in library, decided Nov 2026; nothing is fetched): ACSM resistance training position stand
    (2009, PubMed 19204579), ACSM exercise quantity and quality position stand incl. flexibility (2011, PubMed 21694556),

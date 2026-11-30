@@ -90,8 +90,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const T = new L.Component({}); T.state.tasks = []; T.state.nextId = 1;
   ok(!T.addTask('No pillar', L.getToday(), null, ''), 'pillar required');
   ok(T.addTask('Walk', L.getToday(), null, 'physical') && T.state.tasks[0].pillar === 'physical', 'to-do saved with pillar');
-  T.startInput(L.getToday()); const rv = T.renderVals().rv;
-  ok(rv.groups.length === 1 && rv.groups[0].name === 'Physical' && rv.groups[0].tasks[0].text === 'Walk', 'check-in groups to-dos by pillar');
+  T.state.tab = 'summary'; T.startInput(L.getToday()); ok(T.state.tab === 'input' && T.state.inp.phase === 'q' && T.state.inp.from === 'summary', 'check-in opens straight on the first card');
+  T.back(); ok(T.state.tab === 'summary' && !T.state.inp, 'Back on the first card returns to Summary'); T.startInput(L.getToday());
   T.patchInp({ phase: 'q', fi: 0 }); const pt = T.renderVals().iv.pt;
   ok(pt.has && /Physical to-dos · 0 of 1 done/.test(pt.head), 'pillar to-dos shown on its factor pages');
   T.patchInp({ fi: 5 }); ok(!T.renderVals().iv.pt.has, 'not shown on other pillars');
@@ -206,7 +206,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 {
   ok(L.swipeDir(0, -90, 70) === 'good' && L.swipeDir(0, 90, 70) === 'bad' && L.swipeDir(90, 10, 70) === 'okay' && L.swipeDir(-90, 0, 70) === 'back' && L.swipeDir(30, -40, 70) === null, 'swipe directions');
   const T = new L.Component({}); T.state.days = {}; T.state.plans = {}; T.state.tasks = []; T.state.series = [];
-  const d = L.getToday(); T.startInput(d); T.renderVals().rv.start();
+  const d = L.getToday(); T.startInput(d);
   let iv = T.renderVals().iv; ok(iv.isToday && iv.fnum === 1 && iv.impName === 'High', 'first card asks about today; importance from Settings');
   iv.good(); iv = T.renderVals().iv; ok(iv.isTom && iv.todayAns === 'Good' && T.state.inp.a.score.sleep === 9, 'good = 9, then asks expected tomorrow');
   iv.goBack(); ok(T.state.inp.act === 0 && T.state.inp.fi === 0, 'left/back returns to today');
@@ -239,14 +239,14 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 {
   ok(L.FACTORS.every((f) => f.mid && f.lo && f.hi), 'every factor has Good / Okay / Bad meanings');
   const T = new L.Component({}); T.state.days = {}; T.state.plans = {}; T.state.tasks = []; T.state.series = [];
-  const d = L.getToday(); T.startInput(d); T.renderVals().rv.start();
+  const d = L.getToday(); T.startInput(d);
   T.renderVals().iv.onImp({ target: { value: 'L' } }); let iv = T.renderVals().iv;
   ok(iv.impName === 'Low', 'picker shows the new value');
   for (let i = 0; i < 15; i++) { T.renderVals().iv.good(); T.renderVals().iv.good(); }
   T.save(); ok(T.state.days[d].imp.sleep === 'L' && L.DEF_IMP.sleep === 'H', 'saved for that day; Settings unchanged');
-  T.startInput(L.addDays(d, 1)); T.renderVals().rv.start(); ok(T.renderVals().iv.impName === 'High', 'next day back to Settings');
+  T.startInput(L.addDays(d, 1)); ok(T.renderVals().iv.impName === 'High', 'next day back to Settings');
   ok(T.renderVals().iv.expToday === 'Good', 'shows last night’s prediction: Expected today: Good');
-  T.state.plans[L.addDays(d, 2)] = { imp: {}, exp: { sleep: 4.5, mood: 7.5, saving: 8.5 } }; T.startInput(L.addDays(d, 2)); T.renderVals().rv.start();
+  T.state.plans[L.addDays(d, 2)] = { imp: {}, exp: { sleep: 4.5, mood: 7.5, saving: 8.5 } }; T.startInput(L.addDays(d, 2));
   ok(T.renderVals().iv.expToday === 'Bad', 'older typed prediction 4.5 shows as Bad');
   ok(L.scoreWord(7.5) === 'Okay' && L.scoreWord(8.5) === 'Good' && L.scoreWord(5.5) === 'Okay' && L.scoreWord(5.4) === 'Bad', 'number-to-word midpoints');
 }
@@ -255,7 +255,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const T = new L.Component({}); T.state.tasks = []; T.state.series = []; T.state.plans = {};
   const mk = (k, v, x) => { const e = { date: k, score: {}, imp: {}, exp: {}, scale: 9 }; L.FACTORS.forEach((f) => { e.score[f.id] = 7; e.exp[f.id] = 7; e.imp[f.id] = 'M'; }); e.score.sleep = v; e.exp.sleep = x; return e; };
   T.state.days = { '2026-11-09': mk('2026-11-09', 9, 7), '2026-11-08': mk('2026-11-08', 4, 9), '2026-11-07': mk('2026-11-07', 7, 7), '2026-11-06': mk('2026-11-06', null, null), '2026-11-05': mk('2026-11-05', 8.5, null) };
-  T.startInput('2026-11-10'); T.renderVals().rv.start(); const h = T.renderVals().iv.hist;
+  T.startInput('2026-11-10'); const h = T.renderVals().iv.hist;
   ok(h.length === 7 && h[6].ya === 9 && h[6].ye === 27 && h[6].fill === '#30D158', 'Good dot is green (above an Okay ring)');
   ok(h[5].ya === 45 && h[5].ye === 9 && h[5].fill === '#FF6961', 'Bad dot is red (below a Good ring)');
   ok(h[4].fill === '#FFD60A' && h[4].ya === h[4].ye, 'Okay dot is yellow, inside its ring when matched');
@@ -314,7 +314,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 }
 // Notes: sections of long-term checklists; Gift Ideas groups by person with prices.
 {
-  const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tab = 'notes';
+  const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tab = 'planner'; T.state.pMode = 'notes';
   let n = T.renderVals().nt; ok(n.home && n.sections.map((x) => x.name).join() === 'Gift Ideas,Bucket List,Grocery List,General', 'starter sections');
   n.sections[2].open(); T.state.nDraft.text = '  Eggs '; T.state.nDraft.detail = 'dozen'; T.addNoteItem(); T.state.nDraft.text = 'Milk'; T.addNoteItem();
   n = T.renderVals().nt; ok(n.inSec && n.title === 'Grocery List' && n.open.length === 2 && n.open[0].text === 'Eggs' && n.open[0].detail === 'dozen' && n.count === '2 open', 'add items with optional detail');
@@ -394,6 +394,34 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const old = { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 5, name: 'Workout', kind: 'workout' }, { id: 2, name: 'General', kind: 'list' }], items: [], nextId: 9, workout: { area: 'Back' } };
   const m = L.migrateNotes(old); ok(m.sections.map((x) => x.name).join() === 'Gift Ideas,General' && m.nextId === 9 && !('workout' in m) && L.migrateNotes(m) === m, 'old preview Workout section is removed');
   const U = new L.Component({}); ok(!U.state.notes.sections.some((x) => x.kind === 'workout'), 'fresh start has no Workout note section');
+}
+// Layout: 4 tabs, check-in from Summary, Notes inside Planner; Finish Workout logs to History with everything done that day.
+{
+  const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.work = []; T.state.nextId = 1; T.state.workout = null; T.state.wlog = []; T.state.lifts = {}; T.state.days = {};
+  T.state.tab = 'summary'; let v = T.renderVals();
+  ok(Object.keys(v.tabc).join() === 'summary,planner,workout,history', 'four tabs: Summary, Planner, Workout, History');
+  ok(v.sci.label === 'Start Today’s Check-in' && v.sci.todo, 'Summary has the check-in button'); v.sci.go(); ok(T.state.tab === 'input' && T.state.inp.phase === 'q', 'it opens the swipe cards');
+  T.back(); ok(T.state.tab === 'summary', 'Back returns to Summary');
+  T.go('notes'); ok(T.state.tab === 'planner' && T.state.pMode === 'notes' && T.renderVals().pm.isNotes && !T.renderVals().pm.tools && T.renderVals().pm.kicker === 'Lists to keep', 'Notes is a section of Planner');
+  v = T.renderVals(); v.pm.toWork(); ok(T.renderVals().pm.isWork && T.renderVals().pm.workStr === 'true' && T.renderVals().pm.notesStr === 'false', 'Planner switches Personal / Work / Notes'); T.renderVals().pm.toNotes();
+  T.renderVals().nt.sections[2].open(); T.state.nDraft.text = 'Eggs'; T.addNoteItem(); T.state.nDraft.text = 'Milk'; T.addNoteItem();
+  T.renderVals().nt.open[1].toggle(); ok(T.state.notes.items[0].added === L.getToday() && T.state.notes.items[1].doneOn === L.getToday(), 'notes stamped when added and checked off');
+  T.addTask('Walk', L.getToday(), null, 'physical'); T.state.tasks[0].done = true; T.state.work = [{ id: 1, text: 'Send report', date: L.getToday(), done: true }];
+  T.state.tab = 'workout'; T.renderVals().wv.generate(); let wv = T.renderVals().wv;
+  ok(wv.finLabel === 'Finish Workout', 'Finish Workout button'); wv.finish(); ok(T.state.wlog.length === 0 && /Check off/.test(T.state.wMsg), 'nothing checked off: nothing logged');
+  const nm = T.state.workout.items[5].name; T.state.lifts = { [nm]: [{ date: L.addDays(L.getToday(), -7), w: 100 }] };
+  wv.blocks[0].rows[0].toggle(); T.renderVals().wv.blocks[1].rows[0].toggle(); T.renderVals().wv.blocks[1].rows[0].onLift({ target: { value: '110' } });
+  T.renderVals().wv.finish(); ok(T.state.wlog.length === 1 && T.state.wlog[0].items.length === 2 && T.state.wlog[0].items[1].w === 110 && T.state.wlog[0].date === L.getToday() && /logged/.test(T.state.wMsg), 'Finish logs the checked-off exercises with weights');
+  ok(T.renderVals().wv.finLabel === 'Update Logged Workout', 'button now updates'); T.renderVals().wv.blocks[2].rows[0].toggle(); T.renderVals().wv.finish();
+  ok(T.state.wlog.length === 1 && T.state.wlog[0].items.length === 3 && /Updated/.test(T.state.wMsg), 'finishing again updates the same entry');
+  T.renderVals().wv.generate(); T.renderVals().wv.blocks[0].rows[0].toggle(); T.renderVals().wv.finish(); ok(T.state.wlog.length === 2, 'a second workout the same day is its own entry');
+  T.state.tab = 'history'; T.state.hMode = 'personal'; T.state.sel = L.getToday(); const sh = T.renderVals().sheet;
+  const titles = sh.more.map((m) => m.title);
+  ok(sh.tasks.length === 1 && titles[0] === 'Work to-dos' && titles.filter((t) => / workout$/.test(t)).length === 2 && titles[titles.length - 1] === 'Notes', 'History day lists to-dos, work to-dos, workouts and notes: ' + titles.join(' | '));
+  const wk = sh.more[1]; ok(/^≈ \d+ min · 3 of 11 done$/.test(wk.count) && wk.rows[1].sub.endsWith('· 110 lb (▲ 10 lb)'), 'logged workout shows exercises, weight and change');
+  const notesSec = sh.more[sh.more.length - 1]; ok(notesSec.rows.map((r) => r.text + ':' + r.sub).join() === 'Eggs:Added to Grocery List,Milk:Added to Grocery List,Milk:Checked off in Grocery List', 'notes activity for that day');
+  T.state.hMode = 'work'; ok(T.renderVals().sheet.more[0].title === 'To-dos', 'in Work mode the personal list shows as the extra');
+  T.state.sel = L.addDays(L.getToday(), -3); ok(!T.renderVals().sheet.hasMore, 'quiet day has nothing extra');
 }
 // Carry-over: unfinished one-time to-dos move to today; done ones stay put.
 {

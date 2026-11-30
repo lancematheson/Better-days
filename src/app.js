@@ -792,7 +792,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -801,7 +801,7 @@ class Component extends DCLogic {
   }
   persist() {
     const s = this.state; const names = {}; FACTORS.forEach(function (f) { names[f.id] = f.name; });
-    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
+    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, wlog: s.wlog, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
       setupDone: s.setupDone, whist: WHIST, fhist: FHIST, names: names, defImp: DEF_IMP, focus0: FOCUS };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
@@ -988,7 +988,8 @@ class Component extends DCLogic {
     const e = this.state.days[date];
     const a = { score: {}, expTom: {}, imp: {} };
     if (e) FACTORS.forEach(function (f) { a.score[f.id] = e.score[f.id] == null ? 'NA' : e.score[f.id]; });
-    this.setState({ tab: 'input', sel: null, inp: { date: date, fi: 0, act: 0, a: a, phase: 'review', note: e ? e.note : '' } });
+    const from = this.state.tab === 'input' ? (this.state.inp && this.state.inp.from) || 'summary' : this.state.tab || 'summary';
+    this.setState({ tab: 'input', sel: null, inp: { date: date, fi: 0, act: 0, a: a, phase: 'q', note: e ? e.note : '', from: from } });
   }
   patchInp(p) { this.setState({ inp: Object.assign({}, this.state.inp, p) }); }
   setAnswer(key, f, v) {
@@ -1008,7 +1009,7 @@ class Component extends DCLogic {
     if (inp.phase === 'plan') { this.patchInp({ phase: 'q', fi: 14, act: 1 }); return; }
     if (inp.act === 1) { this.patchInp({ act: 0 }); return; }
     if (inp.fi > 0) this.patchInp({ fi: inp.fi - 1, act: 1 });
-    else this.patchInp({ phase: 'review' });
+    else this.setState({ tab: inp.from || 'summary', inp: null }); // Back on the first card leaves the check-in
   }
   // Card drag: move the card directly while the finger is down (no re-render), decide on release.
   // Up = Good, right = Okay, down = Bad. Left and short drags snap back (Back is a button).
@@ -1052,7 +1053,8 @@ class Component extends DCLogic {
     this.setState({ days: days, plans: plans, inp: Object.assign({}, inp, { phase: 'done' }) });
   }
   go(tab) {
-    if (tab === 'input' && (!this.state.inp || this.state.inp.phase === 'done')) { this.startInput(TODAY); return; }
+    if (tab === 'input') { this.startInput(TODAY); return; } // Check-in starts from Summary; no tab of its own
+    if (tab === 'notes') { this.setState({ tab: 'planner', pMode: 'notes', sel: null }); return; } // Notes live in Planner
     this.setState({ tab: tab, sel: null });
   }
   shiftMonth(n) {
@@ -1096,10 +1098,10 @@ class Component extends DCLogic {
   patchNotes(p) { this.setState({ notes: Object.assign({}, this.state.notes, p) }); }
   addNoteItem() {
     const s = this.state, d = s.nDraft, sec = s.notes.sections.filter((x) => x.id === s.nSel)[0]; if (!sec || !d.text.trim()) return;
-    const it = { id: s.notes.nextId, sid: sec.id, text: d.text.trim(), detail: (d.detail || '').trim(), done: false, who: sec.kind === 'gift' ? ((d.who || '').trim() || 'Me') : '', price: sec.kind === 'gift' ? parsePrice(d.price) : null };
+    const it = { id: s.notes.nextId, sid: sec.id, text: d.text.trim(), detail: (d.detail || '').trim(), done: false, added: TODAY, who: sec.kind === 'gift' ? ((d.who || '').trim() || 'Me') : '', price: sec.kind === 'gift' ? parsePrice(d.price) : null };
     this.setState({ notes: Object.assign({}, s.notes, { items: s.notes.items.concat([it]), nextId: s.notes.nextId + 1 }), nDraft: { text: '', detail: '', who: sec.kind === 'gift' ? d.who : '', price: '' } });
   }
-  toggleNote(id) { this.patchNotes({ items: this.state.notes.items.map((x) => (x.id === id ? Object.assign({}, x, { done: !x.done }) : x)) }); }
+  toggleNote(id) { this.patchNotes({ items: this.state.notes.items.map((x) => (x.id === id ? Object.assign({}, x, { done: !x.done, doneOn: x.done ? null : TODAY }) : x)) }); }
   delNote(id) { this.patchNotes({ items: this.state.notes.items.filter((x) => x.id !== id) }); }
   clearDoneNotes(sid) { this.patchNotes({ items: this.state.notes.items.filter((x) => !(x.sid === sid && x.done)) }); }
   addSection(name) {
@@ -1110,7 +1112,36 @@ class Component extends DCLogic {
   deleteSection(id) { const s = this.state.notes; this.setState({ notes: Object.assign({}, s, { sections: s.sections.filter((x) => x.id !== id), items: s.items.filter((x) => x.sid !== id) }), nSel: null, nDel: 0 }); }
   // Workout generator
   setWorkout(w) { this.setState({ workout: w }); }
-  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(generateWorkout(this.state.wArea, this.state.wFinisher)); }
+  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(Object.assign(generateWorkout(this.state.wArea, this.state.wFinisher), { wid: Date.now() })); }
+  // Everything else done on a day, for History: the other to-do list, logged workouts and notes activity.
+  dayLog(k, hw) {
+    const s = this.state; const out = []; const row = (text, sub, done) => ({ text: text, sub: sub || '', hasSub: !!sub, done: !!done, notDone: !done, textStyle: done ? 'color: #FFFFFF' : 'color: #C7C7CC' });
+    const other = this.datedFor(!hw, k);
+    if (other.length) out.push({ title: hw ? 'To-dos' : 'Work to-dos', count: k > TODAY ? other.length + ' planned' : other.filter((t) => t.done).length + ' of ' + other.length + ' done', rows: other.map((t) => this.taskRow(t, true)) });
+    s.wlog.filter((e) => e.date === k).forEach((e) => {
+      out.push({ title: e.area + ' workout', count: '≈ ' + e.mins + ' min · ' + e.items.length + ' of ' + e.of + ' done', rows: e.items.map((x) => {
+        let sub = x.scheme; if (x.w != null) { const last = lastLift(s.lifts, x.name, k); const d = last ? Math.round((x.w - last.w) * 10) / 10 : null;
+          sub += ' · ' + fmtLb(x.w) + (d == null ? '' : d > 0 ? ' (▲ ' + fmtLb(d) + ')' : d < 0 ? ' (▼ ' + fmtLb(-d) + ')' : ' (same)'); }
+        return row(x.name, sub, true);
+      }) });
+    });
+    const secName = (id) => (s.notes.sections.filter((x) => x.id === id)[0] || { name: 'Notes' }).name;
+    const nRows = [];
+    s.notes.items.forEach((x) => { if (x.added === k) nRows.push(row(x.text + (x.who && x.who !== 'Me' ? ' for ' + x.who : ''), 'Added to ' + secName(x.sid), false)); if (x.doneOn === k) nRows.push(row(x.text, 'Checked off in ' + secName(x.sid), true)); });
+    if (nRows.length) out.push({ title: 'Notes', count: nRows.length === 1 ? '1 change' : nRows.length + ' changes', rows: nRows });
+    return out;
+  }
+  // Finish Workout: save what was checked off (with weights) to today's History. Finishing again updates the same entry.
+  finishWorkout() {
+    const w = this.state.workout; if (!w) return; const done = w.items.filter(function (x) { return x.done; });
+    if (!done.length) { this.setState({ wMsg: 'Check off what you did first, then tap Finish Workout.' }); return; }
+    const wid = w.wid || (w.wid = Date.now());
+    const entry = { wid: wid, date: TODAY, area: w.area, mins: Math.round(done.reduce(function (t, x) { return t + itemMinutes(x); }, 0)), of: w.items.length,
+      items: done.map(function (x) { return { name: x.name, scheme: x.scheme, block: x.block, w: x.block === 'strength' && x.wDate === TODAY ? parseWeight(x.weight) : null }; }) };
+    const had = this.state.wlog.some(function (e) { return e.wid === wid && e.date === TODAY; });
+    const wlog = this.state.wlog.filter(function (e) { return !(e.wid === wid && e.date === TODAY); }).concat([entry]);
+    this.setState({ wlog: wlog, workout: Object.assign({}, w, { wid: wid }), wMsg: had ? 'Updated today’s workout in History.' : 'Workout logged to today in History.' });
+  }
   swapExercise(i) {
     const w = this.state.workout; if (!w || w.items[i].group === 'cardio') return;
     if (w.items[i].block === 'finish') { // ↻ on the finisher switches heavy bag <-> run
@@ -1261,14 +1292,13 @@ class Component extends DCLogic {
     }));
 
     // check-in
-    const inp = s.inp; let iv = { isQ: false, isNote: false, isDone: false, isReview: false, isPlan: false };
-    let rv = { title: '', btn: '', start: () => {}, head: '', empty: true, groups: [] };
+    const inp = s.inp; let iv = { isQ: false, isNote: false, isDone: false, isPlan: false };
     let pn = { dateLabel: '', head: '', empty: true, tasks: [], draft: {} };
     let res = { date: '', b: badge(null), expLine: '', ed: { txt: '', col: NEU }, pillars: [], rings: [], recs: { has: false, items: [] }, safety: false };
     if (inp) {
       const f = FACTORS[inp.fi];
       iv = {
-        isQ: inp.phase === 'q', isNote: inp.phase === 'note', isDone: inp.phase === 'done', isReview: inp.phase === 'review', isPlan: inp.phase === 'plan',
+        isQ: inp.phase === 'q', isNote: inp.phase === 'note', isDone: inp.phase === 'done', isPlan: inp.phase === 'plan',
         pt: (() => {
           const ts = this.tasksForDay(inp.date, true).filter(function (t) { return t.pillar === f.p; });
           return { has: ts.length > 0, col: PCOL[f.p], head: pillarName(f.p) + ' to-dos · ' + ts.filter(function (t) { return t.done; }).length + ' of ' + ts.length + ' done',
@@ -1303,15 +1333,6 @@ class Component extends DCLogic {
         naLabel: 'N/A ' + (inp.act === 0 ? 'today' : 'tomorrow'),
         note: inp.note
       };
-      const dayT = this.tasksForDay(inp.date, true);
-      const grp = PILLARS.map(function (p) { return { id: p.id, name: p.name }; }).concat([{ id: '', name: 'Other' }]).map((g) => {
-        const ts = dayT.filter(function (t) { return (t.pillar || '') === g.id; });
-        return { name: g.name, col: PCOL[g.id] || '#8E8E93', count: ts.filter(function (t) { return t.done; }).length + ' of ' + ts.length + ' done', tasks: ts.map((t) => this.taskRow(t, true)), n: ts.length };
-      }).filter(function (g) { return g.n > 0; });
-      const isToday = inp.date === TODAY;
-      rv = { title: isToday ? 'Today' : fmt(inp.date), btn: (days[inp.date] ? 'Edit ' : 'Start ') + (isToday ? 'Today’s Check-in' : 'Check-in for ' + fmtShort(inp.date)),
-        start: () => this.patchInp({ phase: 'q', fi: 0, act: 0 }),
-        head: (isToday ? 'Due Today' : 'Due ' + fmtShort(inp.date)) + ' · ' + dayT.filter(function (t) { return t.done; }).length + ' of ' + dayT.length + ' done', empty: dayT.length === 0, groups: grp };
       const tom = addDays(inp.date, 1); const tomT = this.tasksForDay(tom, false); const dc = s.draftC;
       pn = {
         dateLabel: fmt(tom), head: 'Tomorrow · ' + tomT.length + (tomT.length === 1 ? ' task' : ' tasks'), empty: tomT.length === 0,
@@ -1397,6 +1418,7 @@ class Component extends DCLogic {
       if (!e) sheet.edited = k > TODAY ? 'Upcoming' : k === TODAY ? 'Not checked in yet' : 'No check-in';
       sheet.addHere = () => { const kind = hw ? 'work' : 'personal'; this.setState({ sel: null, tab: 'planner', pMode: kind, pView: 'day', pDate: k, wDate: k }); this.openAdd(kind); };
       sheet.addLabel = hw ? 'Add a Work To-Do' : 'Add a To-Do';
+      sheet.more = this.dayLog(k, hw); sheet.hasMore = sheet.more.length > 0;
     }
 
     // planner
@@ -1459,7 +1481,7 @@ class Component extends DCLogic {
       delLabel: s.delStep === 0 ? 'Delete All Data' : 'Tap again to permanently delete everything',
       del: () => {
         if (this.state.delStep === 0) { this.setState({ delStep: 1 }); return; }
-        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
+        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, wlog: [], nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
       }
     };
     // setup flow
@@ -1475,8 +1497,8 @@ class Component extends DCLogic {
     const su = {
       open: !!s.setup, num: sstep + 1, total: SU.length, prog: Math.round((sstep + 1) / SU.length * 100), title: sd0.title, body: sd0.body,
       isWeights: !!sd0.isWeights, isImp: !!sd0.isImp, isFocus: !!sd0.isFocus, isWelcome: !!sd0.isWelcome, isDone: !!sd0.isDone,
-      features: [['Check-in', '15 quick swipe cards across Physical, Emotional and Financial.', '#0A84FF'], ['Summary', 'Your grade, rings, trends and what needs attention.', '#30D158'],
-        ['Planner', 'Personal and work to-dos, repeats, times, and Scan a photo of a list.', '#BF5AF2'], ['History', 'Every day colored by how it went.', '#FFD60A'], ['Notes', 'Long-term lists: gift ideas, bucket list, groceries and more.', '#FF6FAE'], ['Workout', '1-hour mobility and strength workouts for back, chest, legs or arms.', '#FF9F0A']]
+      features: [['Summary', 'Nightly swipe check-in, plus your grade, rings and trends.', '#30D158'],
+        ['Planner', 'Personal and work to-dos, plus your Notes lists.', '#BF5AF2'], ['Workout', '1-hour mobility and strength workouts.', '#FF9F0A'], ['History', 'Every day colored, with everything you did.', '#FFD60A']]
         .map(function (r, i) { return { name: r[0], txt: r[1], col: r[2], sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
       tips: ['Swipe left does nothing; use the Back button to change an answer.', 'Your first night has no “expected” yet. Predictions start the next day.', 'Everything is saved only on this phone. Export a backup in Settings now and then.']
         .map(function (t, i) { return { n: String(i + 1), txt: t, sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
@@ -1534,13 +1556,14 @@ class Component extends DCLogic {
     };
 
     // planner: one tab, switch between personal and work
-    const isWorkMode = s.pMode === 'work';
+    const isWorkMode = s.pMode === 'work', isNotesMode = s.pMode === 'notes';
+    const pSeg = (m) => ({ str: s.pMode === m ? 'true' : 'false', style: s.pMode === m ? 'background: #0A84FF; color: #FFFFFF' : 'background: transparent; color: #C7C7CC' });
     const pm = {
-      isPersonal: !isWorkMode, isWork: isWorkMode, kicker: isWorkMode ? wk2.kicker : pl.kicker,
+      isPersonal: !isWorkMode && !isNotesMode, isWork: isWorkMode, isNotes: isNotesMode, tools: !isNotesMode,
+      kicker: isNotesMode ? 'Lists to keep' : isWorkMode ? wk2.kicker : pl.kicker, notesStr: pSeg('notes').str, notesStyle: pSeg('notes').style,
+      toNotes: () => this.setState({ pMode: 'notes', nSel: null, nRename: null, nDel: 0 }), // tapping Notes again goes back to the list
       add: () => this.openAdd(isWorkMode ? 'work' : 'personal'), addAria: isWorkMode ? 'Add work to-do with options' : 'Add to-do',
-      personalStr: isWorkMode ? 'false' : 'true', workStr: isWorkMode ? 'true' : 'false',
-      personalStyle: isWorkMode ? 'background: transparent; color: #C7C7CC' : 'background: #0A84FF; color: #FFFFFF',
-      workStyle: isWorkMode ? 'background: #0A84FF; color: #FFFFFF' : 'background: transparent; color: #C7C7CC',
+      personalStr: pSeg('personal').str, workStr: pSeg('work').str, personalStyle: pSeg('personal').style, workStyle: pSeg('work').style,
       toPersonal: () => this.setState({ pMode: 'personal' }), toWork: () => this.setState({ pMode: 'work', wDate: this.state.pView === 'day' ? this.state.pDate : this.state.wDate })
     };
 
@@ -1647,26 +1670,29 @@ class Component extends DCLogic {
         const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + itemMinutes(x), 0));
         return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
       }) : [],
-      toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg
+      toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg,
+      finish: () => this.finishWorkout(), finLabel: W && s.wlog.some((e) => e.wid === W.wid && e.date === TODAY) ? 'Update Logged Workout' : 'Finish Workout'
     };
 
     const on = '#409CFF', off2 = '#8E8E93';
     return {
-      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', notes: s.tab === 'notes', workout: s.tab === 'workout', history: s.tab === 'history', settings: s.tab === 'settings' },
+      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', workout: s.tab === 'workout', history: s.tab === 'history', settings: s.tab === 'settings' },
       showTabs: !(s.tab === 'input' && s.inp && s.inp.phase === 'q'), qFill: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'height: 100%; box-sizing: border-box;' : '', scrollPad: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'padding-bottom: env(safe-area-inset-bottom)' : '',
       st: st, su: su, ad: ad, dsheet: dsheet, hasData: hasData, noData: !hasData, wk: wk2, pm: pm, nt: nt, wv: wv, pk: dpk, scv: scv, onScanFile: (ev) => this.onScanFile(ev),
       openPick: () => { const st = this.state; const c = st.pMode === 'work' ? st.wDate : (st.pView === 'day' ? st.pDate : st.pWeek); const pp = c.split('-'); this.setState({ pick: { y: +pp[0], m: +pp[1] - 1 } }); }, vdb: vdb, attn: attn,
       appVersion: APP_VERSION,
       goSettings: () => this.setState({ tab: 'settings', sel: null, msg: '', delStep: 0, set: this.freshDraft() }),
       runSetup: () => this.setState({ setup: { step: 0 }, set: this.freshDraft(), msg: '' }),
-      tabc: { summary: s.tab === 'summary' ? on : off2, input: s.tab === 'input' ? on : off2, planner: s.tab === 'planner' ? on : off2, notes: s.tab === 'notes' ? on : off2, workout: s.tab === 'workout' ? on : off2, history: s.tab === 'history' ? on : off2 },
-      pl: pl, rv: rv, pn: pn,
+      tabc: { summary: s.tab === 'summary' ? on : off2, planner: s.tab === 'planner' ? on : off2, workout: s.tab === 'workout' ? on : off2, history: s.tab === 'history' ? on : off2 },
+      pl: pl, pn: pn,
       tipsOn: s.online, tipsOff: !s.online && latRecs.items.length > 0,
       goPlanner: () => this.go('planner'),
       toNote: () => this.patchInp({ phase: 'note' }),
       todayLabel: fmt(TODAY), lat: lat, week: week, highlights: highlights, sections: sections, filters: filters, big3: big3,
       latRecs: latRecs, latSafety: latSafety, openLatest: () => this.setState({ sel: lk }),
       iv: iv, res: res, cal: cal, sheet: sheet,
+      sci: (() => { const e = days[TODAY];
+        return { label: e ? 'Edit Today’s Check-in' : 'Start Today’s Check-in', sub: e ? 'Checked in today · ' + badge(scoreDay(e, 'score').overall).pct : 'Rate today in 15 quick swipes', done: !!e, todo: !e, go: () => this.startInput(TODAY) }; })(),
       goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goWorkout: () => this.go('workout'), goHistory: () => this.go('history'),
       back: () => this.back(), save: () => this.save(),
       onNote: (ev) => this.patchInp({ note: ev.target.value }),

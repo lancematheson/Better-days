@@ -27,8 +27,6 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   log('welcome card:', await p.getByText('Welcome to Better Days').isVisible());
   // check-in
   await p.getByRole('button', { name: 'Start Tonight\'s Check-in' }).click(); await p.waitForTimeout(150);
-  await p.screenshot({ path: SHOTS + '/03-review.png' });
-  await p.getByRole('button', { name: /Start Today.s Check-in/ }).click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/04-factor.png' });
   await p.locator('#cardimp').selectOption('L'); await p.waitForTimeout(100);
   log('card importance:', await p.locator('label[for="cardimp"]').innerText());
@@ -89,8 +87,9 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.getByRole('button', { name: /^Add \d+ to-do/ }).click(); await p.waitForTimeout(500);
   log('scan added:', (await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).tasks.map((t) => t.text + '@' + t.date + ' ' + t.time))));
   // check-in tab: start button on top, today's to-dos grouped by pillar
-  await btn('Check-in').click(); await p.waitForTimeout(150);
-  await p.screenshot({ path: SHOTS + '/10b-checkin-tab.png' });
+  await btn('Summary').click(); await p.waitForTimeout(150);
+  await p.screenshot({ path: SHOTS + '/10b-summary-checkin.png' });
+  log('summary check-in button:', await p.getByRole('button', { name: /Edit Today.s Check-in/ }).isVisible(), 'tabs:', await p.getByRole('navigation', { name: 'Pages' }).getByRole('button').allInnerTexts());
   // work list
   await btn('Planner').click(); await p.getByRole('button', { name: 'Work', exact: true }).click(); await p.waitForTimeout(150);
   await p.getByLabel('New work to-do').fill('Send proposal'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
@@ -108,7 +107,8 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.getByRole('button', { name: 'Next month' }).click(); await p.getByRole('button', { name: /, December 10|Thu, Dec 10/ }).first().click(); await p.waitForTimeout(150);
   log('jumped to:', await p.getByRole('button', { name: /Pick a date/ }).getAttribute('aria-label'));
   await btn('History').click(); await p.waitForTimeout(150);
-  await btn('Notes').click(); await p.waitForTimeout(150);
+  await btn('Planner').click(); await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.waitForTimeout(150);
+  await p.screenshot({ path: SHOTS + '/11a-planner-notes.png' });
   await p.getByRole('button', { name: /Grocery List/ }).click(); await p.waitForTimeout(100);
   await p.getByLabel('Add an item').fill('Eggs'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.getByRole('button', { name: /Gift Ideas/ }).click(); await p.waitForTimeout(100);
@@ -126,10 +126,18 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   log('weight saved:', JSON.stringify(await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('dayscore.v1')).lifts || {}).map((l) => l.map((x) => x.w)))));
   await p.evaluate(() => window.scrollTo(0, 0)); await p.locator('main, body').first().evaluate((el) => { document.querySelectorAll('*').forEach((n) => { if (n.scrollTop) n.scrollTop = 0; }); });
   await p.screenshot({ path: SHOTS + '/11c-workout.png' });
+  await p.getByRole('button', { name: /^Mark done: / }).nth(5).click(); await p.getByRole('button', { name: 'Finish Workout' }).click(); await p.waitForTimeout(700);
+  log('workout logged:', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).wlog.map((e) => [e.area, e.items.length, e.items.map((x) => x.w).filter((x) => x)]))));
   await p.getByRole('button', { name: 'Add to Today’s To-Dos' }).click(); await p.waitForTimeout(400);
   log('workout:', await p.getByText('Chest workout').first().isVisible(), (await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).tasks.map((t) => t.text))).includes('Chest workout'));
   log('notes saved:', (await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).notes.items.map((x) => x.text + (x.who ? ' for ' + x.who : '') + (x.price ? ' $' + x.price : '')))));
+  await btn('History').click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11-history.png' });
+  { const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; const t = new Date();
+    await p.getByRole('button', { name: new RegExp(', ' + MO[t.getMonth()] + ' ' + t.getDate() + ',') }).first().click(); await p.waitForTimeout(200); }
+  log('history day log:', await p.getByText('Chest workout').first().isVisible(), await p.getByText('Work to-dos').first().isVisible(), await p.getByText(/Added to Grocery List/).first().isVisible());
+  await p.getByText('Chest workout').first().scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOTS + '/11d-history-day-log.png' });
+  await p.getByRole('button', { name: 'Close' }).first().click(); await p.waitForTimeout(100);
   // settings
   await btn('Summary').click(); await p.getByRole('button', { name: 'Settings' }).click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/12-settings.png' });

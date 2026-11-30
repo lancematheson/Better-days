@@ -64,6 +64,16 @@ input,select,textarea{font-size:16px!important}
     </div>
   </div>
 
+  <sc-if value="{{hasData}}" hint-placeholder-val="{{true}}">
+    <button onClick="{{sci.go}}" style="min-height: 64px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 10px 16px; text-align: left">
+      <svg width="28" height="28" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="flex: none"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 18px; font-weight: 800">{{sci.label}}</span>
+        <span style="font-size: 13px; color: rgba(255,255,255,0.8)">{{sci.sub}}</span>
+      </span>
+      <svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </sc-if>
   <sc-if value="{{noData}}" hint-placeholder-val="{{false}}">
     <div style="background: #1C1C1E; border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
       <span style="font-size: 20px; font-weight: 800">Welcome to Better Days</span>
@@ -254,40 +264,6 @@ input,select,textarea{font-size:16px!important}
 <!-- ================= CHECK-IN ================= -->
 <sc-if value="{{show.input}}" hint-placeholder-val="{{false}}">
 <div style="padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 10px; {{qFill}}">
-
-  <sc-if value="{{iv.isReview}}" hint-placeholder-val="{{false}}">
-    <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px">
-      <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
-        <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{rv.title}}</span>
-        <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Check-in</h1>
-      </div>
-      <button onClick="{{rv.start}}" style="min-height: 56px; border-radius: 16px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 18px; font-weight: 700">{{rv.btn}}</button>
-      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0">
-        <span style="font-size: 20px; font-weight: 800">{{rv.head}}</span>
-      </div>
-      <span style="font-size: 13px; color: #98989F; padding: 0 4px; margin-top: -6px">Check things off anytime today. They also show on each pillar's rating pages.</span>
-      <sc-if value="{{rv.empty}}" hint-placeholder-val="{{false}}"><div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 14px; color: #98989F">Nothing due. Add to-dos in Planner.</div></sc-if>
-      <sc-for list="{{rv.groups}}" as="g" hint-placeholder-count="3">
-        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 8px; display: flex; flex-direction: column">
-          <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0">
-            <span style="width: 10px; height: 10px; border-radius: 5px; background: {{g.col}}"></span>
-            <span style="flex: 1; font-size: 15px; font-weight: 700; color: {{g.col}}">{{g.name}}</span>
-            <span style="font-size: 13px; color: #98989F">{{g.count}}</span>
-          </div>
-          <sc-for list="{{g.tasks}}" as="t" hint-placeholder-count="2">
-            <div style="display: flex; align-items: center; gap: 8px; min-height: 52px; border-top: 1px solid #38383A">
-              <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
-                <span style="font-size: 16px; font-weight: 600">{{t.text}}</span>
-                <sc-if value="{{t.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #98989F">{{t.sub}}</span></sc-if>
-              </div>
-              <button onClick="{{t.yes}}" aria-label="{{t.yesAria}}" aria-pressed="{{t.yesP}}" style="width: 44px; height: 44px; border-radius: 10px; border: none; display: flex; align-items: center; justify-content: center; {{t.yesStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3"><path d="M5 12l5 5 9-10"></path></svg></button>
-              <button onClick="{{t.no}}" aria-label="{{t.noAria}}" aria-pressed="{{t.noP}}" style="width: 44px; height: 44px; border-radius: 10px; border: none; display: flex; align-items: center; justify-content: center; {{t.noStyle}}"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-            </div>
-          </sc-for>
-        </div>
-      </sc-for>
-    </div>
-  </sc-if>
 
   <sc-if value="{{iv.isPlan}}" hint-placeholder-val="{{false}}">
     <div style="display: flex; flex-direction: column; gap: 12px">
@@ -507,16 +483,19 @@ input,select,textarea{font-size:16px!important}
     <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{pm.kicker}}</span>
     <div style="display: flex; align-items: center; justify-content: space-between">
       <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Planner</h1>
+      <sc-if value="{{pm.tools}}" hint-placeholder-val="{{true}}">
       <div style="display: flex; align-items: center; gap: 10px">
         <label for="scanfile" style="min-height: 44px; padding: 0 14px; border-radius: 22px; background: #1C1C1E; color: #409CFF; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9h8M8 12h8M8 15h5"></path></svg>Scan</label>
         <input id="scanfile" type="file" accept="image/*" onChange="{{onScanFile}}" aria-label="Scan a photo of a list" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden">
         <button onClick="{{pm.add}}" aria-label="{{pm.addAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #0A84FF; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 2.5"><path d="M12 5v14M5 12h14"></path></svg></button>
       </div>
+      </sc-if>
     </div>
   </div>
-  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #1C1C1E; border-radius: 14px; padding: 4px" role="group" aria-label="Personal or work">
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #1C1C1E; border-radius: 14px; padding: 4px" role="group" aria-label="Personal, work or notes">
     <button onClick="{{pm.toPersonal}}" aria-pressed="{{pm.personalStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{pm.personalStyle}}">Personal</button>
     <button onClick="{{pm.toWork}}" aria-pressed="{{pm.workStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{pm.workStyle}}">Work</button>
+    <button onClick="{{pm.toNotes}}" aria-pressed="{{pm.notesStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{pm.notesStyle}}">Notes</button>
   </div>
   <sc-if value="{{pm.isPersonal}}" hint-placeholder-val="{{true}}">
   <div style="display: flex; flex-direction: column; gap: 12px">
@@ -661,156 +640,10 @@ input,select,textarea{font-size:16px!important}
   <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Type and press ✓ to add to this day. Tap + to make it repeat. Unfinished one-time items carry over to the next day. Work to-dos aren't part of the check-in.</span>
   </div>
   </sc-if>
-</div>
-</sc-if>
-
-<!-- ================= SETTINGS ================= -->
-<sc-if value="{{show.settings}}" hint-placeholder-val="{{false}}">
-<div style="padding: 10px 16px 28px; display: flex; flex-direction: column; gap: 8px">
-  <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px">
-    <button onClick="{{goSummary}}" style="justify-self: start; background: transparent; border: none; color: #409CFF; font-size: 17px; display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Summary</button>
-    <span style="font-size: 17px; font-weight: 700">Settings</span>
-    <button onClick="{{st.save}}" style="justify-self: end; background: transparent; border: none; font-size: 17px; font-weight: 700; min-height: 44px; padding: 0; color: {{st.saveCol}}">Save</button>
-  </div>
-  <sc-if value="{{st.hasMsg}}" hint-placeholder-val="{{false}}"><div style="background: #1C1C1E; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: {{st.msgCol}}">{{st.msg}}</div></sc-if>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Pillar Weights</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
-    <sc-for list="{{st.weights}}" as="w" hint-placeholder-count="3">
-      <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; {{w.sep}}">
-        <span style="flex: 1; font-size: 16px">{{w.name}}</span>
-        <button onClick="{{w.dec}}" aria-label="{{w.decAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: none; background: #2C2C2E; color: #409CFF; font-size: 20px; font-weight: 700">−</button>
-        <span style="min-width: 52px; text-align: center; font-size: 17px; font-weight: 700">{{w.val}}%</span>
-        <button onClick="{{w.inc}}" aria-label="{{w.incAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: none; background: #2C2C2E; color: #409CFF; font-size: 20px; font-weight: 700">+</button>
-      </div>
-    </sc-for>
-  </div>
-  <span style="font-size: 13px; padding: 0 16px; color: {{st.wCol}}">{{st.wNote}}</span>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">This Week's Focus · one per pillar</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 12px">
-    <sc-for list="{{st.focusGroups}}" as="g" hint-placeholder-count="3">
-      <div style="display: flex; flex-direction: column; gap: 6px" role="group" aria-label="{{g.name}} focus">
-        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{g.col}}">{{g.name}}</span>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-          <sc-for list="{{g.opts}}" as="f" hint-placeholder-count="5">
-            <button onClick="{{f.pick}}" aria-pressed="{{f.selStr}}" style="min-height: 44px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; padding: 0 6px; {{f.style}}">{{f.name}}</button>
-          </sc-for>
-        </div>
-      </div>
-    </sc-for>
-  </div>
-  <span style="font-size: 13px; padding: 0 16px; color: {{st.focusNoteCol}}">{{st.focusNote}}</span>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Factors · name and importance</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
-    <sc-for list="{{st.factors}}" as="f" hint-placeholder-count="15">
-      <div style="display: flex; align-items: center; gap: 8px; min-height: 52px; {{f.sep}}">
-        <label for="{{f.inputId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{f.label}}</label>
-        <input id="{{f.inputId}}" type="text" value="{{f.name}}" onChange="{{f.onName}}" style="flex: 1; min-width: 0; min-height: 36px; border: none; border-radius: 8px; background: #2C2C2E; color: #FFFFFF; padding: 0 10px; font-size: 15px">
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #2C2C2E; border-radius: 8px; padding: 2px; width: 120px" role="group" aria-label="{{f.label}} importance">
-          <sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3">
-            <button onClick="{{o.pick}}" aria-pressed="{{o.sel}}" style="min-height: 32px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; {{o.style}}">{{o.short}}</button>
-          </sc-for>
-        </div>
-      </div>
-    </sc-for>
-  </div>
-
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Tip Sources · need internet</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
-    <sc-for list="{{st.sources}}" as="x" hint-placeholder-count="15">
-      <div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; {{x.sep}}">
-        <span style="font-size: 15px; font-weight: 600">{{x.name}}</span>
-        <span style="font-size: 13px; color: #98989F; text-align: right">{{x.authors}}</span>
-      </div>
-    </sc-for>
-  </div>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Change History</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
-    <sc-for list="{{st.hist}}" as="h" hint-placeholder-count="3">
-      <div style="display: flex; gap: 12px; padding: 10px 0; {{h.sep}}">
-        <span style="font-size: 13px; color: #98989F; min-width: 46px">{{h.date}}</span>
-        <span style="font-size: 14px">{{h.txt}}</span>
-      </div>
-    </sc-for>
-  </div>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Data</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
-    <button onClick="{{st.makeCsv}}" style="width: 100%; min-height: 52px; background: transparent; border: none; color: #409CFF; font-size: 16px; text-align: left; padding: 0">Export CSV</button>
-    <sc-if value="{{st.hasCsv}}" hint-placeholder-val="{{false}}">
-      <a href="{{st.csv}}" download="day-score-export.csv" style="display: flex; align-items: center; min-height: 44px; border-top: 1px solid #38383A; color: #30D158; font-size: 15px; font-weight: 600; text-decoration: none">Download day-score-export.csv ›</a>
-    </sc-if>
-    <button onClick="{{st.del}}" style="width: 100%; min-height: 52px; background: transparent; border: none; border-top: 1px solid #38383A; color: #FF6961; font-size: 16px; text-align: left; padding: 0">{{st.delLabel}}</button>
-  </div>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Setup</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
-    <button onClick="{{runSetup}}" style="width: 100%; min-height: 52px; background: transparent; border: none; color: #409CFF; font-size: 16px; text-align: left; padding: 0">Run Setup Again</button>
-  </div>
-
-  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">About</span>
-  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45; color: #C7C7CC">Everything works offline and is saved only on this phone. Tips need an internet connection. Export a CSV now and then as a backup. If you're ever in crisis, call or text <strong style="color: #FFFFFF">988</strong> (US).</div>
-  <span style="font-size: 12px; color: #8E8E93; padding: 0 16px">Version {{appVersion}}</span>
-</div>
-</sc-if>
-
-<!-- ================= HISTORY ================= -->
-<sc-if value="{{show.history}}" hint-placeholder-val="{{false}}">
-<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
-  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
-    <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{cal.count}}</span>
-    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">History</h1>
-  </div>
-  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #1C1C1E; border-radius: 14px; padding: 4px" role="group" aria-label="Show personal or work to-dos">
-    <button onClick="{{cal.toPersonal}}" aria-pressed="{{cal.personalStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{cal.personalStyle}}">Personal</button>
-    <button onClick="{{cal.toWork}}" aria-pressed="{{cal.workStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{cal.workStyle}}">Work</button>
-  </div>
-  <div style="background: #1C1C1E; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
-    <div style="display: flex; align-items: center; justify-content: space-between">
-      <button onClick="{{prevMonth}}" aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
-      <span style="font-size: 17px; font-weight: 700">{{cal.title}}</span>
-      <button onClick="{{nextMonth}}" aria-label="Next month" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 12px; font-weight: 600; color: #98989F; text-align: center">
-      <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
-      <sc-for list="{{cal.cells}}" as="c" hint-placeholder-count="35">
-        <sc-if value="{{c.blank}}" hint-placeholder-val="{{false}}">
-          <div style="height: 46px"></div>
-        </sc-if>
-        <sc-if value="{{c.real}}" hint-placeholder-val="{{true}}">
-          <button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="height: 46px; border-radius: 23px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 15px; font-weight: 700; padding: 0; {{c.style}}">
-            <span style="line-height: 1">{{c.num}}</span>
-            <sc-if value="{{c.hasCnt}}" hint-placeholder-val="{{false}}"><span style="font-size: 10px; font-weight: 700; line-height: 1; opacity: 0.85">{{c.cnt}}</span></sc-if>
-          </button>
-        </sc-if>
-      </sc-for>
-    </div>
-    <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #C7C7CC; padding-top: 4px">
-      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 44px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #E0201B, #FFD60A 50%, #1FA34A)"></span>Day's score</span>
-      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 6px; border: 2px solid #48484A"></span>No check-in</span>
-      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 6px; border: 2px solid #409CFF"></span>Today</span>
-      <span style="display: flex; align-items: center; gap: 6px"><strong style="font-size: 11px">2/3</strong>{{cal.legendTasks}}</span>
-    </div>
-  </div>
-  <span style="font-size: 13px; color: #98989F; text-align: center">Tap any day, past or future, to see its check-in and to-dos.</span>
-</div>
-</sc-if>
-
-<!-- ================= NOTES ================= -->
-<sc-if value="{{show.notes}}" hint-placeholder-val="{{false}}">
-<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+  <sc-if value="{{pm.isNotes}}" hint-placeholder-val="{{false}}">
+  <div style="display: flex; flex-direction: column; gap: 12px">
   <sc-if value="{{nt.home}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; flex-direction: column; gap: 12px">
-      <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
-        <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">Lists to keep</span>
-        <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Notes</h1>
-      </div>
       <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
         <sc-for list="{{nt.sections}}" as="x" hint-placeholder-count="4">
           <button onClick="{{x.open}}" style="background: transparent; border: none; color: #FFFFFF; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0; text-align: left; {{x.sep}}">
@@ -953,6 +786,146 @@ input,select,textarea{font-size:16px!important}
       <button onClick="{{nt.del}}" style="min-height: 48px; border-radius: 14px; border: none; font-size: 15px; font-weight: 600; margin-top: 8px; {{nt.delStyle}}">{{nt.delLabel}}</button>
     </div>
   </sc-if>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ================= SETTINGS ================= -->
+<sc-if value="{{show.settings}}" hint-placeholder-val="{{false}}">
+<div style="padding: 10px 16px 28px; display: flex; flex-direction: column; gap: 8px">
+  <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px">
+    <button onClick="{{goSummary}}" style="justify-self: start; background: transparent; border: none; color: #409CFF; font-size: 17px; display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Summary</button>
+    <span style="font-size: 17px; font-weight: 700">Settings</span>
+    <button onClick="{{st.save}}" style="justify-self: end; background: transparent; border: none; font-size: 17px; font-weight: 700; min-height: 44px; padding: 0; color: {{st.saveCol}}">Save</button>
+  </div>
+  <sc-if value="{{st.hasMsg}}" hint-placeholder-val="{{false}}"><div style="background: #1C1C1E; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: {{st.msgCol}}">{{st.msg}}</div></sc-if>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Pillar Weights</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
+    <sc-for list="{{st.weights}}" as="w" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; {{w.sep}}">
+        <span style="flex: 1; font-size: 16px">{{w.name}}</span>
+        <button onClick="{{w.dec}}" aria-label="{{w.decAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: none; background: #2C2C2E; color: #409CFF; font-size: 20px; font-weight: 700">−</button>
+        <span style="min-width: 52px; text-align: center; font-size: 17px; font-weight: 700">{{w.val}}%</span>
+        <button onClick="{{w.inc}}" aria-label="{{w.incAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: none; background: #2C2C2E; color: #409CFF; font-size: 20px; font-weight: 700">+</button>
+      </div>
+    </sc-for>
+  </div>
+  <span style="font-size: 13px; padding: 0 16px; color: {{st.wCol}}">{{st.wNote}}</span>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">This Week's Focus · one per pillar</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{st.focusGroups}}" as="g" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; gap: 6px" role="group" aria-label="{{g.name}} focus">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{g.col}}">{{g.name}}</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{g.opts}}" as="f" hint-placeholder-count="5">
+            <button onClick="{{f.pick}}" aria-pressed="{{f.selStr}}" style="min-height: 44px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; padding: 0 6px; {{f.style}}">{{f.name}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <span style="font-size: 13px; padding: 0 16px; color: {{st.focusNoteCol}}">{{st.focusNote}}</span>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Factors · name and importance</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
+    <sc-for list="{{st.factors}}" as="f" hint-placeholder-count="15">
+      <div style="display: flex; align-items: center; gap: 8px; min-height: 52px; {{f.sep}}">
+        <label for="{{f.inputId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{f.label}}</label>
+        <input id="{{f.inputId}}" type="text" value="{{f.name}}" onChange="{{f.onName}}" style="flex: 1; min-width: 0; min-height: 36px; border: none; border-radius: 8px; background: #2C2C2E; color: #FFFFFF; padding: 0 10px; font-size: 15px">
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #2C2C2E; border-radius: 8px; padding: 2px; width: 120px" role="group" aria-label="{{f.label}} importance">
+          <sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3">
+            <button onClick="{{o.pick}}" aria-pressed="{{o.sel}}" style="min-height: 32px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; {{o.style}}">{{o.short}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Tip Sources · need internet</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
+    <sc-for list="{{st.sources}}" as="x" hint-placeholder-count="15">
+      <div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; {{x.sep}}">
+        <span style="font-size: 15px; font-weight: 600">{{x.name}}</span>
+        <span style="font-size: 13px; color: #98989F; text-align: right">{{x.authors}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Change History</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
+    <sc-for list="{{st.hist}}" as="h" hint-placeholder-count="3">
+      <div style="display: flex; gap: 12px; padding: 10px 0; {{h.sep}}">
+        <span style="font-size: 13px; color: #98989F; min-width: 46px">{{h.date}}</span>
+        <span style="font-size: 14px">{{h.txt}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Data</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
+    <button onClick="{{st.makeCsv}}" style="width: 100%; min-height: 52px; background: transparent; border: none; color: #409CFF; font-size: 16px; text-align: left; padding: 0">Export CSV</button>
+    <sc-if value="{{st.hasCsv}}" hint-placeholder-val="{{false}}">
+      <a href="{{st.csv}}" download="day-score-export.csv" style="display: flex; align-items: center; min-height: 44px; border-top: 1px solid #38383A; color: #30D158; font-size: 15px; font-weight: 600; text-decoration: none">Download day-score-export.csv ›</a>
+    </sc-if>
+    <button onClick="{{st.del}}" style="width: 100%; min-height: 52px; background: transparent; border: none; border-top: 1px solid #38383A; color: #FF6961; font-size: 16px; text-align: left; padding: 0">{{st.delLabel}}</button>
+  </div>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">Setup</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 0 14px">
+    <button onClick="{{runSetup}}" style="width: 100%; min-height: 52px; background: transparent; border: none; color: #409CFF; font-size: 16px; text-align: left; padding: 0">Run Setup Again</button>
+  </div>
+
+  <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F; padding: 12px 16px 0">About</span>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45; color: #C7C7CC">Everything works offline and is saved only on this phone. Tips need an internet connection. Export a CSV now and then as a backup. If you're ever in crisis, call or text <strong style="color: #FFFFFF">988</strong> (US).</div>
+  <span style="font-size: 12px; color: #8E8E93; padding: 0 16px">Version {{appVersion}}</span>
+</div>
+</sc-if>
+
+<!-- ================= HISTORY ================= -->
+<sc-if value="{{show.history}}" hint-placeholder-val="{{false}}">
+<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+    <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{cal.count}}</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">History</h1>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #1C1C1E; border-radius: 14px; padding: 4px" role="group" aria-label="Show personal or work to-dos">
+    <button onClick="{{cal.toPersonal}}" aria-pressed="{{cal.personalStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{cal.personalStyle}}">Personal</button>
+    <button onClick="{{cal.toWork}}" aria-pressed="{{cal.workStr}}" style="min-height: 44px; border: none; border-radius: 11px; font-size: 16px; font-weight: 800; {{cal.workStyle}}">Work</button>
+  </div>
+  <div style="background: #1C1C1E; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <button onClick="{{prevMonth}}" aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+      <span style="font-size: 17px; font-weight: 700">{{cal.title}}</span>
+      <button onClick="{{nextMonth}}" aria-label="Next month" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 12px; font-weight: 600; color: #98989F; text-align: center">
+      <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{cal.cells}}" as="c" hint-placeholder-count="35">
+        <sc-if value="{{c.blank}}" hint-placeholder-val="{{false}}">
+          <div style="height: 46px"></div>
+        </sc-if>
+        <sc-if value="{{c.real}}" hint-placeholder-val="{{true}}">
+          <button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="height: 46px; border-radius: 23px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 15px; font-weight: 700; padding: 0; {{c.style}}">
+            <span style="line-height: 1">{{c.num}}</span>
+            <sc-if value="{{c.hasCnt}}" hint-placeholder-val="{{false}}"><span style="font-size: 10px; font-weight: 700; line-height: 1; opacity: 0.85">{{c.cnt}}</span></sc-if>
+          </button>
+        </sc-if>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #C7C7CC; padding-top: 4px">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 44px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #E0201B, #FFD60A 50%, #1FA34A)"></span>Day's score</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 6px; border: 2px solid #48484A"></span>No check-in</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 6px; border: 2px solid #409CFF"></span>Today</span>
+      <span style="display: flex; align-items: center; gap: 6px"><strong style="font-size: 11px">2/3</strong>{{cal.legendTasks}}</span>
+    </div>
+  </div>
+  <span style="font-size: 13px; color: #98989F; text-align: center">Tap any day, past or future, to see its check-in and to-dos.</span>
 </div>
 </sc-if>
 
@@ -1020,6 +993,7 @@ input,select,textarea{font-size:16px!important}
         </sc-for>
       </div>
     </sc-for>
+    <button onClick="{{wv.finish}}" style="min-height: 52px; border-radius: 14px; border: none; background: #30D158; color: #000000; font-size: 17px; font-weight: 800">{{wv.finLabel}}</button>
     <button onClick="{{wv.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
     <sc-if value="{{wv.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{wv.msg}}</span></sc-if>
     <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an exercise for a quick how-to. Tap ↻ to swap one (on the finisher it switches bag and run). Type the weight you used and it’s saved for next time. Pick weights you can finish every set with good form.</span>
@@ -1040,13 +1014,11 @@ input,select,textarea{font-size:16px!important}
 
 <!-- ================= TAB BAR ================= -->
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
-<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
+<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
   <button onClick="{{goSummary}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.summary}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle></svg>Summary</button>
-  <button onClick="{{goInput}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.input}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Check-in</button>
   <button onClick="{{goPlanner}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.planner}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg>Planner</button>
-  <button onClick="{{goHistory}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.history}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>History</button>
-  <button onClick="{{goNotes}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.notes}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8l1.2 1.2L11.5 7M13.5 8.2H16M8 13l1.2 1.2 2.3-2.2M13.5 13.2H16M8 18h8"></path></svg>Notes</button>
   <button onClick="{{goWorkout}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.workout}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"></path></svg>Workout</button>
+  <button onClick="{{goHistory}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.history}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>History</button>
 </nav>
 </sc-if>
 
@@ -1377,7 +1349,6 @@ input,select,textarea{font-size:16px!important}
             </button>
             <sc-if value="{{sheet.noteSec.open}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 1.45; color: #C7C7CC; padding-bottom: 4px">{{sheet.note}}</span></sc-if>
           </div>
-          <button onClick="{{sheet.edit}}" style="min-height: 50px; border-radius: 14px; border: none; background: #2C2C2E; color: #409CFF; font-size: 17px; font-weight: 600">Edit This Day</button>
         </div>
       </sc-if>
 
@@ -1406,6 +1377,27 @@ input,select,textarea{font-size:16px!important}
             <button onClick="{{sheet.edit}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">Fill In This Day</button>
           </sc-if>
         </div>
+      </sc-if>
+      <sc-for list="{{sheet.more}}" as="m" hint-placeholder-count="2">
+        <div style="background: #2C2C2E; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px">
+            <span style="font-size: 15px; font-weight: 700">{{m.title}}</span>
+            <span style="font-size: 13px; color: #98989F">{{m.count}}</span>
+          </div>
+          <sc-for list="{{m.rows}}" as="t" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 0; border-top: 1px solid #3A3A3C">
+              <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 18px; height: 18px; border-radius: 9px; background: #0A84FF; display: flex; align-items: center; justify-content: center; color: #FFFFFF; flex: none"><svg width="11" height="11" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
+              <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 15px; height: 15px; border-radius: 9px; border: 2px solid #636366; flex: none"></span></sc-if>
+              <div style="display: flex; flex-direction: column; min-width: 0">
+                <span style="{{t.textStyle}}">{{t.text}}</span>
+                <sc-if value="{{t.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #98989F">{{t.sub}}</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+      <sc-if value="{{sheet.logged}}" hint-placeholder-val="{{true}}">
+        <button onClick="{{sheet.edit}}" style="min-height: 50px; border-radius: 14px; border: none; background: #2C2C2E; color: #409CFF; font-size: 17px; font-weight: 600">Edit This Day</button>
       </sc-if>
     </div>
   </div>
@@ -1582,7 +1574,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · 8c02543'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · 0ad8a3b'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2371,7 +2363,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -2380,7 +2372,7 @@ class Component extends DCLogic {
   }
   persist() {
     const s = this.state; const names = {}; FACTORS.forEach(function (f) { names[f.id] = f.name; });
-    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
+    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, wlog: s.wlog, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
       setupDone: s.setupDone, whist: WHIST, fhist: FHIST, names: names, defImp: DEF_IMP, focus0: FOCUS };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
@@ -2567,7 +2559,8 @@ class Component extends DCLogic {
     const e = this.state.days[date];
     const a = { score: {}, expTom: {}, imp: {} };
     if (e) FACTORS.forEach(function (f) { a.score[f.id] = e.score[f.id] == null ? 'NA' : e.score[f.id]; });
-    this.setState({ tab: 'input', sel: null, inp: { date: date, fi: 0, act: 0, a: a, phase: 'review', note: e ? e.note : '' } });
+    const from = this.state.tab === 'input' ? (this.state.inp && this.state.inp.from) || 'summary' : this.state.tab || 'summary';
+    this.setState({ tab: 'input', sel: null, inp: { date: date, fi: 0, act: 0, a: a, phase: 'q', note: e ? e.note : '', from: from } });
   }
   patchInp(p) { this.setState({ inp: Object.assign({}, this.state.inp, p) }); }
   setAnswer(key, f, v) {
@@ -2587,7 +2580,7 @@ class Component extends DCLogic {
     if (inp.phase === 'plan') { this.patchInp({ phase: 'q', fi: 14, act: 1 }); return; }
     if (inp.act === 1) { this.patchInp({ act: 0 }); return; }
     if (inp.fi > 0) this.patchInp({ fi: inp.fi - 1, act: 1 });
-    else this.patchInp({ phase: 'review' });
+    else this.setState({ tab: inp.from || 'summary', inp: null }); // Back on the first card leaves the check-in
   }
   // Card drag: move the card directly while the finger is down (no re-render), decide on release.
   // Up = Good, right = Okay, down = Bad. Left and short drags snap back (Back is a button).
@@ -2631,7 +2624,8 @@ class Component extends DCLogic {
     this.setState({ days: days, plans: plans, inp: Object.assign({}, inp, { phase: 'done' }) });
   }
   go(tab) {
-    if (tab === 'input' && (!this.state.inp || this.state.inp.phase === 'done')) { this.startInput(TODAY); return; }
+    if (tab === 'input') { this.startInput(TODAY); return; } // Check-in starts from Summary; no tab of its own
+    if (tab === 'notes') { this.setState({ tab: 'planner', pMode: 'notes', sel: null }); return; } // Notes live in Planner
     this.setState({ tab: tab, sel: null });
   }
   shiftMonth(n) {
@@ -2675,10 +2669,10 @@ class Component extends DCLogic {
   patchNotes(p) { this.setState({ notes: Object.assign({}, this.state.notes, p) }); }
   addNoteItem() {
     const s = this.state, d = s.nDraft, sec = s.notes.sections.filter((x) => x.id === s.nSel)[0]; if (!sec || !d.text.trim()) return;
-    const it = { id: s.notes.nextId, sid: sec.id, text: d.text.trim(), detail: (d.detail || '').trim(), done: false, who: sec.kind === 'gift' ? ((d.who || '').trim() || 'Me') : '', price: sec.kind === 'gift' ? parsePrice(d.price) : null };
+    const it = { id: s.notes.nextId, sid: sec.id, text: d.text.trim(), detail: (d.detail || '').trim(), done: false, added: TODAY, who: sec.kind === 'gift' ? ((d.who || '').trim() || 'Me') : '', price: sec.kind === 'gift' ? parsePrice(d.price) : null };
     this.setState({ notes: Object.assign({}, s.notes, { items: s.notes.items.concat([it]), nextId: s.notes.nextId + 1 }), nDraft: { text: '', detail: '', who: sec.kind === 'gift' ? d.who : '', price: '' } });
   }
-  toggleNote(id) { this.patchNotes({ items: this.state.notes.items.map((x) => (x.id === id ? Object.assign({}, x, { done: !x.done }) : x)) }); }
+  toggleNote(id) { this.patchNotes({ items: this.state.notes.items.map((x) => (x.id === id ? Object.assign({}, x, { done: !x.done, doneOn: x.done ? null : TODAY }) : x)) }); }
   delNote(id) { this.patchNotes({ items: this.state.notes.items.filter((x) => x.id !== id) }); }
   clearDoneNotes(sid) { this.patchNotes({ items: this.state.notes.items.filter((x) => !(x.sid === sid && x.done)) }); }
   addSection(name) {
@@ -2689,7 +2683,36 @@ class Component extends DCLogic {
   deleteSection(id) { const s = this.state.notes; this.setState({ notes: Object.assign({}, s, { sections: s.sections.filter((x) => x.id !== id), items: s.items.filter((x) => x.sid !== id) }), nSel: null, nDel: 0 }); }
   // Workout generator
   setWorkout(w) { this.setState({ workout: w }); }
-  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(generateWorkout(this.state.wArea, this.state.wFinisher)); }
+  genWorkout() { this.setState({ wOpen: -1 }); this.setWorkout(Object.assign(generateWorkout(this.state.wArea, this.state.wFinisher), { wid: Date.now() })); }
+  // Everything else done on a day, for History: the other to-do list, logged workouts and notes activity.
+  dayLog(k, hw) {
+    const s = this.state; const out = []; const row = (text, sub, done) => ({ text: text, sub: sub || '', hasSub: !!sub, done: !!done, notDone: !done, textStyle: done ? 'color: #FFFFFF' : 'color: #C7C7CC' });
+    const other = this.datedFor(!hw, k);
+    if (other.length) out.push({ title: hw ? 'To-dos' : 'Work to-dos', count: k > TODAY ? other.length + ' planned' : other.filter((t) => t.done).length + ' of ' + other.length + ' done', rows: other.map((t) => this.taskRow(t, true)) });
+    s.wlog.filter((e) => e.date === k).forEach((e) => {
+      out.push({ title: e.area + ' workout', count: '≈ ' + e.mins + ' min · ' + e.items.length + ' of ' + e.of + ' done', rows: e.items.map((x) => {
+        let sub = x.scheme; if (x.w != null) { const last = lastLift(s.lifts, x.name, k); const d = last ? Math.round((x.w - last.w) * 10) / 10 : null;
+          sub += ' · ' + fmtLb(x.w) + (d == null ? '' : d > 0 ? ' (▲ ' + fmtLb(d) + ')' : d < 0 ? ' (▼ ' + fmtLb(-d) + ')' : ' (same)'); }
+        return row(x.name, sub, true);
+      }) });
+    });
+    const secName = (id) => (s.notes.sections.filter((x) => x.id === id)[0] || { name: 'Notes' }).name;
+    const nRows = [];
+    s.notes.items.forEach((x) => { if (x.added === k) nRows.push(row(x.text + (x.who && x.who !== 'Me' ? ' for ' + x.who : ''), 'Added to ' + secName(x.sid), false)); if (x.doneOn === k) nRows.push(row(x.text, 'Checked off in ' + secName(x.sid), true)); });
+    if (nRows.length) out.push({ title: 'Notes', count: nRows.length === 1 ? '1 change' : nRows.length + ' changes', rows: nRows });
+    return out;
+  }
+  // Finish Workout: save what was checked off (with weights) to today's History. Finishing again updates the same entry.
+  finishWorkout() {
+    const w = this.state.workout; if (!w) return; const done = w.items.filter(function (x) { return x.done; });
+    if (!done.length) { this.setState({ wMsg: 'Check off what you did first, then tap Finish Workout.' }); return; }
+    const wid = w.wid || (w.wid = Date.now());
+    const entry = { wid: wid, date: TODAY, area: w.area, mins: Math.round(done.reduce(function (t, x) { return t + itemMinutes(x); }, 0)), of: w.items.length,
+      items: done.map(function (x) { return { name: x.name, scheme: x.scheme, block: x.block, w: x.block === 'strength' && x.wDate === TODAY ? parseWeight(x.weight) : null }; }) };
+    const had = this.state.wlog.some(function (e) { return e.wid === wid && e.date === TODAY; });
+    const wlog = this.state.wlog.filter(function (e) { return !(e.wid === wid && e.date === TODAY); }).concat([entry]);
+    this.setState({ wlog: wlog, workout: Object.assign({}, w, { wid: wid }), wMsg: had ? 'Updated today’s workout in History.' : 'Workout logged to today in History.' });
+  }
   swapExercise(i) {
     const w = this.state.workout; if (!w || w.items[i].group === 'cardio') return;
     if (w.items[i].block === 'finish') { // ↻ on the finisher switches heavy bag <-> run
@@ -2840,14 +2863,13 @@ class Component extends DCLogic {
     }));
 
     // check-in
-    const inp = s.inp; let iv = { isQ: false, isNote: false, isDone: false, isReview: false, isPlan: false };
-    let rv = { title: '', btn: '', start: () => {}, head: '', empty: true, groups: [] };
+    const inp = s.inp; let iv = { isQ: false, isNote: false, isDone: false, isPlan: false };
     let pn = { dateLabel: '', head: '', empty: true, tasks: [], draft: {} };
     let res = { date: '', b: badge(null), expLine: '', ed: { txt: '', col: NEU }, pillars: [], rings: [], recs: { has: false, items: [] }, safety: false };
     if (inp) {
       const f = FACTORS[inp.fi];
       iv = {
-        isQ: inp.phase === 'q', isNote: inp.phase === 'note', isDone: inp.phase === 'done', isReview: inp.phase === 'review', isPlan: inp.phase === 'plan',
+        isQ: inp.phase === 'q', isNote: inp.phase === 'note', isDone: inp.phase === 'done', isPlan: inp.phase === 'plan',
         pt: (() => {
           const ts = this.tasksForDay(inp.date, true).filter(function (t) { return t.pillar === f.p; });
           return { has: ts.length > 0, col: PCOL[f.p], head: pillarName(f.p) + ' to-dos · ' + ts.filter(function (t) { return t.done; }).length + ' of ' + ts.length + ' done',
@@ -2882,15 +2904,6 @@ class Component extends DCLogic {
         naLabel: 'N/A ' + (inp.act === 0 ? 'today' : 'tomorrow'),
         note: inp.note
       };
-      const dayT = this.tasksForDay(inp.date, true);
-      const grp = PILLARS.map(function (p) { return { id: p.id, name: p.name }; }).concat([{ id: '', name: 'Other' }]).map((g) => {
-        const ts = dayT.filter(function (t) { return (t.pillar || '') === g.id; });
-        return { name: g.name, col: PCOL[g.id] || '#8E8E93', count: ts.filter(function (t) { return t.done; }).length + ' of ' + ts.length + ' done', tasks: ts.map((t) => this.taskRow(t, true)), n: ts.length };
-      }).filter(function (g) { return g.n > 0; });
-      const isToday = inp.date === TODAY;
-      rv = { title: isToday ? 'Today' : fmt(inp.date), btn: (days[inp.date] ? 'Edit ' : 'Start ') + (isToday ? 'Today’s Check-in' : 'Check-in for ' + fmtShort(inp.date)),
-        start: () => this.patchInp({ phase: 'q', fi: 0, act: 0 }),
-        head: (isToday ? 'Due Today' : 'Due ' + fmtShort(inp.date)) + ' · ' + dayT.filter(function (t) { return t.done; }).length + ' of ' + dayT.length + ' done', empty: dayT.length === 0, groups: grp };
       const tom = addDays(inp.date, 1); const tomT = this.tasksForDay(tom, false); const dc = s.draftC;
       pn = {
         dateLabel: fmt(tom), head: 'Tomorrow · ' + tomT.length + (tomT.length === 1 ? ' task' : ' tasks'), empty: tomT.length === 0,
@@ -2976,6 +2989,7 @@ class Component extends DCLogic {
       if (!e) sheet.edited = k > TODAY ? 'Upcoming' : k === TODAY ? 'Not checked in yet' : 'No check-in';
       sheet.addHere = () => { const kind = hw ? 'work' : 'personal'; this.setState({ sel: null, tab: 'planner', pMode: kind, pView: 'day', pDate: k, wDate: k }); this.openAdd(kind); };
       sheet.addLabel = hw ? 'Add a Work To-Do' : 'Add a To-Do';
+      sheet.more = this.dayLog(k, hw); sheet.hasMore = sheet.more.length > 0;
     }
 
     // planner
@@ -3038,7 +3052,7 @@ class Component extends DCLogic {
       delLabel: s.delStep === 0 ? 'Delete All Data' : 'Tap again to permanently delete everything',
       del: () => {
         if (this.state.delStep === 0) { this.setState({ delStep: 1 }); return; }
-        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
+        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, wlog: [], nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
       }
     };
     // setup flow
@@ -3054,8 +3068,8 @@ class Component extends DCLogic {
     const su = {
       open: !!s.setup, num: sstep + 1, total: SU.length, prog: Math.round((sstep + 1) / SU.length * 100), title: sd0.title, body: sd0.body,
       isWeights: !!sd0.isWeights, isImp: !!sd0.isImp, isFocus: !!sd0.isFocus, isWelcome: !!sd0.isWelcome, isDone: !!sd0.isDone,
-      features: [['Check-in', '15 quick swipe cards across Physical, Emotional and Financial.', '#0A84FF'], ['Summary', 'Your grade, rings, trends and what needs attention.', '#30D158'],
-        ['Planner', 'Personal and work to-dos, repeats, times, and Scan a photo of a list.', '#BF5AF2'], ['History', 'Every day colored by how it went.', '#FFD60A'], ['Notes', 'Long-term lists: gift ideas, bucket list, groceries and more.', '#FF6FAE'], ['Workout', '1-hour mobility and strength workouts for back, chest, legs or arms.', '#FF9F0A']]
+      features: [['Summary', 'Nightly swipe check-in, plus your grade, rings and trends.', '#30D158'],
+        ['Planner', 'Personal and work to-dos, plus your Notes lists.', '#BF5AF2'], ['Workout', '1-hour mobility and strength workouts.', '#FF9F0A'], ['History', 'Every day colored, with everything you did.', '#FFD60A']]
         .map(function (r, i) { return { name: r[0], txt: r[1], col: r[2], sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
       tips: ['Swipe left does nothing; use the Back button to change an answer.', 'Your first night has no “expected” yet. Predictions start the next day.', 'Everything is saved only on this phone. Export a backup in Settings now and then.']
         .map(function (t, i) { return { n: String(i + 1), txt: t, sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
@@ -3113,13 +3127,14 @@ class Component extends DCLogic {
     };
 
     // planner: one tab, switch between personal and work
-    const isWorkMode = s.pMode === 'work';
+    const isWorkMode = s.pMode === 'work', isNotesMode = s.pMode === 'notes';
+    const pSeg = (m) => ({ str: s.pMode === m ? 'true' : 'false', style: s.pMode === m ? 'background: #0A84FF; color: #FFFFFF' : 'background: transparent; color: #C7C7CC' });
     const pm = {
-      isPersonal: !isWorkMode, isWork: isWorkMode, kicker: isWorkMode ? wk2.kicker : pl.kicker,
+      isPersonal: !isWorkMode && !isNotesMode, isWork: isWorkMode, isNotes: isNotesMode, tools: !isNotesMode,
+      kicker: isNotesMode ? 'Lists to keep' : isWorkMode ? wk2.kicker : pl.kicker, notesStr: pSeg('notes').str, notesStyle: pSeg('notes').style,
+      toNotes: () => this.setState({ pMode: 'notes', nSel: null, nRename: null, nDel: 0 }), // tapping Notes again goes back to the list
       add: () => this.openAdd(isWorkMode ? 'work' : 'personal'), addAria: isWorkMode ? 'Add work to-do with options' : 'Add to-do',
-      personalStr: isWorkMode ? 'false' : 'true', workStr: isWorkMode ? 'true' : 'false',
-      personalStyle: isWorkMode ? 'background: transparent; color: #C7C7CC' : 'background: #0A84FF; color: #FFFFFF',
-      workStyle: isWorkMode ? 'background: #0A84FF; color: #FFFFFF' : 'background: transparent; color: #C7C7CC',
+      personalStr: pSeg('personal').str, workStr: pSeg('work').str, personalStyle: pSeg('personal').style, workStyle: pSeg('work').style,
       toPersonal: () => this.setState({ pMode: 'personal' }), toWork: () => this.setState({ pMode: 'work', wDate: this.state.pView === 'day' ? this.state.pDate : this.state.wDate })
     };
 
@@ -3226,26 +3241,29 @@ class Component extends DCLogic {
         const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + itemMinutes(x), 0));
         return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
       }) : [],
-      toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg
+      toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg,
+      finish: () => this.finishWorkout(), finLabel: W && s.wlog.some((e) => e.wid === W.wid && e.date === TODAY) ? 'Update Logged Workout' : 'Finish Workout'
     };
 
     const on = '#409CFF', off2 = '#8E8E93';
     return {
-      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', notes: s.tab === 'notes', workout: s.tab === 'workout', history: s.tab === 'history', settings: s.tab === 'settings' },
+      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', workout: s.tab === 'workout', history: s.tab === 'history', settings: s.tab === 'settings' },
       showTabs: !(s.tab === 'input' && s.inp && s.inp.phase === 'q'), qFill: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'height: 100%; box-sizing: border-box;' : '', scrollPad: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'padding-bottom: env(safe-area-inset-bottom)' : '',
       st: st, su: su, ad: ad, dsheet: dsheet, hasData: hasData, noData: !hasData, wk: wk2, pm: pm, nt: nt, wv: wv, pk: dpk, scv: scv, onScanFile: (ev) => this.onScanFile(ev),
       openPick: () => { const st = this.state; const c = st.pMode === 'work' ? st.wDate : (st.pView === 'day' ? st.pDate : st.pWeek); const pp = c.split('-'); this.setState({ pick: { y: +pp[0], m: +pp[1] - 1 } }); }, vdb: vdb, attn: attn,
       appVersion: APP_VERSION,
       goSettings: () => this.setState({ tab: 'settings', sel: null, msg: '', delStep: 0, set: this.freshDraft() }),
       runSetup: () => this.setState({ setup: { step: 0 }, set: this.freshDraft(), msg: '' }),
-      tabc: { summary: s.tab === 'summary' ? on : off2, input: s.tab === 'input' ? on : off2, planner: s.tab === 'planner' ? on : off2, notes: s.tab === 'notes' ? on : off2, workout: s.tab === 'workout' ? on : off2, history: s.tab === 'history' ? on : off2 },
-      pl: pl, rv: rv, pn: pn,
+      tabc: { summary: s.tab === 'summary' ? on : off2, planner: s.tab === 'planner' ? on : off2, workout: s.tab === 'workout' ? on : off2, history: s.tab === 'history' ? on : off2 },
+      pl: pl, pn: pn,
       tipsOn: s.online, tipsOff: !s.online && latRecs.items.length > 0,
       goPlanner: () => this.go('planner'),
       toNote: () => this.patchInp({ phase: 'note' }),
       todayLabel: fmt(TODAY), lat: lat, week: week, highlights: highlights, sections: sections, filters: filters, big3: big3,
       latRecs: latRecs, latSafety: latSafety, openLatest: () => this.setState({ sel: lk }),
       iv: iv, res: res, cal: cal, sheet: sheet,
+      sci: (() => { const e = days[TODAY];
+        return { label: e ? 'Edit Today’s Check-in' : 'Start Today’s Check-in', sub: e ? 'Checked in today · ' + badge(scoreDay(e, 'score').overall).pct : 'Rate today in 15 quick swipes', done: !!e, todo: !e, go: () => this.startInput(TODAY) }; })(),
       goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goWorkout: () => this.go('workout'), goHistory: () => this.go('history'),
       back: () => this.back(), save: () => this.save(),
       onNote: (ev) => this.patchInp({ note: ev.target.value }),
