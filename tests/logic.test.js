@@ -434,7 +434,16 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const qm = PB.find((r) => r.page === 23); const gq = (n) => qm.ing.find((x) => x[0] === n);
   ok(qm.name === 'Queso Chicken Mac N’ Cheese' && qm.serves === 10 && qm.cal === 540 && gq('Chicken breast')[1] === 32 && gq('Pasta (any shape)')[1] === 24 && gq('Bell peppers')[1] === 4 && gq('Diced fire-roasted tomatoes (14 oz can)')[2] === 'can', 'p. 23 matches the book (32 oz chicken, 24 oz pasta, 4 peppers, 1 can tomatoes)');
   const ib = PB.find((r) => r.page === 73); ok(ib.ing.find((x) => x[0] === 'Hoagie rolls')[1] === 10 && ib.ing.find((x) => x[0] === 'Provolone')[1] === 10, 'per-sandwich items scaled to the 10 servings');
-  const saved = PB.splice(0, PB.length); // the tests below use small made-up books
+  // the dinner book: 75 recipes from The Original Stealth Health Cookbook, no breakfasts/desserts/burritos
+  const DB = L.DINNER_BOOK;
+  ok(DB.length === 74 && !DB.some((r) => r.page === 88) && !DB.some((r) => /burrito(?!\s*bowl)|breakfast|oats|frosting|cheesecake|dip\b|ranch$/i.test(r.name)), 'dinner book: 74 meals, no burritos, breakfasts, dips or desserts');
+  ok(DB.every((r) => r.page >= 9 && r.page <= 107 && r.serves >= 1 && r.cal >= 250 && r.protein >= 20 && r.ing.length >= 4 && r.source === 'Stealth Health Cookbook'), 'every dinner has page, servings, calories (250+) and protein (20g+)');
+  ok(DB.every((r) => r.ing.every((g) => AIS.indexOf(g[3]) >= 0 && (g[2] === '' ? g[1] === 0 : g[1] > 0)) && new Set(r.ing.map((g) => g[0])).size === r.ing.length), 'every dinner item has an aisle and an amount; no duplicates');
+  const an = {}; let clash = ''; DB.concat(PB).forEach((r) => r.ing.forEach((g) => { if (an[g[0]] && an[g[0]] !== g[3]) clash = g[0]; an[g[0]] = g[3]; }));
+  ok(!clash, 'an item is always in the same aisle across both books ' + clash);
+  const cs = DB.find((r) => r.page === 9); ok(cs.name === 'Crispy Chicken Sandwiches' && cs.serves === 2 && cs.cal === 440 && cs.ing[0][0] === 'Chicken breast' && cs.ing[0][1] === 12, 'p. 9 matches the book (12 oz chicken, 2 sandwiches, 440 cal)');
+  const tc = DB.find((r) => r.page === 40); ok(tc.serves === 3 && tc.cal === 684, 'tacos: 6 at 342 cal = 3 dinners of 684');
+  const saved = PB.splice(0, PB.length), savedD = DB.splice(0, DB.length); // the tests below use small made-up books
   const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
   ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');
   v0.plan(); ok(T0.state.food.dinner === null, 'planning does nothing until dinner recipes exist');
@@ -466,6 +475,9 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(g(plan, 'Chicken breast') === '8 oz' && g(Object.assign({}, plan, { people: 4 }), 'Chicken breast') === '16 oz (1 lb)' && g(plan, 'Brown rice') === '1 cup', 'dinners scale by people ÷ servings (2 of 4 = half)');
   const withPrep = Object.assign({}, plan, { prep: [{ id: 'tp1', portions: 5 }, { id: 'tp2', portions: 3 }] });
   ok(g(withPrep, 'Chicken breast') === '38 oz (2.4 lb)' && g(withPrep, 'Eggs') === '6' && g(withPrep, 'Broccoli') === '5 cups', 'prep scales by portions and adds to dinners: ' + g(withPrep, 'Chicken breast') + ', ' + g(withPrep, 'Eggs') + ', ' + g(withPrep, 'Broccoli'));
+  ok(L.fmtAmt(0.2, 'oz') === '1 oz' && L.fmtAmt(2, 'box') === '2 boxes' && L.fmtAmt(1, 'bag') === '1 bag', 'tiny ounces show as 1 oz; box/bag wording');
+  { const pj = { people: 2, dinner: [], prep: [], have: {} }; L.DINNER_BOOK.push({ id: 'j1', name: 'J1', serves: 1, ing: [['Pickles (jar)', 1, 'each', 'Canned & dry']] }, { id: 'j2', name: 'J2', serves: 1, ing: [['Pickles (jar)', 1, 'each', 'Canned & dry']] }); pj.dinner = ['j1', 'j2'];
+    ok(L.groceryList(pj).find((x) => x.name === 'Pickles (jar)').qty === 1, 'a jar is counted once for the week'); L.DINNER_BOOK.splice(-2, 2); }
   ok(L.fmtAmt(0.5, 'cup') === '½ cup' && L.fmtAmt(2.6, 'cup') === '2¾ cups' && L.fmtAmt(1.5, 'can') === '2 cans' && L.fmtAmt(12, 'oz') === '12 oz' && L.fmtAmt(0, '') === 'check you have', 'amount wording');
   const hl = L.groceryList(Object.assign({}, plan, { have: { 'Chicken breast': '2026-10-01', 'Spinach': '2026-10-01' }, haveOk: { 'Spinach': true } }));
   ok(hl.find((x) => x.name === 'Spinach').have && hl.find((x) => x.name === 'Chicken breast').ask && !hl.find((x) => x.name === 'Brown rice').ask, 'confirmed = have; remembered but not confirmed = ask');
@@ -504,7 +516,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   v.ask.find((q) => q.name === 'Eggs').no(); v = T.renderVals().fv; ok(!T.state.food.have.Eggs && v.aisles.some((a) => a.items.some((i) => i.name === 'Eggs')), 'Need it: back on the list and forgotten');
   T.addPrep('tp3'); ok(Object.keys(T.state.food.got).length === 0, 'changing the plan resets the checks');
   ok(L.migrateFood({ dinner: null, prep: [], have: ['chicken'] }).have && !Array.isArray(L.migrateFood({ dinner: null, prep: [], have: ['chicken'] }).have), 'old typed Have list is dropped');
-  L.PREP_BOOK.length = 0; L.DINNER_BOOK.length = 0; saved.forEach((r) => L.PREP_BOOK.push(r));
+  L.PREP_BOOK.length = 0; L.DINNER_BOOK.length = 0; saved.forEach((r) => L.PREP_BOOK.push(r)); savedD.forEach((r) => L.DINNER_BOOK.push(r));
 }
 // Layout: 4 tabs, check-in from Summary, Notes inside Planner; Finish Workout logs to History with everything done that day.
 {

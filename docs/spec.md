@@ -236,15 +236,22 @@ from Summary) and Notes moved into Planner.
      ("check you have"; salt, pepper and water left out). Similar names are merged (e.g. any 0% Greek yogurt or skyr,
      any Parmigiano). (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
-   - **Dinners:** from **Lance's own recipe references** (cookbooks or websites he sends; Nov 2026 the 14 dinners written
-     for the app were removed at his request). `DINNER_BOOK` in app.js stores name, source, optional link and ★ rating,
-     serves, minutes and whole-recipe ingredient amounts (scaled by people ÷ serves); you cook from the source. Until
-     recipes are added it says they'll show up here and there's no Plan button. Then: Cooking for − N people + (1–6) and
+   - **Dinners:** from **The Original Stealth Health Cookbook** (Tom Walsh), sent by Lance (Nov 2026; the 14 dinners
+     written for the app were removed earlier). **74 recipes**: sandwiches, wraps, quesadillas, burgers, pizzas and
+     flatbreads, pasta and rice dishes, and the real meals from the miscellaneous section (soups, tenders, wings,
+     tostadas, chicken salad, loaded fries). Left out: breakfasts, dips, sauces, desserts, oats, the burritos (as for meal
+     prep) and the plain honey chipotle chicken (the sandwich's filling). The book is scanned images: nutrition and
+     ingredient lists were read from the pages (the app's own text reader plus checking each page) and written into
+     `DINNER_BOOK` in shopping units for the whole recipe. `serves` = dinners it makes (the book's count; for small
+     pieces, how many people the batch feeds: 6 tacos → 3, mini pizzas → 1, 12 tenders → 2, 3 tostadas → 1), with
+     calories and protein per dinner. Jars (pickles, roasted peppers, pickled jalapeños, pepperoncini) and the corn
+     flakes box count once per week on the list; amounts under 1 oz show as 1 oz. Entries can also take a website
+     `link`, a star `rating` and `mins`. Cooking for − N people + (1–6) and
      Plan This Week's Dinners / Plan New Dinners: **7 dinners** (fewer if the book is smaller), no repeats, chosen one at a
      time to **share ingredients**: +2 per ingredient you have, +1.5 per ingredient already bought for another dinner or
      the prep, −1 per new item, plus a little randomness (pantry staples don't count). ↻ swaps one the same way. Header
-     "N ingredients across 7 dinners · M used on more than one day". Each row: day · date, name, "source · N★ · N min ·
-     serves N", green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
+     "N ingredients across 7 dinners · M used on more than one day". Each row: day · date, name, "Stealth Health Cookbook
+     p. N · cal, protein · serves N", green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
    - **Grocery List:** dinners × people ÷ serves + prep × portions ÷ serves, rounded up to what you'd buy (cups to the next
      ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; pantry staples "check you have"),
      grouped by aisle (Produce, Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry), A–Z. Tap an
