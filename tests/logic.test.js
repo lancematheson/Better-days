@@ -502,12 +502,19 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   T.renderVals().fv.prep[0].remove(); ok(T.state.food.prep.length === 0, 'remove this week’s prep');
   rowsOf(T.renderVals().fv).find((b) => b.name === 'Test egg muffins').add();
   ok(L.migrateFood({ prep: [{ id: 'tp1', portions: 5 }, { id: 'tp2', portions: 3 }] }).prep.length === 1, 'older saves keep one prep');
+  // remove recipes I won't use: they leave the groups (and this week's pick) and wait in a closed Hidden group
+  { const ch = rowsOf(T.renderVals().fv).find((b) => b.name === 'Test chili'); ch.hide(); const vh = T.renderVals().fv;
+    ok(!vh.dir.filter((g) => g.name !== 'Hidden').some((g) => g.rows.some((b) => b.name === 'Test chili')) && vh.dir[vh.dir.length - 1].name === 'Hidden' && vh.dir[vh.dir.length - 1].count === '1 recipe' && T.state.food.hidden.tp3, 'removed recipe moves to Hidden');
+    T.state.fGroups['p:Hidden'] = true; const hb = T.renderVals().fv.dir.find((g) => g.name === 'Hidden').rows[0]; ok(hb.hidden && !hb.canAdd, 'hidden recipes can’t be picked');
+    hb.unhide(); ok(!T.state.food.hidden.tp3 && !T.renderVals().fv.dir.some((g) => g.name === 'Hidden'), 'bring it back');
+    const eg = rowsOf(T.renderVals().fv).find((b) => b.name === 'Test egg muffins'); ok(eg.picked, 'egg muffins picked'); eg.hide(); ok(T.state.food.prep.length === 0, 'removing this week’s pick also unpicks it'); T.renderVals().fv.dir.find((g) => g.name === 'Hidden').rows[0].unhide(); rowsOf(T.renderVals().fv).find((b) => b.name === 'Test egg muffins').add(); }
   // dinners: pick from the list (up to 7), suggestions that share ingredients with the picks
   T.state.fView = 'dinners'; openAll('d'); v = T.renderVals().fv;
   ok(v.noDin && !v.hasSuggest && v.dinHead === '0 of 7 dinners picked' && rowsOf(v).length === 14, 'dinner list shows all 14 test dinners, nothing picked');
   v.more(); rowsOf(T.renderVals().fv).find((b) => b.name === 'Chicken A').add(); v = T.renderVals().fv;
   ok(T.state.food.people === 2 && T.state.food.dinner.join() === 'td0' && v.picked[0].name === 'Chicken A' && v.dinHead === '1 of 7 dinners picked', 'add a dinner');
   ok(v.hasSuggest && v.suggest.length === 5 && /^Chicken [BC]|^Salmon/.test(v.suggest[0].name) && /^Shares [23]: /.test(v.suggest[0].sub), 'suggestions share ingredients with the pick: ' + v.suggest.map((o) => o.name + ' (' + o.sub + ')').slice(0, 2).join('; '));
+  { const top = v.suggest[0].name; const id = L.DINNER_BOOK.find((m) => m.name === top).id; T.hideRecipe(id, true); ok(!T.renderVals().fv.suggest.some((o) => o.name === top), 'hidden dinners aren’t suggested'); T.hideRecipe(id, false); v = T.renderVals().fv; }
   v.suggest[0].add(); ok(T.state.food.dinner.length === 2, 'add a suggestion');
   const pool = L.DINNER_BOOK.map((m) => m.id).filter((id) => T.state.food.dinner.indexOf(id) < 0); pool.slice(0, 6).forEach((id) => T.toggleDinner(id));
   v = T.renderVals().fv; ok(T.state.food.dinner.length === 7 && rowsOf(v).filter((b) => b.notPicked).every((b) => b.full && !b.canAdd) && v.suggest.every((o) => o.full), 'no more than 7 dinners');

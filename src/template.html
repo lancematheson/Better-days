@@ -1017,6 +1017,8 @@
                     <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA">{{i.name}}</span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
                   </sc-for>
                   <span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span>
+                  <sc-if value="{{b.notHidden}}" hint-placeholder-val="{{true}}"><button onClick="{{b.hide}}" aria-label="{{b.hideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #FF6961; font-size: 14px; font-weight: 600">Remove from my list</button></sc-if>
+                  <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unhide}}" aria-label="{{b.unhideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Bring back to my list</button></sc-if>
                 </div>
               </sc-if>
             </div>
@@ -1099,6 +1101,8 @@
                     <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA">{{i.name}}</span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
                   </sc-for>
                   <span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span>
+                  <sc-if value="{{b.notHidden}}" hint-placeholder-val="{{true}}"><button onClick="{{b.hide}}" aria-label="{{b.hideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #FF6961; font-size: 14px; font-weight: 600">Remove from my list</button></sc-if>
+                  <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unhide}}" aria-label="{{b.unhideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Bring back to my list</button></sc-if>
                 </div>
               </sc-if>
             </div>

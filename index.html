@@ -1067,6 +1067,8 @@ input,select,textarea{font-size:16px!important}
                     <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA">{{i.name}}</span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
                   </sc-for>
                   <span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span>
+                  <sc-if value="{{b.notHidden}}" hint-placeholder-val="{{true}}"><button onClick="{{b.hide}}" aria-label="{{b.hideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #FF6961; font-size: 14px; font-weight: 600">Remove from my list</button></sc-if>
+                  <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unhide}}" aria-label="{{b.unhideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Bring back to my list</button></sc-if>
                 </div>
               </sc-if>
             </div>
@@ -1149,6 +1151,8 @@ input,select,textarea{font-size:16px!important}
                     <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA">{{i.name}}</span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
                   </sc-for>
                   <span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span>
+                  <sc-if value="{{b.notHidden}}" hint-placeholder-val="{{true}}"><button onClick="{{b.hide}}" aria-label="{{b.hideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #FF6961; font-size: 14px; font-weight: 600">Remove from my list</button></sc-if>
+                  <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unhide}}" aria-label="{{b.unhideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Bring back to my list</button></sc-if>
                 </div>
               </sc-if>
             </div>
@@ -1783,7 +1787,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · bab795d'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · 7e383e5'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2661,19 +2665,19 @@ function suggestDinners(food, n) {
   const picked = food.dinner || []; if (!picked.length) return [];
   const bought = prepNames(food.prep).concat([].concat.apply([], picked.map(function (id) { const m = mealById(id); return m ? buyNames(m.ing) : []; })));
   const have = haveNames(food);
-  return DINNER_BOOK.filter(function (m) { return picked.indexOf(m.id) < 0; }).map(function (m) {
+  return DINNER_BOOK.filter(function (m) { return picked.indexOf(m.id) < 0 && !(food.hidden || {})[m.id]; }).map(function (m) {
     const items = buyNames(m.ing); const shared = items.filter(function (x) { return bought.indexOf(x) >= 0 || haveMatch(x, have); });
     return { m: m, shared: shared, sc: items.reduce(function (t, x) { return t + (haveMatch(x, have) ? 2 : bought.indexOf(x) >= 0 ? 1.5 : -1); }, 0) };
   }).sort(function (a, b) { return b.sc - a.sc || (a.m.name < b.m.name ? -1 : 1); }).slice(0, n || 5);
 }
-function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {} }; }
+function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {}, hidden: {} }; }
 function haveNames(f) { return Object.keys(f.have || {}); }
 // Older saves (lunch + dinner plan) keep their dinners; lunches now come from meal prep.
 function migrateFood(f) {
   if (!f) return freshFood();
   if (f.plan) return Object.assign(freshFood(), { people: f.people || 1 }); // the old written-in-app meals were removed
   const din = f.dinner && f.dinner.every(function (id) { return mealById(id); }) ? f.dinner : null;
-  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
+  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, hidden: f.hidden || {}, have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
 }
 // Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
 function groceryList(food) {
@@ -3229,6 +3233,14 @@ class Component extends DCLogic {
   }
   // One meal prep a week (it covers lunches). Picking another recipe replaces it and keeps the portion count.
   addPrep(id) { const p = this.state.food.prep; if (p.length && p[0].id === id) return; this.patchFood({ prep: [{ id: id, portions: p.length ? p[0].portions : 5 }] }); }
+  // Remove a recipe from my list (kept in a Hidden group to bring back). Hiding also takes it off this week's picks.
+  hideRecipe(id, on) {
+    const f = this.state.food; const h = Object.assign({}, f.hidden); if (on) h[id] = true; else delete h[id];
+    const p = { hidden: h };
+    if (on && f.prep.some((x) => x.id === id)) p.prep = [];
+    if (on && f.dinner && f.dinner.indexOf(id) >= 0) { const d = f.dinner.filter((x) => x !== id); p.dinner = d.length ? d : null; }
+    this.patchFood(p, !(p.prep || p.dinner)); this.setState({ fOpen: null });
+  }
   toggleFav(id) { const fav = Object.assign({}, this.state.food.fav); if (fav[id]) delete fav[id]; else fav[id] = true; this.patchFood({ fav: fav }, true); }
   removePrep(id) { this.patchFood({ prep: this.state.food.prep.filter(function (x) { return x.id !== id; }) }); }
   setPortions(id, n) { n = Math.max(1, Math.min(14, n)); this.patchFood({ prep: this.state.food.prep.map(function (x) { return x.id === id ? { id: id, portions: n } : x; }) }, true); }
@@ -3805,20 +3817,21 @@ class Component extends DCLogic {
     const prepN = F.prep.length ? F.prep[0].portions : 5; // prep amounts use this week's portion count (5 until one is picked)
     const mkRow = (r) => { const on = isD ? (F.dinner || []).indexOf(r.id) >= 0 : !!(F.prep.length && F.prep[0].id === r.id); const fav = !!F.fav[r.id]; const op = s.fOpen === r.id;
       return { name: r.name, sub: recipeSub(r), picked: on, notPicked: !on, add: () => (isD ? this.toggleDinner(r.id) : this.addPrep(r.id)), addLabel: isD ? 'Add' : 'Pick', pickedLabel: isD ? '✓ Added' : '✓ This week',
-        unpick: () => (isD ? this.toggleDinner(r.id) : this.removePrep(r.id)), addAria: (isD ? 'Add ' : 'Pick ') + r.name, full: isD && !on && (F.dinner || []).length >= 7, canAdd: !on && !(isD && (F.dinner || []).length >= 7),
+        unpick: () => (isD ? this.toggleDinner(r.id) : this.removePrep(r.id)), addAria: (isD ? 'Add ' : 'Pick ') + r.name, full: isD && !on && (F.dinner || []).length >= 7, canAdd: !on && !F.hidden[r.id] && !(isD && (F.dinner || []).length >= 7),
         fav: fav, favStr: fav ? 'true' : 'false', favIcon: fav ? '★' : '☆', favStyle: fav ? 'color: #FFD60A' : 'color: #8E8E93', toggleFav: () => this.toggleFav(r.id), favAria: (fav ? 'Unfavorite ' : 'Favorite ') + r.name,
         open: op, openStr: op ? 'true' : 'false', info: () => this.setState({ fOpen: this.state.fOpen === r.id ? null : r.id }), infoAria: (op ? 'Hide details: ' : 'Show ingredients: ') + r.name,
         how: 'Cook from the book: ' + (isD ? 'The Original Stealth Health Cookbook' : 'Stealth Health Slow Cooker Cookbook') + ', p. ' + r.page + '.',
         scaleTxt: isD ? 'Amounts for ' + (F.people === 1 ? '1 person' : F.people + ' people') + ' (recipe serves ' + r.serves + ')' : 'Amounts for ' + prepN + ' portions (recipe makes ' + r.serves + ')',
         // scaled like the grocery list: dinners by people ÷ serves, prep by portions ÷ what the recipe makes
+        hidden: !!F.hidden[r.id], notHidden: !F.hidden[r.id], hide: () => this.hideRecipe(r.id, true), unhide: () => this.hideRecipe(r.id, false), hideAria: 'Remove ' + r.name + ' from my list', unhideAria: 'Bring back ' + r.name,
         ing: r.ing.map((g) => ({ name: g[0], amt: g[2] ? fmtAmt(g[1] * (isD ? F.people : prepN) / r.serves, g[2]) : 'to taste' })) }; };
-    const rows = BOOK.filter(match);
+    const all = BOOK.filter(match); const rows = all.filter((r) => !F.hidden[r.id]); const hid = all.filter((r) => F.hidden[r.id]);
     const favs = rows.filter((r) => F.fav[r.id]);
-    const groups = (favs.length ? [['★ Favorites', favs]] : []).concat(['Chicken', 'Beef', 'Pork', 'Turkey', 'Seafood', 'Meatless'].map((g) => [g, rows.filter((r) => recipeGroup(r) === g)])).filter((g) => g[1].length);
-    fv.dir = groups.map((g) => { const k = (isD ? 'd:' : 'p:') + g[0]; const open = !!q || (k in s.fGroups ? s.fGroups[k] : g[0] === '★ Favorites');
+    const groups = (favs.length ? [['★ Favorites', favs]] : []).concat(['Chicken', 'Beef', 'Pork', 'Turkey', 'Seafood', 'Meatless'].map((g) => [g, rows.filter((r) => recipeGroup(r) === g)])).concat([['Hidden', hid]]).filter((g) => g[1].length);
+    fv.dir = groups.map((g) => { const k = (isD ? 'd:' : 'p:') + g[0]; const open = (!!q && g[0] !== 'Hidden') || (k in s.fGroups ? s.fGroups[k] : g[0] === '★ Favorites');
       return { name: g[0], count: g[1].length + (g[1].length === 1 ? ' recipe' : ' recipes'), open: open, openStr: open ? 'true' : 'false', rot: open ? 90 : 0,
         toggle: () => this.setState({ fGroups: Object.assign({}, this.state.fGroups, { [k]: !open }) }), rows: open ? g[1].map(mkRow) : [] }; });
-    fv.dirEmpty = rows.length === 0 && BOOK.length > 0; fv.hasSuggest = fv.suggest.length > 0;
+    fv.dirEmpty = all.length === 0 && BOOK.length > 0; fv.hasSuggest = fv.suggest.length > 0;
     fv.hasAsk = fv.ask.length > 0; fv.hasHaveRows = fv.haveRows.length > 0;
     const toBuy = gl.filter((g) => !g.have && !g.ask && g.unit).length;
     fv.listHead = toBuy + ' to buy · ' + got + ' in the cart' + (fv.haveRows.length ? ' · ' + fv.haveRows.length + ' you have' : '');

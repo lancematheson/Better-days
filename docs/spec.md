@@ -226,7 +226,7 @@ from Summary) and Notes moved into Planner.
      Each row: ☆/★ favorite (kept in `food.fav`, shared by both books), name ⓘ, "p. N · cal, protein · makes N", and Pick /
      Add (or "✓ This week" / "✓ Added", tap to undo). Tap a recipe for its ingredient list, **scaled like the grocery list** ("Amounts for 5 portions (recipe makes 10)" using
      this week's portion count, 5 until one is picked; dinners "Amounts for 1 person (recipe serves 2)"; rounded up to
-     what you'd buy; spices "to taste") and "Cook from the book: [book], p. N". (The books' instructions are not copied into the app,
+     what you'd buy; spices "to taste") and "Cook from the book: [book], p. N". Inside, **Remove from my list** hides a recipe Lance won't use (kept in `food.hidden`; also unpicks it if picked; never suggested); hidden ones wait in a closed **Hidden** group at the bottom with **Bring back to my list**. (The books' instructions are not copied into the app,
      whose code is public; see §10 for the private-file idea.)
    - **Prep:** **one meal prep a week** covers the lunches (Lance, Nov 2026). The chosen card ("This week's meal prep ·
      covers your lunches") shows name, "Stealth Health · p. N · recipe makes N", ✕ (skip this week) and **Make − N
@@ -267,7 +267,7 @@ from Summary) and Notes moved into Planner.
      you have". Remembered items also count as "what you have" for planning dinners (+2 each) and sorting cookbook
      recipes. Changing the prep or dinners clears the cart and the confirmations (so it asks again); changing people or
      portions keeps them. (Replaced a typed "Have" list, Nov 2026, at Lance's request.)
-   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }] (one), fav: { id: true }, got: { 'name|unit': true }, have: { name: date },
+   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }] (one), fav: { id: true }, hidden: { id: true }, got: { 'name|unit': true }, have: { name: date },
      haveOk: { name: true } }. Older saves drop plans that point to the removed written-in-app meals.
    - **Sources card:** the Stealth Health cookbook for prep; dinners from the sources Lance chooses (each shows its
      source); the Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) as general healthy-eating
