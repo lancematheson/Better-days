@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, generateWorkout, EXERCISES, HOW, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -357,6 +357,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(minM >= 50 && maxM <= 66, 'every workout is about an hour (' + minM + '–' + maxM + ' min)');
   const missing = Object.values(L.EXERCISES).flat().map((x) => x[0]).concat(['Easy cardio', 'Heavy bag', 'Short run']).filter((n) => !L.HOW[n] || L.HOW[n].length < 30);
   ok(missing.length === 0, 'every exercise has a how-to ' + missing.join());
+  const per = Object.entries(L.WORKOUT_PLAN).map(([a, pl]) => [a, new Set(pl.str.flatMap((g) => L.EXERCISES[g].map((x) => x[0]))).size]);
+  ok(per.every((x) => x[1] >= 15), 'at least 15 strength exercises per area: ' + per.map((x) => x.join(' ')).join(', '));
   const names = Object.values(L.EXERCISES).flat().map((x) => x[0].toLowerCase()).join('|') + '|' + L.generateWorkout('Back').items[0].scheme.toLowerCase();
   ok(!/leg press|leg curl|leg extension|bike|preacher|back extension|machine/.test(names), 'only home-gym equipment: no leg machines, no bike');
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.nextId = 1; T.state.workout = null; T.state.tab = 'workout';

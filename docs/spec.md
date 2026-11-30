@@ -149,7 +149,8 @@ from Summary) and Notes moved into Planner.
    Generate. Each workout has three blocks, in order:
    - **Warm-up & mobility (~10 min):** 5 min easy cardio (jump rope, light bag work or jumping jacks) + 4 dynamic mobility
      drills for that area.
-   - **Strength (~33–45 min):** 5 exercises with sets × reps and rest, big lifts first. Back / Chest = 2 big lifts + 3
+   - **Strength (~33–45 min):** 5 exercises with sets × reps and rest, big lifts first, picked from at least 15 per area
+     (Back 19, Chest 18, Legs 18, Arms/Shoulders 20; Nov 2026). Warm-up moves stay at 6 per area (Lance: only strength needs 15). Back / Chest = 2 big lifts + 3
      accessories; Legs = 1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps +
      1 triceps. Rest: big lifts 2–3 min, others 90 s–2 min (Singer et al. 2024: small benefit past 60 s, no clear difference past 90 s).
    - **Finisher (~10 min), separate from strength:** **Heavy bag** 4 × 2 min rounds, 1 min rest, or **Short run** 10 min,
