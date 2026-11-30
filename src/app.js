@@ -706,14 +706,14 @@ function planDinners(R, have, prep) {
 }
 // have: items you said you have, remembered as { 'Ingredient name': 'YYYY-MM-DD' }. haveOk: the ones you've confirmed
 // for the current plan. A remembered item that shows up in a new plan asks "Still have this?" before leaving the list.
-function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {} }; }
+function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {} }; }
 function haveNames(f) { return Object.keys(f.have || {}); }
 // Older saves (lunch + dinner plan) keep their dinners; lunches now come from meal prep.
 function migrateFood(f) {
   if (!f) return freshFood();
   if (f.plan) return Object.assign(freshFood(), { people: f.people || 1 }); // the old written-in-app meals were removed
   const din = f.dinner && f.dinner.every(function (id) { return mealById(id); }) ? f.dinner : null;
-  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }), have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
+  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
 }
 // Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
 function groceryList(food) {
@@ -790,7 +790,11 @@ function makeWlog() {
 function addSampleRecipes() {
   if (PREP_BOOK.length || DINNER_BOOK.length) return;
   PREP_BOOK.push({ id: 'sp1', name: 'Sample prep: chicken rice bowls', page: 0, serves: 4, ing: [['Chicken breast', 24, 'oz', 'Meat & seafood'], ['Brown rice', 1.5, 'cup', 'Bread & grains'], ['Broccoli', 4, 'cup', 'Produce'], ['Olive oil', 0, '', 'Pantry']] },
-    { id: 'sp2', name: 'Sample prep: egg muffins', page: 0, serves: 6, ing: [['Eggs', 12, 'each', 'Dairy & eggs'], ['Spinach', 2, 'cup', 'Produce'], ['Bell pepper', 1, 'each', 'Produce']] });
+    { id: 'sp2', name: 'Sample prep: egg muffins', page: 0, serves: 6, ing: [['Eggs', 12, 'each', 'Dairy & eggs'], ['Spinach', 2, 'cup', 'Produce'], ['Bell pepper', 1, 'each', 'Produce']] },
+    { id: 'sp3', name: 'Sample prep: turkey chili', page: 0, serves: 5, ing: [['Ground turkey', 20, 'oz', 'Meat & seafood'], ['Kidney beans (low-sodium)', 2, 'can', 'Canned & dry'], ['Onions', 1, 'each', 'Produce']] },
+    { id: 'sp4', name: 'Sample prep: beef burrito bowls', page: 0, serves: 5, ing: [['Lean ground beef (93%)', 20, 'oz', 'Meat & seafood'], ['Brown rice', 1.5, 'cup', 'Bread & grains'], ['Black beans (low-sodium)', 1, 'can', 'Canned & dry'], ['Salsa', 1, 'cup', 'Canned & dry']] },
+    { id: 'sp5', name: 'Sample prep: salmon & sweet potato', page: 0, serves: 4, ing: [['Salmon fillets', 24, 'oz', 'Meat & seafood'], ['Sweet potatoes', 4, 'each', 'Produce'], ['Green beans', 4, 'cup', 'Produce']] },
+    { id: 'sp6', name: 'Sample prep: pasta salad', page: 0, serves: 5, ing: [['Whole-wheat pasta', 12, 'oz', 'Bread & grains'], ['Chicken breast', 16, 'oz', 'Meat & seafood'], ['Cherry tomatoes', 2, 'cup', 'Produce'], ['Feta', 4, 'oz', 'Dairy & eggs']] });
   const D = [['Sample: salmon & broccoli', [['Salmon fillets', 24, 'oz', 'Meat & seafood'], ['Broccoli', 4, 'cup', 'Produce'], ['Lemon', 1, 'each', 'Produce']]], ['Sample: turkey tacos', [['Ground turkey', 16, 'oz', 'Meat & seafood'], ['Corn tortillas', 12, 'each', 'Bread & grains'], ['Bell pepper', 1, 'each', 'Produce']]],
     ['Sample: chicken stir-fry', [['Chicken breast', 24, 'oz', 'Meat & seafood'], ['Frozen stir-fry vegetables', 4, 'cup', 'Frozen'], ['Brown rice', 1, 'cup', 'Bread & grains']]], ['Sample: shrimp pasta', [['Shrimp', 16, 'oz', 'Meat & seafood'], ['Whole-wheat pasta', 8, 'oz', 'Bread & grains'], ['Spinach', 4, 'cup', 'Produce']]],
     ['Sample: steak & potatoes', [['Sirloin steak', 24, 'oz', 'Meat & seafood'], ['Russet potatoes', 4, 'each', 'Produce'], ['Asparagus', 1, 'bunch', 'Produce']]], ['Sample: chili', [['Ground turkey', 16, 'oz', 'Meat & seafood'], ['Kidney beans (low-sodium)', 2, 'can', 'Canned & dry'], ['Onions', 1, 'each', 'Produce']]],
@@ -799,7 +803,7 @@ function addSampleRecipes() {
 }
 function makeFood() {
   const f = freshFood(); if (!DINNER_BOOK.length) return f;
-  f.prep = [{ id: 'sp1', portions: 5 }]; f.have = { 'Brown rice': addDays(TODAY, -6) }; f.dinner = planDinners(rng(11), [], f.prep); return f;
+  f.prep = [{ id: 'sp1', portions: 5 }]; f.fav = { sp3: true }; f.have = { 'Brown rice': addDays(TODAY, -6) }; f.dinner = planDinners(rng(11), [], f.prep); return f;
 }
 function makeNotes() {
   const n = defaultNotes(); let id = 10;
@@ -934,7 +938,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -1283,7 +1287,9 @@ class Component extends DCLogic {
     let best = pool[0], bs = -1e9; pool.forEach(function (m) { const sc = dinnerScore(m, haveNames(f), bought, Math.random) + Math.random() * 2; if (sc > bs) { bs = sc; best = m; } });
     const d = used.slice(); d[i] = best.id; this.patchFood({ dinner: d }); this.setState({ fOpen: null });
   }
-  addPrep(id) { const p = this.state.food.prep; if (p.length >= 2 || p.some(function (x) { return x.id === id; })) return; this.patchFood({ prep: p.concat([{ id: id, portions: 5 }]) }); }
+  // One meal prep a week (it covers lunches). Picking another recipe replaces it and keeps the portion count.
+  addPrep(id) { const p = this.state.food.prep; if (p.length && p[0].id === id) return; this.patchFood({ prep: [{ id: id, portions: p.length ? p[0].portions : 5 }] }); }
+  toggleFav(id) { const fav = Object.assign({}, this.state.food.fav); if (fav[id]) delete fav[id]; else fav[id] = true; this.patchFood({ fav: fav }, true); }
   removePrep(id) { this.patchFood({ prep: this.state.food.prep.filter(function (x) { return x.id !== id; }) }); }
   setPortions(id, n) { n = Math.max(1, Math.min(14, n)); this.patchFood({ prep: this.state.food.prep.map(function (x) { return x.id === id ? { id: id, portions: n } : x; }) }, true); }
   setPeople(n) { this.patchFood({ people: Math.max(1, Math.min(6, n)) }, true); }
@@ -1846,10 +1852,16 @@ class Component extends DCLogic {
       // meal prep
       prep: F.prep.map((x) => { const r = prepById(x.id); return { name: r.name, sub: 'Stealth Health · p. ' + r.page + ' · recipe makes ' + r.serves, portions: x.portions + (x.portions === 1 ? ' portion' : ' portions'),
         less: () => this.setPortions(x.id, x.portions - 1), more: () => this.setPortions(x.id, x.portions + 1), remove: () => this.removePrep(x.id), removeAria: 'Remove ' + r.name, lessAria: 'Fewer portions of ' + r.name, moreAria: 'More portions of ' + r.name }; }),
-      hasPrep: F.prep.length > 0, canAdd: F.prep.length < 2 && PREP_BOOK.length > 0, noBook: PREP_BOOK.length === 0,
-      book: PREP_BOOK.filter((r) => !F.prep.some((x) => x.id === r.id)).map((r) => ({ r: r, n: buyNames(r.ing).filter((n) => haveMatch(n, haveNames(F))).length })).sort((a, b) => b.n - a.n)
-        .map((o) => ({ name: o.r.name, sub: 'p. ' + o.r.page + ' · makes ' + o.r.serves + (o.n ? ' · uses ' + o.n + (o.n === 1 ? ' thing' : ' things') + ' you have' : ''), add: () => this.addPrep(o.r.id), addAria: 'Add ' + o.r.name })),
-      prepHead: F.prep.length ? 'This week’s prep · ' + F.prep.length + ' of 2' : 'Pick 1–2 recipes to prep this week',
+      hasPrep: F.prep.length > 0, canAdd: PREP_BOOK.length > 0, noBook: PREP_BOOK.length === 0, search: s.fSearch, onSearch: (ev) => this.setState({ fSearch: ev.target.value }),
+      // the whole cookbook: favorites first, then recipes that use what you have, then A–Z; the search box filters by name
+      book: PREP_BOOK.filter((r) => !s.fSearch.trim() || foodWords(s.fSearch).every((w) => foodWords(r.name).some((x) => x.indexOf(w) === 0)))
+        .map((r) => ({ r: r, fav: !!F.fav[r.id], n: buyNames(r.ing).filter((n) => haveMatch(n, haveNames(F))).length })).sort((a, b) => (b.fav - a.fav) || (b.n - a.n) || (a.r.name < b.r.name ? -1 : 1))
+        .map((o) => { const on = F.prep.length && F.prep[0].id === o.r.id;
+          return { name: o.r.name, sub: 'p. ' + o.r.page + ' · makes ' + o.r.serves + (o.n ? ' · uses ' + o.n + (o.n === 1 ? ' thing' : ' things') + ' you have' : ''), picked: !!on, notPicked: !on,
+            add: () => this.addPrep(o.r.id), addAria: 'Pick ' + o.r.name + ' for this week', fav: o.fav, favStr: o.fav ? 'true' : 'false', favIcon: o.fav ? '★' : '☆', favStyle: o.fav ? 'color: #FFD60A' : 'color: #8E8E93',
+            toggleFav: () => this.toggleFav(o.r.id), favAria: (o.fav ? 'Unfavorite ' : 'Favorite ') + o.r.name }; }),
+      favCount: Object.keys(F.fav).filter((id) => prepById(id)).length,
+      prepHead: F.prep.length ? 'This week’s meal prep · covers your lunches' : 'Pick this week’s meal prep',
       // dinners
       peopleTxt: F.people === 1 ? '1 person' : F.people + ' people', less: () => this.setPeople(F.people - 1), more: () => this.setPeople(F.people + 1),
       plan: () => this.planDinners(), planLabel: F.dinner ? 'Plan New Dinners' : 'Plan This Week’s Dinners', hasDin: !!F.dinner, noDin: !F.dinner,

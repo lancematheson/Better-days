@@ -203,9 +203,13 @@ from Summary) and Notes moved into Planner.
 
 7. **Food** (5th tab, Nov 2026). Lance: lunches are **meal prep from the Stealth Health cookbook only**; dinners are
    simple, made the same day. Kicker "Week of [Mon]". Switch: **Prep · Dinners · Grocery List**.
-   - **Prep:** pick **1–2 cookbook recipes** a week; each card shows name, "Stealth Health · p. N · recipe makes N", ✕, and
-     **Make − N portions +** (1–14, default 5). Below, the cookbook list with Add (recipes that use things you have
-     first, "uses N things you have"). Only each recipe's name, page, serves and ingredient amounts are stored
+   - **Prep:** **one meal prep a week** covers the lunches (Lance, Nov 2026). The chosen card ("This week's meal prep ·
+     covers your lunches") shows name, "Stealth Health · p. N · recipe makes N", ✕ (skip this week) and **Make − N
+     portions +** (1–14, default 5). Below: a **Search recipes** box (matches words at the start of words in the name) and
+     the **whole cookbook**: ☆/★ **favorite** button (kept across weeks in `food.fav`), name, "p. N · makes N · uses N
+     things you have", and **Pick** (or "✓ This week"). Order: favorites, then recipes using what you have, then A–Z.
+     Picking another recipe replaces this week's and keeps the portion count. Only each recipe's name, page, serves and
+     ingredient amounts are stored
      (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
    - **Dinners:** from **Lance's own recipe references** (cookbooks or websites he sends; Nov 2026 the 14 dinners written
@@ -227,7 +231,7 @@ from Summary) and Notes moved into Planner.
      you have". Remembered items also count as "what you have" for planning dinners (+2 each) and sorting cookbook
      recipes. Changing the prep or dinners clears the cart and the confirmations (so it asks again); changing people or
      portions keeps them. (Replaced a typed "Have" list, Nov 2026, at Lance's request.)
-   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }], got: { 'name|unit': true }, have: { name: date },
+   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }] (one), fav: { id: true }, got: { 'name|unit': true }, have: { name: date },
      haveOk: { name: true } }. Older saves drop plans that point to the removed written-in-app meals.
    - **Sources card:** the Stealth Health cookbook for prep; dinners from the sources Lance chooses (each shows its
      source); the Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) as general healthy-eating

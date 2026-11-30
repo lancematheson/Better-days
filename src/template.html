@@ -1000,21 +1000,25 @@
       </div>
     </sc-for>
     <sc-if value="{{fv.canAdd}}" hint-placeholder-val="{{true}}">
+      <label for="prepsearch" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search recipes</label>
+      <input id="prepsearch" type="search" value="{{fv.search}}" onChange="{{fv.onSearch}}" placeholder="Search recipes" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #1C1C1E; color: #FFFFFF; padding: 0 14px; font-size: 16px">
       <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
-        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">Stealth Health recipes</span>
+        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">Stealth Health recipes · ★ favorites first</span>
         <sc-for list="{{fv.book}}" as="b" hint-placeholder-count="4">
-          <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A; min-height: 56px">
+          <div style="display: flex; align-items: center; gap: 6px; border-top: 1px solid #38383A; min-height: 56px">
+            <button onClick="{{b.toggleFav}}" aria-label="{{b.favAria}}" aria-pressed="{{b.favStr}}" style="width: 40px; height: 44px; margin-left: -8px; background: transparent; border: none; font-size: 22px; flex: none; {{b.favStyle}}">{{b.favIcon}}</button>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
               <span style="font-size: 16px; font-weight: 600">{{b.name}}</span>
               <span style="font-size: 13px; color: #98989F">{{b.sub}}</span>
             </div>
-            <button onClick="{{b.add}}" aria-label="{{b.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">Add</button>
+            <sc-if value="{{b.notPicked}}" hint-placeholder-val="{{true}}"><button onClick="{{b.add}}" aria-label="{{b.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">Pick</button></sc-if>
+            <sc-if value="{{b.picked}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; font-weight: 700; color: #30D158; flex: none">✓ This week</span></sc-if>
           </div>
         </sc-for>
       </div>
     </sc-if>
     <sc-if value="{{fv.noBook}}" hint-placeholder-val="{{false}}">
-      <div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #C7C7CC; line-height: 1.45">Stealth Health cookbook recipes will show up here once they’re added. Pick 1–2 each week, set how many portions, and they’ll go on the grocery list.</div>
+      <div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #C7C7CC; line-height: 1.45">Stealth Health cookbook recipes will show up here once they’re added. Pick one each week for your lunches, set how many portions, and it goes on the grocery list. Star your favorites to keep them at the top.</div>
     </sc-if>
     <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Cook from the book; the app keeps each recipe’s ingredients so the grocery list adds up.</span>
   </sc-if>
