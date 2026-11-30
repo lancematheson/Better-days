@@ -208,12 +208,15 @@ from Summary) and Notes moved into Planner.
      first, "uses N things you have"). Only each recipe's name, page, serves and ingredient amounts are stored
      (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here.
-   - **Dinners:** Cooking for − N people + (1–6) and Plan This Week's Dinners / Plan New Dinners: **7 dinners**, no repeats,
-     from 14. Chosen one at a time to **share ingredients**: each candidate scores +2 per ingredient you have, +1.5 per
-     ingredient already bought for another dinner or the prep, −1 per new item, plus a little randomness (pantry staples
-     don't count). ↻ swaps one the same way. Header "N ingredients across 7 dinners · M used on more than one day"
-     (about 25 different items vs 29 for random picks). Each row: day · date, name ⓘ (tap for how-to-make), ingredients ·
-     minutes, and in green "Uses what you have: …".
+   - **Dinners:** from **Lance's own recipe references** (cookbooks or websites he sends; Nov 2026 the 14 dinners written
+     for the app were removed at his request). `DINNER_BOOK` in app.js stores name, source, optional link and ★ rating,
+     serves, minutes and whole-recipe ingredient amounts (scaled by people ÷ serves); you cook from the source. Until
+     recipes are added it says they'll show up here and there's no Plan button. Then: Cooking for − N people + (1–6) and
+     Plan This Week's Dinners / Plan New Dinners: **7 dinners** (fewer if the book is smaller), no repeats, chosen one at a
+     time to **share ingredients**: +2 per ingredient you have, +1.5 per ingredient already bought for another dinner or
+     the prep, −1 per new item, plus a little randomness (pantry staples don't count). ↻ swaps one the same way. Header
+     "N ingredients across 7 dinners · M used on more than one day". Each row: day · date, name, "source · N★ · N min ·
+     serves N", green "Uses what you have: …", and "Open recipe ›" when there's a link.
    - **Have:** type what's already in the fridge/pantry (Enter or Add; no duplicates; ✕ removes; kept week to week).
      Each shows "Used in N dinners + N prep" or "Not in this week's plan yet". **Re-plan Dinners Around These**. Matching
      is loose by words ("chicken" → Chicken breast, "tomato" → Cherry tomatoes; plurals ignored).
@@ -223,10 +226,10 @@ from Summary) and Notes moved into Planner.
      in a "You already have" card. Header "N to buy · n in the cart · N you have". Tap to put in the cart. Changing the
      prep or dinners clears the checks; changing people, portions or Have keeps them.
    - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }], have: [text], got: { 'name|unit':
-     true } }. Older saves (lunch + dinner plan) keep their dinners; the old lunch list was removed.
-   - **Sources card:** the Stealth Health cookbook for prep; dinners follow the Dietary Guidelines for Americans,
-     2025–2030 (USDA/HHS, Jan 2026; realfood.gov) and HHS's current guidelines page. Dinner recipes are simple dishes
-     written for the app; "not medical advice". Food is not logged to History.
+     true } }. Older saves drop plans that point to the removed written-in-app meals.
+   - **Sources card:** the Stealth Health cookbook for prep; dinners from the sources Lance chooses (each shows its
+     source); the Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) as general healthy-eating
+     guidance; "not medical advice". Food is not logged to History.
 
 ## 6. Advice / tips
 - **Needs Attention lists only factors swiped Bad** (days typed before the swipe check-in: factors below 7.0). Pillar and overall percentages no longer add lines. The Summary card reads "N factors rated Bad on [date]" or "Nothing rated Bad".

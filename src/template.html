@@ -1030,30 +1030,33 @@
           <button onClick="{{fv.more}}" aria-label="More people" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700; flex: none">+</button>
         </div>
       </div>
-      <button onClick="{{fv.plan}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{fv.planLabel}}</button>
+      <sc-if value="{{fv.canPlan}}" hint-placeholder-val="{{true}}"><button onClick="{{fv.plan}}" style="width: 100%; min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{fv.planLabel}}</button></sc-if>
     </div>
-    <sc-if value="{{fv.noDin}}" hint-placeholder-val="{{false}}">
-      <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Plan 7 simple dinners you cook the same day. Swap any you don’t want.</span>
+    <sc-if value="{{fv.noDinBook}}" hint-placeholder-val="{{false}}">
+      <div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #C7C7CC; line-height: 1.45">Your dinner recipes will show up here once they’re added. Then Plan This Week’s Dinners picks 7 that share ingredients and use what you have.</div>
     </sc-if>
+    <sc-if value="{{fv.canPlan}}" hint-placeholder-val="{{true}}"><sc-if value="{{fv.noDin}}" hint-placeholder-val="{{false}}">
+      <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Plan 7 simple dinners you cook the same day. Swap any you don’t want.</span>
+    </sc-if></sc-if>
     <sc-if value="{{fv.hasDin}}" hint-placeholder-val="{{true}}">
       <span style="font-size: 14px; color: #98989F; padding: 0 4px">{{fv.dinHead}}</span>
       <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
         <sc-for list="{{fv.days}}" as="m" hint-placeholder-count="7">
           <div style="display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #38383A">
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-              <button onClick="{{m.info}}" aria-expanded="{{m.openStr}}" aria-label="{{m.infoAria}}" style="background: transparent; border: none; padding: 4px 0; margin: 0; text-align: left; display: flex; flex-direction: column; gap: 1px; min-height: 44px; justify-content: center; color: inherit">
+              <div style="display: flex; flex-direction: column; gap: 1px; padding: 6px 0">
                 <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #30D158">{{m.day}}</span>
-                <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{m.name}} <span style="font-size: 13px; color: #409CFF">ⓘ</span></span>
+                <span style="font-size: 16px; font-weight: 600; color: #FFFFFF">{{m.name}}</span>
                 <span style="font-size: 13px; color: #98989F">{{m.sub}}</span>
                 <sc-if value="{{m.hasHave}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #30D158">{{m.haveTxt}}</span></sc-if>
-              </button>
-              <sc-if value="{{m.open}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 1.4; color: #E5E5EA; background: #2C2C2E; border-radius: 10px; padding: 8px 10px; margin: 2px 0 6px">{{m.how}}</span></sc-if>
+                <sc-if value="{{m.hasLink}}" hint-placeholder-val="{{false}}"><a href="{{m.link}}" target="_blank" rel="noopener" aria-label="{{m.linkAria}}" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Open recipe ›</a></sc-if>
+              </div>
             </div>
             <button onClick="{{m.swap}}" aria-label="{{m.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button>
           </div>
         </sc-for>
       </div>
-      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap a dinner for how to make it. Tap ↻ to swap one.</span>
+      <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap a dinner. Cook from the recipe’s source.</span>
     </sc-if>
   </sc-if>
 
@@ -1110,10 +1113,10 @@
 
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
     <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
-    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Meal prep recipes come from your Stealth Health cookbook (cook from the book). Dinners follow the Dietary Guidelines for Americans, 2025–2030 (USDA and HHS, January 2026): mostly whole, minimally processed foods, protein at every meal, plenty of vegetables and fruit, whole grains, healthy fats like olive oil, nuts and avocado, and little added sugar or salt.</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Meal prep recipes come from your Stealth Health cookbook (cook from the book). Dinner recipes come from the cookbooks and websites you choose; each one shows where it’s from. For healthy picks, the Dietary Guidelines for Americans, 2025–2030 (USDA and HHS, January 2026) recommend mostly whole, minimally processed foods, protein at every meal, plenty of vegetables and fruit, whole grains, healthy fats, and little added sugar or salt.</span>
     <a href="https://realfood.gov" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Dietary Guidelines for Americans, 2025–2030</a>
     <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/dietary-guidelines/current-dietary-guidelines" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">HHS: current Dietary Guidelines</a>
-    <span style="font-size: 12px; color: #98989F; line-height: 1.4">The dinner recipes are simple everyday dishes written for this app. General nutrition information, not medical advice. Ask a doctor or dietitian if you have a health condition or allergy.</span>
+    <span style="font-size: 12px; color: #98989F; line-height: 1.4">General nutrition information, not medical advice. Ask a doctor or dietitian if you have a health condition or allergy.</span>
   </div>
 </div>
 </sc-if>

@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, planDinners, groceryList, fmtAmt, MEALS, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, planDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -418,50 +418,62 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   T.renderVals().wv.blocks[1].rows[0].toggle(); T.renderVals().wv.finish(); ok(T.state.wlog[0].area === 'Cardio' && /Cardio 1$/.test(T.renderVals().wv.week), 'cardio day logs and counts this week');
   T.renderVals().wv.toToday(); ok(T.state.tasks[0].text === 'Cardio day' && T.state.tasks[0].pillar === 'physical', 'adds "Cardio day" to today');
 }
-// Food: meal prep (cookbook, 1-2 recipes, portions) + 7 dinners that share ingredients + what I have -> one grocery list.
+// Food: meal prep + dinners both come from Lance's recipe references; empty until added. Dinners share ingredients,
+// use what you have, and everything adds up to one grocery list.
 {
+  const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
+  ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');
+  v0.plan(); ok(T0.state.food.dinner === null, 'planning does nothing until dinner recipes exist');
   L.PREP_BOOK.push({ id: 'tp1', name: 'Test prep bowls', page: 42, serves: 4, ing: [['Chicken breast', 24, 'oz', 'Meat & seafood'], ['Brown rice', 1, 'cup', 'Bread & grains'], ['Broccoli', 4, 'cup', 'Produce'], ['Olive oil', 0, '', 'Pantry']] },
     { id: 'tp2', name: 'Test egg muffins', page: 77, serves: 6, ing: [['Eggs', 12, 'each', 'Dairy & eggs'], ['Spinach', 2, 'cup', 'Produce']] },
     { id: 'tp3', name: 'Test chili', page: 90, serves: 5, ing: [['Ground turkey', 20, 'oz', 'Meat & seafood']] });
-  const names = (ids) => ids.map((id) => L.MEALS.dinner.find((m) => m.id === id));
-  const buy = (ids) => new Set([].concat(...names(ids).map((m) => m.ing.filter((g) => g[2]).map((g) => g[0])))).size;
+  // 14 test dinners (4 servings each); some share chicken, spinach, rice or onions so sharing can be measured.
+  const P = (x) => [x, 8, 'oz', 'Meat & seafood'];
+  const D = [['Chicken A', [P('Chicken breast'), ['Spinach', 2, 'cup', 'Produce'], ['Brown rice', 1, 'cup', 'Bread & grains']]], ['Chicken B', [P('Chicken breast'), ['Onions', 1, 'each', 'Produce'], ['Brown rice', 1, 'cup', 'Bread & grains']]],
+    ['Chicken C', [P('Chicken breast'), ['Spinach', 2, 'cup', 'Produce'], ['Onions', 1, 'each', 'Produce']]], ['Beef', [P('Ground beef'), ['Tortillas', 8, 'each', 'Bread & grains'], ['Salsa', 1, 'cup', 'Canned & dry']]],
+    ['Fish', [P('Cod'), ['Lemon', 1, 'each', 'Produce'], ['Quinoa', 1, 'cup', 'Bread & grains']]], ['Pork', [P('Pork chops'), ['Apples', 2, 'each', 'Produce'], ['Sage', 1, 'bunch', 'Produce']]],
+    ['Shrimp', [P('Shrimp'), ['Garlic', 3, 'clove', 'Produce'], ['Pasta', 8, 'oz', 'Bread & grains']]], ['Tofu', [P('Tofu'), ['Bok choy', 2, 'each', 'Produce'], ['Ginger', 1, 'each', 'Produce']]],
+    ['Lamb', [P('Lamb'), ['Mint', 1, 'bunch', 'Produce'], ['Couscous', 1, 'cup', 'Bread & grains']]], ['Turkey', [P('Ground turkey'), ['Kidney beans', 1, 'can', 'Canned & dry'], ['Onions', 1, 'each', 'Produce']]],
+    ['Steak', [P('Sirloin steak'), ['Potatoes', 4, 'each', 'Produce'], ['Asparagus', 1, 'bunch', 'Produce']]], ['Salmon', [P('Salmon'), ['Spinach', 2, 'cup', 'Produce'], ['Brown rice', 1, 'cup', 'Bread & grains']]],
+    ['Veg curry', [['Chickpeas', 2, 'can', 'Canned & dry'], ['Coconut milk', 1, 'can', 'Canned & dry'], ['Spinach', 2, 'cup', 'Produce']]], ['Duck', [P('Duck'), ['Cherries', 1, 'cup', 'Produce'], ['Farro', 1, 'cup', 'Bread & grains']]]];
+  D.forEach((d, i) => L.DINNER_BOOK.push({ id: 'td' + i, name: d[0], source: i === 0 ? 'Allrecipes' : 'Test book p. ' + i, link: i === 0 ? 'https://example.com/a' : '', rating: i === 0 ? 4.8 : null, serves: 4, mins: 30, ing: d[1] }));
+  const buy = (ids) => new Set([].concat(...ids.map((id) => L.DINNER_BOOK.find((m) => m.id === id).ing.filter((g) => g[2]).map((g) => g[0])))).size;
   let ok1 = true, smart = 0, rand = 0; const N = 300;
-  for (let r = 0; r < N; r++) { const p = L.planDinners(); if (p.length !== 7 || new Set(p).size !== 7) ok1 = false; smart += buy(p);
-    const a = L.MEALS.dinner.map((m) => m.id).sort(() => Math.random() - 0.5).slice(0, 7); rand += buy(a); }
+  for (let r = 0; r < N; r++) { const p = L.planDinners(); if (p.length !== 7 || new Set(p).size !== 7) ok1 = false; smart += buy(p); rand += buy(L.DINNER_BOOK.map((m) => m.id).sort(() => Math.random() - 0.5).slice(0, 7)); }
   ok(ok1, '300 dinner plans: 7 dinners, no repeats');
-  ok(smart / N < rand / N - 2, 'dinners share ingredients: ' + (smart / N).toFixed(1) + ' different items vs ' + (rand / N).toFixed(1) + ' picking at random');
-  const chick = (p) => names(p).filter((m) => m.ing.some((g) => g[0] === 'Chicken breast')).length; let withHave = 0, without = 0;
-  for (let r = 0; r < N; r++) { withHave += chick(L.planDinners(Math.random, ['chicken'])); without += chick(L.planDinners(Math.random, [])); }
-  ok(withHave / N > without / N + 0.5, 'dinners use what you have first: ' + (withHave / N).toFixed(1) + ' chicken dinners vs ' + (without / N).toFixed(1));
+  ok(smart / N < rand / N - 1.5, 'dinners share ingredients: ' + (smart / N).toFixed(1) + ' different items vs ' + (rand / N).toFixed(1) + ' at random');
+  const has = (p, x) => p.map((id) => L.DINNER_BOOK.find((m) => m.id === id)).filter((m) => m.ing.some((g) => g[0] === x)).length; let wH = 0, woH = 0;
+  for (let r = 0; r < N; r++) { wH += has(L.planDinners(Math.random, ['lamb', 'mint', 'couscous']), 'Lamb'); woH += has(L.planDinners(Math.random, []), 'Lamb'); }
+  ok(wH / N > 0.9 && wH / N > woH / N + 0.3, 'dinners use what you have first (' + (wH / N).toFixed(2) + ' vs ' + (woH / N).toFixed(2) + ')');
   ok(L.haveMatch('Chicken breast', ['chicken']) && L.haveMatch('Cherry tomatoes', ['Tomato']) && L.haveMatch('Brown rice', ['brown rice']) && L.haveMatch('Eggs', ['egg']) && L.haveMatch('Berries', ['berry'])
     && !L.haveMatch('Brown rice', ['chicken']) && !L.haveMatch('Sweet potatoes', ['tomatoes']), 'what-I-have matching');
-  const plan = { people: 1, dinner: ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'], prep: [], have: [] };
+  const plan = { people: 2, dinner: ['td0', 'td1', 'td4'], prep: [], have: [] };
   const g = (f, name) => { const x = L.groceryList(f).find((y) => y.name === name); return x ? L.fmtAmt(x.qty, x.unit) : 'none'; };
-  ok(g(plan, 'Chicken breast') === '12 oz' && g(Object.assign({}, plan, { people: 2 }), 'Chicken breast') === '24 oz (1.5 lb)', 'dinner chicken 6+6 oz, doubled for 2');
+  ok(g(plan, 'Chicken breast') === '8 oz' && g(Object.assign({}, plan, { people: 4 }), 'Chicken breast') === '16 oz (1 lb)' && g(plan, 'Brown rice') === '1 cup', 'dinners scale by people ÷ servings (2 of 4 = half)');
   const withPrep = Object.assign({}, plan, { prep: [{ id: 'tp1', portions: 5 }, { id: 'tp2', portions: 3 }] });
-  ok(g(withPrep, 'Chicken breast') === '42 oz (2.6 lb)' && g(withPrep, 'Eggs') === '6' && g(withPrep, 'Broccoli') === '6½ cups', 'prep scales by portions (5 of 4 = ×1.25) and adds to dinners: ' + g(withPrep, 'Chicken breast') + ', ' + g(withPrep, 'Eggs') + ', ' + g(withPrep, 'Broccoli'));
+  ok(g(withPrep, 'Chicken breast') === '38 oz (2.4 lb)' && g(withPrep, 'Eggs') === '6' && g(withPrep, 'Broccoli') === '5 cups', 'prep scales by portions and adds to dinners: ' + g(withPrep, 'Chicken breast') + ', ' + g(withPrep, 'Eggs') + ', ' + g(withPrep, 'Broccoli'));
   ok(L.fmtAmt(0.5, 'cup') === '½ cup' && L.fmtAmt(2.6, 'cup') === '2¾ cups' && L.fmtAmt(1.5, 'can') === '2 cans' && L.fmtAmt(12, 'oz') === '12 oz' && L.fmtAmt(0, '') === 'check you have', 'amount wording');
   ok(L.groceryList(Object.assign({}, plan, { have: ['chicken'] })).find((x) => x.name === 'Chicken breast').have, 'items you have are marked');
-  ok(L.migrateFood({ week: '2026-11-30', people: 2, plan: { lunch: ['l1'], dinner: ['d1'] }, got: { a: 1 } }).dinner[0] === 'd1' && L.migrateFood(null).prep.length === 0, 'older food saves keep dinners');
+  ok(L.migrateFood({ week: '2026-11-30', people: 2, plan: { lunch: ['l1'], dinner: ['d1'] }, got: {} }).dinner === null && L.migrateFood({ dinner: ['gone'], prep: [] }).dinner === null, 'old or missing dinner ids are dropped');
   const T = new L.Component({}); T.state.food = L.freshFood(); T.state.tab = 'food'; T.state.fView = 'prep'; let v = T.renderVals().fv;
-  ok(v.isPrep && !v.hasPrep && v.canAdd && v.book.length === 3 && /^Week of /.test(v.kicker), 'Meal Prep starts empty with the cookbook list');
+  ok(v.isPrep && !v.hasPrep && v.canAdd && v.book.length === 3 && /^Week of /.test(v.kicker), 'Meal Prep lists the cookbook');
   T.state.fView = 'have'; T.state.haveText = ' eggs '; T.renderVals().fv.addHave(); T.state.haveText = 'Eggs'; T.renderVals().fv.addHave();
   ok(T.state.food.have.join() === 'eggs' && T.state.haveText === '', 'add to what I have (no duplicates)');
-  v = T.renderVals().fv; ok(v.have[0].sub === 'Not in this week’s plan yet', 'have item not used yet');
+  ok(T.renderVals().fv.have[0].sub === 'Not in this week’s plan yet', 'have item not used yet');
   T.state.fView = 'prep'; v = T.renderVals().fv; ok(v.book[0].name === 'Test egg muffins' && /uses 1 thing you have/.test(v.book[0].sub), 'cookbook recipes using what you have come first');
   v.book[0].add(); T.renderVals().fv.book[0].add(); T.renderVals().fv.book.length && T.renderVals().fv.book[0].add();
   ok(T.state.food.prep.length === 2 && !T.renderVals().fv.canAdd && T.state.food.prep[0].portions === 5, 'pick up to 2 recipes, 5 portions each');
   T.renderVals().fv.prep[0].more(); ok(T.state.food.prep[0].portions === 6 && T.renderVals().fv.prep[0].portions === '6 portions', 'change portions');
   T.renderVals().fv.prep[1].remove(); ok(T.state.food.prep.length === 1, 'remove a recipe');
-  T.state.fView = 'dinners'; v = T.renderVals().fv; ok(v.noDin && v.planLabel === 'Plan This Week’s Dinners', 'no dinners yet'); v.more(); v.plan(); v = T.renderVals().fv;
+  T.state.fView = 'dinners'; v = T.renderVals().fv; ok(v.noDin && v.canPlan && v.planLabel === 'Plan This Week’s Dinners', 'ready to plan dinners'); v.more(); v.plan(); v = T.renderVals().fv;
   ok(T.state.food.people === 2 && v.days.length === 7 && /ingredients across 7 dinners · \d+ used on more than one day/.test(v.dinHead), 'plan 7 dinners for 2: ' + v.dinHead);
+  const d0 = v.days.find((d) => d.name === 'Chicken A'); if (d0) ok(d0.sub === 'Allrecipes · 4.8★ · 30 min · serves 4' && d0.hasLink, 'dinner shows source, rating and a link'); else ok(true, 'dinner row (Chicken A not picked this time)');
   const before = T.state.food.dinner.slice(); v.days[3].swap(); const after = T.state.food.dinner;
   ok(after[3] !== before[3] && after.filter((x, i) => i !== 3).join() === before.filter((x, i) => i !== 3).join() && new Set(after).size === 7, 'swap one dinner, no repeats');
   T.state.fView = 'list'; v = T.renderVals().fv; ok(v.hasHaveList && v.haveList.indexOf('Eggs') >= 0 && !v.aisles.some((a) => a.items.some((i) => i.name === 'Eggs')), 'eggs move to "You already have"');
   v.aisles[0].items[0].toggle(); ok(/^\d+ to buy · 1 in the cart · 1 you have$/.test(T.renderVals().fv.listHead), 'list header: ' + T.renderVals().fv.listHead);
-  T.renderVals().fv.prep && T.addPrep('tp3'); ok(Object.keys(T.state.food.got).length === 0, 'changing the plan resets the checks');
-  T.state.fView = 'dinners'; T.renderVals().fv.days[0].info(); ok(T.renderVals().fv.days[0].open, 'tap a dinner for its recipe');
-  L.PREP_BOOK.length = 0;
+  T.addPrep('tp3'); ok(Object.keys(T.state.food.got).length === 0, 'changing the plan resets the checks');
+  L.PREP_BOOK.length = 0; L.DINNER_BOOK.length = 0;
 }
 // Layout: 4 tabs, check-in from Summary, Notes inside Planner; Finish Workout logs to History with everything done that day.
 {

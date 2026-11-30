@@ -666,60 +666,18 @@ const HOW = {
 // Follows the Dietary Guidelines for Americans, 2025-2030 (USDA/HHS, Jan 2026): mostly whole, minimally processed foods;
 // protein at every meal; vegetables and fruit; whole grains instead of refined; healthy fats like olive oil, nuts and
 // avocado; plain dairy; little added sugar; lower sodium (low-sodium broth, soy sauce and canned beans rinsed).
-// Dinner ingredients are per serving: [item, amount, unit, aisle]. Unit '' = pantry staple (just check you have it).
+// Ingredients: [item, amount, unit, aisle]. Unit '' = pantry staple (just check you have it).
 const AISLES = ['Produce', 'Meat & seafood', 'Dairy & eggs', 'Bread & grains', 'Canned & dry', 'Frozen', 'Pantry'];
 // Meal prep: recipes from the Stealth Health cookbook. Only the name, page and ingredient amounts are stored (for the
 // grocery list); the method stays in the book. Amounts are for the whole recipe as written (it makes `serves` portions).
 // { id: 'p1', name: '...', page: 42, serves: 4, ing: [['Chicken breast', 24, 'oz', 'Meat & seafood'], ...] }
 const PREP_BOOK = [];
-const MEALS = {
-  dinner: [
-    { id: 'd1', name: 'Sheet-pan salmon, broccoli + potatoes', sub: 'Salmon, broccoli, baby potatoes, lemon', mins: 35,
-      ing: [['Salmon fillets', 6, 'oz', 'Meat & seafood'], ['Broccoli', 1.5, 'cup', 'Produce'], ['Baby potatoes', 6, 'oz', 'Produce'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Roast halved potatoes with olive oil at 425°F for 15 min. Add broccoli and salmon, season, and roast 12–15 min more until the salmon flakes. Squeeze lemon over.' },
-    { id: 'd2', name: 'Turkey chili', sub: 'Ground turkey, kidney beans, tomatoes, peppers', mins: 40,
-      ing: [['Ground turkey', 5, 'oz', 'Meat & seafood'], ['Kidney beans (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Diced tomatoes (no salt added)', 0.5, 'can', 'Canned & dry'], ['Onions', 0.5, 'each', 'Produce'], ['Bell pepper', 0.5, 'each', 'Produce'], ['Cheddar', 0.5, 'oz', 'Dairy & eggs'], ['Chili powder', 0, '', 'Pantry']],
-      how: 'Brown the turkey with chopped onion and pepper. Add rinsed beans, tomatoes and chili powder; simmer 20–30 min. Top with a little cheese.' },
-    { id: 'd3', name: 'Chicken veggie stir-fry', sub: 'Chicken, stir-fry vegetables, brown rice', mins: 25,
-      ing: [['Chicken breast', 6, 'oz', 'Meat & seafood'], ['Frozen stir-fry vegetables', 1.5, 'cup', 'Frozen'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Garlic', 1, 'clove', 'Produce'], ['Low-sodium soy sauce', 0, '', 'Pantry'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Cook the rice. Stir-fry sliced chicken in a hot pan until cooked, add garlic and vegetables for 5 min, then a splash of soy sauce. Serve over rice.' },
-    { id: 'd4', name: 'Lean beef tacos', sub: 'Lean ground beef, corn tortillas, lettuce, avocado', mins: 20,
-      ing: [['Lean ground beef (93%)', 5, 'oz', 'Meat & seafood'], ['Corn tortillas', 3, 'each', 'Bread & grains'], ['Romaine', 1, 'cup', 'Produce'], ['Tomatoes', 1, 'each', 'Produce'], ['Avocados', 0.5, 'each', 'Produce'], ['Plain Greek yogurt', 0.125, 'cup', 'Dairy & eggs'], ['Limes', 0.5, 'each', 'Produce'], ['Chili powder', 0, '', 'Pantry']],
-      how: 'Brown the beef with chili powder and cumin. Warm the tortillas. Fill with beef, lettuce, tomato, avocado, a spoon of yogurt and lime.' },
-    { id: 'd5', name: 'Baked cod, quinoa + green beans', sub: 'Cod, quinoa, green beans, lemon', mins: 25,
-      ing: [['Cod fillets', 6, 'oz', 'Meat & seafood'], ['Quinoa', 0.33, 'cup', 'Bread & grains'], ['Green beans', 1.5, 'cup', 'Produce'], ['Lemon', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Cook the quinoa. Bake the cod with olive oil, lemon and pepper at 400°F for 12–15 min. Steam or sauté the green beans.' },
-    { id: 'd6', name: 'Turkey meatball whole-wheat pasta', sub: 'Turkey meatballs, whole-wheat pasta, spinach, marinara', mins: 35,
-      ing: [['Ground turkey', 5, 'oz', 'Meat & seafood'], ['Whole-wheat pasta', 2, 'oz', 'Bread & grains'], ['Marinara (no sugar added)', 0.5, 'cup', 'Canned & dry'], ['Spinach', 1, 'cup', 'Produce'], ['Parmesan', 0.5, 'oz', 'Dairy & eggs'], ['Garlic', 1, 'clove', 'Produce']],
-      how: 'Mix turkey with garlic and a little parmesan, roll into meatballs and bake at 400°F for 18 min. Cook the pasta. Warm the marinara with the spinach and meatballs.' },
-    { id: 'd7', name: 'Chicken, sweet potato + salad', sub: 'Grilled chicken, baked sweet potato, big salad', mins: 45,
-      ing: [['Chicken breast', 6, 'oz', 'Meat & seafood'], ['Sweet potatoes', 1, 'each', 'Produce'], ['Mixed greens', 2, 'cup', 'Produce'], ['Cucumber', 0.5, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Bake the sweet potato at 400°F about 45 min (or microwave 6–8 min). Grill or pan-cook the chicken. Serve with greens and cucumber dressed with olive oil.' },
-    { id: 'd8', name: 'Shrimp fajitas', sub: 'Shrimp, peppers, onion, whole-wheat tortillas', mins: 20,
-      ing: [['Shrimp', 6, 'oz', 'Meat & seafood'], ['Bell pepper', 1, 'each', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Whole-wheat tortillas', 2, 'each', 'Bread & grains'], ['Avocados', 0.5, 'each', 'Produce'], ['Limes', 0.5, 'each', 'Produce'], ['Chili powder', 0, '', 'Pantry']],
-      how: 'Sauté sliced pepper and onion until soft, add shrimp and chili powder and cook 3–4 min until pink. Serve in warm tortillas with avocado and lime.' },
-    { id: 'd9', name: 'Pork tenderloin, carrots + farro', sub: 'Pork tenderloin, roasted carrots, farro', mins: 35,
-      ing: [['Pork tenderloin', 5, 'oz', 'Meat & seafood'], ['Carrots', 2, 'each', 'Produce'], ['Farro', 0.33, 'cup', 'Bread & grains'], ['Garlic', 1, 'clove', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Cook the farro. Rub the pork with garlic, oil and pepper, sear, then roast at 400°F with the carrots for about 20 min (145°F inside). Rest, slice.' },
-    { id: 'd10', name: 'Chickpea spinach curry', sub: 'Chickpeas, spinach, tomatoes, light coconut milk, rice', mins: 30,
-      ing: [['Chickpeas (low-sodium)', 0.5, 'can', 'Canned & dry'], ['Light coconut milk', 0.25, 'can', 'Canned & dry'], ['Diced tomatoes (no salt added)', 0.5, 'can', 'Canned & dry'], ['Spinach', 2, 'cup', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Brown rice', 0.33, 'cup', 'Bread & grains'], ['Plain Greek yogurt', 0.25, 'cup', 'Dairy & eggs'], ['Curry powder', 0, '', 'Pantry']],
-      how: 'Cook the rice. Soften the onion, stir in curry powder, then add rinsed chickpeas, tomatoes and coconut milk; simmer 15 min and stir in spinach. Top with yogurt.' },
-    { id: 'd11', name: 'Steak, asparagus + baked potato', sub: 'Sirloin, asparagus, baked potato, yogurt', mins: 40,
-      ing: [['Sirloin steak', 6, 'oz', 'Meat & seafood'], ['Asparagus', 0.5, 'bunch', 'Produce'], ['Russet potatoes', 1, 'each', 'Produce'], ['Plain Greek yogurt', 0.125, 'cup', 'Dairy & eggs'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Bake the potato (400°F about 45 min, or microwave 8 min). Sear the steak 3–4 min a side and rest. Roast or pan-cook the asparagus. Yogurt on the potato.' },
-    { id: 'd12', name: 'Veggie frittata + toast', sub: 'Eggs, peppers, spinach, feta, whole-grain toast, berries', mins: 25,
-      ing: [['Eggs', 3, 'each', 'Dairy & eggs'], ['Bell pepper', 0.5, 'each', 'Produce'], ['Spinach', 1, 'cup', 'Produce'], ['Onions', 0.25, 'each', 'Produce'], ['Feta', 1, 'oz', 'Dairy & eggs'], ['Whole-grain bread', 1, 'slice', 'Bread & grains'], ['Berries', 0.5, 'cup', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Soften pepper, onion and spinach in an oven-safe pan. Pour in beaten eggs, add feta, cook 3 min, then bake at 375°F for 10 min. Toast and berries on the side.' },
-    { id: 'd13', name: 'Chicken vegetable soup', sub: 'Chicken, carrots, celery, broth, brown rice', mins: 40,
-      ing: [['Chicken breast', 5, 'oz', 'Meat & seafood'], ['Carrots', 1, 'each', 'Produce'], ['Celery', 1, 'stalk', 'Produce'], ['Onions', 0.5, 'each', 'Produce'], ['Low-sodium broth', 2, 'cup', 'Canned & dry'], ['Brown rice', 0.25, 'cup', 'Bread & grains'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Soften chopped onion, carrot and celery in oil. Add broth, rice and the chicken; simmer 25 min. Shred the chicken back into the pot.' },
-    { id: 'd14', name: 'Turkey burger lettuce wraps + sweet potato fries', sub: 'Turkey burger, lettuce, tomato, baked fries', mins: 35,
-      ing: [['Ground turkey', 5, 'oz', 'Meat & seafood'], ['Romaine', 1, 'cup', 'Produce'], ['Tomatoes', 0.5, 'each', 'Produce'], ['Sweet potatoes', 1, 'each', 'Produce'], ['Olive oil', 0, '', 'Pantry']],
-      how: 'Cut the sweet potato into fries, toss with oil and bake at 425°F for 25 min, flipping once. Cook the turkey patty to 165°F inside. Wrap in lettuce with tomato.' }
-  ]
-};
+// Dinners: Lance's own recipe references (cookbook pages or websites), same idea as meal prep. Stored: name, where it's
+// from, optional link and star rating, servings, and whole-recipe ingredient amounts (scaled by people ÷ serves).
+// { id: 'd1', name: '...', source: 'Allrecipes', link: 'https://...', rating: 4.7, serves: 4, mins: 30, ing: [[...], ...] }
+const DINNER_BOOK = [];
 const DAYS3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-function mealById(id) { return MEALS.dinner.filter(function (m) { return m.id === id; })[0]; }
+function mealById(id) { return DINNER_BOOK.filter(function (m) { return m.id === id; })[0]; }
 function prepById(id) { return PREP_BOOK.filter(function (m) { return m.id === id; })[0]; }
 // "What I have" matching: loose word match, so "chicken" finds "Chicken breast" and "tomato" finds "Cherry tomatoes".
 function foodWords(x) {
@@ -737,10 +695,10 @@ function dinnerScore(m, have, bought, R) {
   return buyNames(m.ing).reduce(function (t, n) { return t + (haveMatch(n, have) ? 2 : bought.indexOf(n) >= 0 ? 1.5 : -1); }, 0) + R() * 1.5;
 }
 function prepNames(prep) { return [].concat.apply([], (prep || []).map(function (x) { const r = prepById(x.id); return r ? buyNames(r.ing) : []; })); }
-// 7 dinners, no meal twice, chosen one at a time to share ingredients with each other, the meal prep and what you have.
+// 7 dinners (fewer if the book is small), no meal twice, chosen one at a time to share ingredients with each other, the meal prep and what you have.
 function planDinners(R, have, prep) {
-  R = R || Math.random; const left = MEALS.dinner.slice(); const out = []; const bought = prepNames(prep);
-  for (let i = 0; i < 7; i++) {
+  R = R || Math.random; const left = DINNER_BOOK.slice(); const out = []; const bought = prepNames(prep);
+  for (let i = 0; i < Math.min(7, DINNER_BOOK.length); i++) {
     let best = 0, bs = -1e9; left.forEach(function (m, j) { const sc = dinnerScore(m, have, bought, R); if (sc > bs) { bs = sc; best = j; } });
     const m = left.splice(best, 1)[0]; out.push(m.id); buyNames(m.ing).forEach(function (n) { bought.push(n); });
   }
@@ -750,13 +708,14 @@ function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, p
 // Older saves (lunch + dinner plan) keep their dinners; lunches now come from meal prep.
 function migrateFood(f) {
   if (!f) return freshFood();
-  if (f.plan) return { week: f.week, people: f.people || 1, dinner: f.plan.dinner, prep: [], got: {}, have: [] };
-  return Object.assign(freshFood(), f, { prep: (f.prep || []).filter(function (x) { return prepById(x.id); }), have: f.have || [] });
+  if (f.plan) return Object.assign(freshFood(), { people: f.people || 1 }); // the old written-in-app meals were removed
+  const din = f.dinner && f.dinner.every(function (id) { return mealById(id); }) ? f.dinner : null;
+  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }), have: f.have || [] });
 }
 // Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
 function groceryList(food) {
   const map = {}; const add = function (g, mult) { const k = g[0] + '|' + g[2]; if (!map[k]) map[k] = { name: g[0], unit: g[2], aisle: g[3], qty: 0 }; map[k].qty += g[1] * mult; };
-  (food.dinner || []).forEach(function (id) { mealById(id).ing.forEach(function (g) { add(g, food.people); }); });
+  (food.dinner || []).forEach(function (id) { const m = mealById(id); if (m) m.ing.forEach(function (g) { add(g, food.people / m.serves); }); });
   (food.prep || []).forEach(function (x) { const r = prepById(x.id); if (r) r.ing.forEach(function (g) { add(g, x.portions / r.serves); }); });
   return Object.keys(map).map(function (k) { const x = map[k]; x.have = haveMatch(x.name, food.have); return x; }).sort(function (a, b) { return AISLES.indexOf(a.aisle) - AISLES.indexOf(b.aisle) || (a.name < b.name ? -1 : 1); });
 }
@@ -951,7 +910,7 @@ class Component extends DCLogic {
     // Preview builds (window.BD_DEMO) start with sample data so every screen has something to show.
     if (!SAVED && typeof window !== 'undefined' && window.BD_DEMO) {
       START = addDays(TODAY, -60); // sample data runs up to yesterday
-      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), wlog: makeWlog(), food: Object.assign(freshFood(), { have: ['Chicken', 'Spinach', 'Brown rice', 'Eggs'], dinner: planDinners(rng(11), ['Chicken', 'Spinach', 'Brown rice', 'Eggs'], []), prep: PREP_BOOK.slice(0, 2).map(function (r) { return { id: r.id, portions: 5 }; }) }), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
+      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), wlog: makeWlog(), food: freshFood(), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
     }
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
@@ -1297,9 +1256,9 @@ class Component extends DCLogic {
   }
   // Food: meal prep picks, dinner plan, grocery checks. Changing what's planned clears the checks.
   patchFood(p, keepGot) { const f = Object.assign({}, this.state.food, p); if (!keepGot) f.got = {}; if (p.dinner || p.prep) f.week = weekKey(TODAY); this.setState({ food: f }); }
-  planDinners() { const f = this.state.food; this.patchFood({ dinner: planDinners(Math.random, f.have, f.prep) }); this.setState({ fOpen: null }); }
+  planDinners() { if (!DINNER_BOOK.length) return; const f = this.state.food; this.patchFood({ dinner: planDinners(Math.random, f.have, f.prep) }); this.setState({ fOpen: null }); }
   swapDinner(i) {
-    const f = this.state.food; const used = f.dinner; const pool = MEALS.dinner.filter(function (m) { return used.indexOf(m.id) < 0; }); if (!pool.length) return;
+    const f = this.state.food; const used = f.dinner; const pool = DINNER_BOOK.filter(function (m) { return used.indexOf(m.id) < 0; }); if (!pool.length) return;
     // the replacement also tries to share ingredients with the other six days, the prep and what you have
     const bought = prepNames(f.prep).concat([].concat.apply([], used.filter(function (x, j) { return j !== i; }).map(function (id) { return buyNames(mealById(id).ing); })));
     let best = pool[0], bs = -1e9; pool.forEach(function (m) { const sc = dinnerScore(m, f.have, bought, Math.random) + Math.random() * 2; if (sc > bs) { bs = sc; best = m; } });
@@ -1875,8 +1834,10 @@ class Component extends DCLogic {
       plan: () => this.planDinners(), planLabel: F.dinner ? 'Plan New Dinners' : 'Plan This Week’s Dinners', hasDin: !!F.dinner, noDin: !F.dinner,
       days: (F.dinner || []).map((id, i) => { const m = mealById(id); const o = s.fOpen === i;
         const hv = buyNames(m.ing).filter((n) => haveMatch(n, F.have));
-        return { day: DAYS3[i] + ' · ' + fmtShort(addDays(F.week, i)), name: m.name, sub: m.sub + ' · ' + m.mins + ' min', how: m.how, haveTxt: hv.length ? 'Uses what you have: ' + hv.join(', ') : '', hasHave: hv.length > 0, open: o, openStr: o ? 'true' : 'false',
-          info: () => this.setState({ fOpen: this.state.fOpen === i ? null : i }), infoAria: (o ? 'Hide recipe: ' : 'How to make: ') + m.name, swap: () => this.swapDinner(i), swapAria: 'Swap dinner on ' + DAYS3[i] }; }),
+        const src = [m.source, m.rating ? m.rating + '★' : '', m.mins ? m.mins + ' min' : '', 'serves ' + m.serves].filter(Boolean).join(' · ');
+        return { day: DAYS3[i] + ' · ' + fmtShort(addDays(F.week, i)), name: m.name, sub: src, link: m.link || '', hasLink: !!m.link, haveTxt: hv.length ? 'Uses what you have: ' + hv.join(', ') : '', hasHave: hv.length > 0, open: o, openStr: o ? 'true' : 'false',
+          linkAria: 'Open recipe: ' + m.name, swap: () => this.swapDinner(i), swapAria: 'Swap dinner on ' + DAYS3[i] }; }),
+      noDinBook: DINNER_BOOK.length === 0, canPlan: DINNER_BOOK.length > 0,
       // grocery list
       emptyList: gl.length === 0, haveList: gl.filter((g) => g.have).map((g) => g.name), hasHaveList: gl.some((g) => g.have),
       aisles: AISLES.map((a) => ({ name: a === 'Pantry' ? 'Pantry (check you have)' : a, items: gl.filter((g) => g.aisle === a && !g.have).map((g) => { const k = g.name + '|' + g.unit; const gotIt = !!F.got[k]; if (gotIt) got++;
@@ -1885,7 +1846,7 @@ class Component extends DCLogic {
     fv.listHead = toBuy + ' to buy · ' + got + ' in the cart' + (fv.hasHaveList ? ' · ' + fv.haveList.length + ' you have' : '');
     fv.haveJoined = fv.haveList.join(', ');
     fv.dinHead = F.dinner ? (() => { const names = new Set([].concat.apply([], F.dinner.map((id) => buyNames(mealById(id).ing)))); const shared = [...names].filter((n) => F.dinner.filter((id) => buyNames(mealById(id).ing).indexOf(n) >= 0).length > 1).length;
-      return names.size + ' ingredients across 7 dinners · ' + shared + ' used on more than one day'; })() : '';
+      return names.size + ' ingredients across ' + F.dinner.length + ' dinners · ' + shared + ' used on more than one day'; })() : '';
     // what I have
     const usedIn = (h) => { const d = (F.dinner || []).filter((id) => buyNames(mealById(id).ing).some((n) => haveMatch(n, [h]))).length; const p = F.prep.filter((x) => { const r = prepById(x.id); return r && buyNames(r.ing).some((n) => haveMatch(n, [h])); }).length;
       return d || p ? 'Used in ' + [d ? d + (d === 1 ? ' dinner' : ' dinners') : '', p ? p + ' prep' : ''].filter(Boolean).join(' + ') : 'Not in this week’s plan yet'; };
