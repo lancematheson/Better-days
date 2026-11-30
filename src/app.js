@@ -525,25 +525,38 @@ const EXERCISES = {
     ['Heavy bag rounds', '8 × 3 min rounds, 1 min rest', 32], ['Bag and rope circuit', '5 rounds: 3 min bag, 2 min jump rope, 1 min rest', 30]],
   cardioShort: [['Jump rope intervals', '10 × 30 s fast, 30 s easy', 10], ['Kettlebell swing intervals', '10 × 15 swings, rest the rest of each minute', 10],
     ['Shadowboxing', '3 × 3 min rounds, 1 min rest', 11], ['Heavy bag sprints', '8 × 30 s all-out punches, 30 s rest', 8], ['Burpee intervals', '8 × 30 s steady burpees, 30 s rest', 8]],
-  // strength
-  backBig: [['Deadlift', '4 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['Landmine row', '3 × 8–10'], ['Chin-ups', '3 × 6–10'], ['Pendlay row', '4 × 5–6']],
-  backMore: [['Kneeling cable lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12'], ['Face pulls', '3 × 12–15'], ['Kettlebell swing', '3 × 15'], ['Renegade row (dumbbells)', '3 × 8 each side'], ['Single-arm cable row', '3 × 12 each side'], ['Inverted row (barbell in rack)', '3 × 8–12'], ['Kettlebell gorilla row', '3 × 8 each side'], ['Dumbbell pullover', '3 × 10–12']],
-  chestBig: [['Barbell bench press', '4 × 6–8'], ['Incline barbell bench press', '3 × 6–8'], ['Dumbbell bench press', '3 × 8–10'], ['Incline dumbbell press', '3 × 8–10'], ['Barbell floor press', '4 × 6–8']],
-  chestMore: [['Cable fly', '3 × 12'], ['Low-to-high cable fly', '3 × 12'], ['Dumbbell fly', '3 × 12'], ['Push-ups', '3 × 10–15'], ['Dips', '3 × 8–12'], ['Close-grip bench press', '3 × 8–10'], ['Kettlebell floor press', '3 × 10 each side'], ['Single-arm cable press', '3 × 12 each side'], ['Deficit push-ups', '3 × 8–12'], ['Dumbbell squeeze press', '3 × 10–12'], ['Incline cable fly', '3 × 12'], ['Decline push-ups', '3 × 10–15'], ['Plate squeeze press', '3 × 12–15']],
-  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Bulgarian split squat', '3 × 8 each leg'], ['Goblet squat (kettlebell)', '3 × 10–12'], ['Front-foot-elevated split squat', '3 × 8 each leg']],
-  legHinge: [['Romanian deadlift', '3 × 8–10'], ['Barbell hip thrust', '3 × 8–10'], ['Kettlebell swing', '3 × 15'], ['Cable pull-through', '3 × 12'], ['Good mornings', '3 × 10']],
-  legMore: [['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Single-leg Romanian deadlift', '3 × 8 each leg'], ['Lateral lunge (kettlebell)', '3 × 8 each side'], ['Standing calf raises', '3 × 12–15'], ['Reverse lunges', '3 × 10 each leg'], ['Kettlebell sumo deadlift', '3 × 12'], ['Copenhagen side plank', '3 × 20 s each side']],
+  // strength: five spots per area, each a different job, so every workout covers the whole muscle group
+  backHinge: [['Deadlift', '4 × 5'], ['Rack pull', '3 × 5'], ['Romanian deadlift', '3 × 6–8']],
+  backPull: [['Pull-ups', '3 × 6–10'], ['Chin-ups', '3 × 6–10'], ['Kneeling cable lat pulldown', '3 × 8–12']],
+  backRow: [['Barbell bent-over row', '4 × 6–8'], ['Pendlay row', '4 × 5–6'], ['Landmine row', '3 × 8–10']],
+  backUni: [['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Single-arm cable row', '3 × 12 each side'], ['Inverted row (barbell in rack)', '3 × 8–12'], ['Kettlebell gorilla row', '3 × 8 each side'], ['Renegade row (dumbbells)', '3 × 8 each side']],
+  backIso: [['Straight-arm cable pulldown', '3 × 12'], ['Face pulls', '3 × 12–15'], ['Dumbbell pullover', '3 × 10–12']],
+  chestFlat: [['Barbell bench press', '4 × 6–8'], ['Dumbbell bench press', '3 × 8–10'], ['Barbell floor press', '4 × 6–8']],
+  chestIncline: [['Incline barbell bench press', '3 × 6–8'], ['Incline dumbbell press', '3 × 8–10']],
+  chestFly: [['Cable fly', '3 × 12'], ['Low-to-high cable fly', '3 × 12'], ['Dumbbell fly', '3 × 12'], ['Incline cable fly', '3 × 12']],
+  chestBw: [['Push-ups', '3 × 10–15'], ['Dips', '3 × 8–12'], ['Deficit push-ups', '3 × 8–12'], ['Decline push-ups', '3 × 10–15']],
+  chestPress: [['Close-grip bench press', '3 × 8–10'], ['Kettlebell floor press', '3 × 10 each side'], ['Single-arm cable press', '3 × 12 each side'], ['Dumbbell squeeze press', '3 × 10–12'], ['Plate squeeze press', '3 × 12–15']],
+  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Goblet squat (kettlebell)', '3 × 10–12']],
+  legHinge: [['Romanian deadlift', '3 × 6–8'], ['Good mornings', '3 × 10'], ['Kettlebell sumo deadlift', '3 × 12']],
+  legSingle: [['Bulgarian split squat', '3 × 8 each leg'], ['Front-foot-elevated split squat', '3 × 8 each leg'], ['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Reverse lunges', '3 × 10 each leg']],
+  legGlute: [['Barbell hip thrust', '3 × 8–10'], ['Cable pull-through', '3 × 12'], ['Kettlebell swing', '3 × 15'], ['Single-leg Romanian deadlift', '3 × 8 each leg']],
+  legCalf: [['Standing calf raises', '3 × 12–15'], ['Copenhagen side plank', '3 × 20 s each side'], ['Lateral lunge (kettlebell)', '3 × 8 each side']],
   press: [['Standing barbell overhead press', '4 × 6–8'], ['Seated dumbbell shoulder press', '3 × 8–10'], ['Arnold press', '3 × 8–10'], ['Kettlebell push press', '3 × 8 each side']],
-  shoulder: [['Dumbbell lateral raise', '3 × 12'], ['Cable lateral raise', '3 × 12 each side'], ['Rear-delt fly', '3 × 12–15'], ['Face pulls', '3 × 12–15'], ['Kettlebell halo', '3 × 8 each way'], ['Kettlebell Turkish get-up', '3 × 2 each side']],
+  armSide: [['Dumbbell lateral raise', '3 × 12'], ['Cable lateral raise', '3 × 12 each side']],
+  armRear: [['Rear-delt fly', '3 × 12–15'], ['Face pulls', '3 × 12–15'], ['Kettlebell halo', '3 × 8 each way'], ['Kettlebell Turkish get-up', '3 × 2 each side']],
   biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 10–12'], ['Incline dumbbell curl', '3 × 10'], ['Concentration curl', '3 × 10 each arm']],
   triceps: [['Cable triceps pushdown', '3 × 10–12'], ['Overhead cable triceps extension', '3 × 10–12'], ['Skull crushers', '3 × 8–10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 10–15']]
 };
-const BIG_GROUPS = ['backBig', 'chestBig', 'legSquat', 'legHinge', 'press'];
+const BIG_GROUPS = ['backHinge', 'backPull', 'backRow', 'chestFlat', 'chestIncline', 'legSquat', 'legHinge', 'press'];
 const WORKOUT_PLAN = {
-  'Back': { mob: 'mobBack', str: ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'] },
-  'Chest': { mob: 'mobChest', str: ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'] },
-  'Legs': { mob: 'mobLegs', str: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'] },
-  'Arms/Shoulders': { mob: 'mobArms', str: ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] }
+  // Back: hinge, vertical pull, heavy row, one-arm/cable row, lats + rear delts
+  'Back': { mob: 'mobBack', str: ['backHinge', 'backPull', 'backRow', 'backUni', 'backIso'] },
+  // Chest: flat press, incline press (upper chest), fly (stretch), dips/push-ups, a press variation (triceps, inner chest)
+  'Chest': { mob: 'mobChest', str: ['chestFlat', 'chestIncline', 'chestFly', 'chestBw', 'chestPress'] },
+  // Legs: squat (quads), hinge (hamstrings), single-leg, glutes, calves / inner thigh
+  'Legs': { mob: 'mobLegs', str: ['legSquat', 'legHinge', 'legSingle', 'legGlute', 'legCalf'] },
+  // Arms/Shoulders: overhead press (front delts), side delts, rear delts / shoulder health, biceps, triceps
+  'Arms/Shoulders': { mob: 'mobArms', str: ['press', 'armSide', 'armRear', 'biceps', 'triceps'] }
 };
 const CARDIO = ['Easy cardio', '5 min: jump rope, light heavy-bag work or jumping jacks'];
 // Every workout ends with a conditioning finisher, separate from strength: heavy bag or a short run.
@@ -940,7 +953,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish'; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',

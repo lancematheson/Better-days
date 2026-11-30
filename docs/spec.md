@@ -153,10 +153,22 @@ from Summary) and Notes moved into Planner.
    Generate. Each workout has three blocks, in order:
    - **Warm-up & mobility (~10 min):** 5 min easy cardio (jump rope, light bag work or jumping jacks) + 4 dynamic mobility
      drills for that area.
-   - **Strength (~33–45 min):** 5 exercises with sets × reps and rest, big lifts first, picked from at least 15 per area
-     (Back 19, Chest 18, Legs 18, Arms/Shoulders 20; Nov 2026). Warm-up moves stay at 6 per area (Lance: only strength needs 15). Back / Chest = 2 big lifts + 3
-     accessories; Legs = 1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps +
-     1 triceps. Rest: big lifts 2–3 min, others 90 s–2 min (Singer et al. 2024: small benefit past 60 s, no clear difference past 90 s).
+   - **Strength (~35–45 min):** 5 exercises with sets × reps and rest, big lifts first. **Each spot has its own job** so
+     every workout covers the whole muscle group with no doubling up (Nov 2026); each job draws from its own pool and ↻
+     swaps within it:
+     - Back: hinge (deadlift, rack pull, RDL) · vertical pull (pull-ups, chin-ups, kneeling cable pulldown) · heavy row
+       (barbell, Pendlay, landmine) · one-arm / cable row (7) · lats + rear delts (straight-arm pulldown, face pulls,
+       pullover). 19 exercises.
+     - Chest: flat press (3) · incline press (2) · fly (4) · dips / push-up variations (4) · press variation (close-grip,
+       squeeze, cable, kettlebell; 5). 18.
+     - Legs: squat (back, front, goblet) · hinge (RDL, good mornings, KB sumo deadlift) · single-leg (5) · glutes (hip
+       thrust, pull-through, KB swing, single-leg RDL) · calves / inner thigh (calf raises, Copenhagen plank, lateral
+       lunge). 18.
+     - Arms/Shoulders: overhead press (4) · side delts (2) · rear delts / shoulder health (rear-delt fly, face pulls, halo,
+       Turkish get-up) · biceps (5) · triceps (5). 20.
+     Big lifts (rest 2–3 min): back hinge, vertical pull, heavy row, flat and incline press, squat, leg hinge, overhead
+     press; others 90 s–2 min (Singer et al. 2024: small benefit past 60 s, no clear difference past 90 s). Saved
+     workouts from before the regroup are dropped on load.
    - **Finisher (~10 min), separate from strength:** **Heavy bag** 4 × 2 min rounds, 1 min rest, or **Short run** 10 min,
      easy start then steady. Every workout ends with one. (This replaced the cool-down stretches, Nov 2026, at Lance's request.)
    The header shows "≈ N min · n of 11 done". Estimate: strength = 1 min setup + 45 s per set + rest between sets

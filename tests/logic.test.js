@@ -333,8 +333,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 }
 // Workout tab: 1-hour mobility + strength. Warm-up, 5 strength, then a finisher (heavy bag or short run); no repeats.
 {
-  const plans = { Back: ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'], Chest: ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'], Legs: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'], 'Arms/Shoulders': ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] };
-  const big = ['backBig', 'chestBig', 'legSquat', 'legHinge', 'press'];
+  const plans = { Back: ['backHinge', 'backPull', 'backRow', 'backUni', 'backIso'], Chest: ['chestFlat', 'chestIncline', 'chestFly', 'chestBw', 'chestPress'], Legs: ['legSquat', 'legHinge', 'legSingle', 'legGlute', 'legCalf'], 'Arms/Shoulders': ['press', 'armSide', 'armRear', 'biceps', 'triceps'] };
+  const big = ['backHinge', 'backPull', 'backRow', 'chestFlat', 'chestIncline', 'legSquat', 'legHinge', 'press'];
   let allOk = true, minM = 99, maxM = 0, why = '';
   for (const area of Object.keys(plans)) for (let r = 0; r < 200; r++) {
     const fin = r % 2 === 0 ? 'run' : 'bag'; const w = L.generateWorkout(area, fin); const names = w.items.map((x) => x.name);
@@ -350,6 +350,10 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     if (bad.length) { allOk = false; why = why || area + ': ' + bad.map((x) => x[1]).join(); }
     const m = L.workoutMinutes(w); minM = Math.min(minM, m); maxM = Math.max(maxM, m);
   }
+  // every area: 5 different jobs, each job's pool is separate (no exercise can fill two jobs in the same area),
+  // so a workout always covers the whole muscle group and never doubles up
+  const jobs = Object.entries(plans).map(([a, js]) => { const seen = {}; let clash = ''; js.forEach((j) => L.EXERCISES[j].forEach((x) => { if (seen[x[0]] && seen[x[0]] !== j) clash = x[0]; seen[x[0]] = j; })); return [a, new Set(js).size, clash]; });
+  ok(jobs.every((j) => j[1] === 5 && !j[2]), 'each area has 5 separate jobs with no shared exercises ' + jobs.filter((j) => j[2]).map((j) => j.join(':')).join());
   ok(allOk, '800 workouts: warm-up, strength, finisher in order; ACSM rest; no repeats; bag or run ' + why);
   ok(minM >= 50 && maxM <= 66, 'every workout is about an hour (' + minM + '–' + maxM + ' min)');
   const missing = Object.values(L.EXERCISES).flat().map((x) => x[0]).concat(['Easy cardio', 'Heavy bag', 'Short run']).filter((n) => !L.HOW[n] || L.HOW[n].length < 30);
