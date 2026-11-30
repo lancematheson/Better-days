@@ -1062,9 +1062,10 @@
       <sc-if value="{{fv.hasSuggest}}" hint-placeholder-val="{{false}}">
         <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column; border: 1px solid #30D158">
           <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">Goes well with your picks</span>
+          <sc-if value="{{fv.hasLeft}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #C7C7CC; padding: 0 0 8px">Left over from store packs: {{fv.leftTxt}}</span></sc-if>
           <sc-for list="{{fv.suggest}}" as="o" hint-placeholder-count="3">
             <div style="display: flex; align-items: center; gap: 8px; min-height: 56px; border-top: 1px solid #38383A">
-              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{o.name}}</span><span style="font-size: 13px; color: #98989F">{{o.sub}}</span></div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{o.name}}</span><sc-if value="{{o.hasUses}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #30D158">{{o.uses}}</span></sc-if><span style="font-size: 13px; color: #98989F">{{o.sub}}</span></div>
               <sc-if value="{{o.full}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #8E8E93; flex: none">7 picked</span></sc-if>
               <sc-if value="{{o.notFull}}" hint-placeholder-val="{{true}}"><button onClick="{{o.add}}" aria-label="{{o.addAria}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 15px; font-weight: 700; flex: none">Add</button></sc-if>
             </div>
@@ -1141,7 +1142,7 @@
             <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; border: none; background: transparent; padding: 0; text-align: left; color: inherit">
               <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #30D158; display: flex; align-items: center; justify-content: center; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
               <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366; flex: none"></span></sc-if>
-              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; {{t.textStyle}}">{{t.name}}</span><span style="font-size: 13px; color: #98989F">{{t.amt}}</span></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; {{t.textStyle}}">{{t.name}}</span><span style="font-size: 13px; color: #98989F">{{t.amt}}</span><sc-if value="{{t.hasUse}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #8E8E93">{{t.use}}</span></sc-if></span>
             </button>
             <sc-if value="{{t.canHave}}" hint-placeholder-val="{{true}}"><button onClick="{{t.haveIt}}" aria-label="{{t.haveAria}}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: #2C2C2E; color: #409CFF; font-size: 14px; font-weight: 700; flex: none">I have it</button></sc-if>
           </div>

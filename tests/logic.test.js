@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, recipeGroup, planDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -455,6 +455,16 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   { const sp = { people: 2, dinner: ['og65', 'og74'], prep: [], have: {} }; const gl = L.groceryList(sp); const salt = gl.filter((x) => x.name === 'Salt');
     // 65: 1 tsp salt for 2; 74: ¾ Tbsp for 2 (serves 2) -> 1 tsp + 2¼ tsp = 3¼ tsp -> rounds up to 1½ Tbsp
     ok(salt.length === 1 && L.fmtAmt(salt[0].qty, salt[0].unit) === '1½ Tbsp', 'salt from two dinners is one line: ' + salt.map((x) => L.fmtAmt(x.qty, x.unit)).join(' + ')); }
+  // store packages: cooking for 1, the list buys whole packs and says what's left; suggestions use up leftovers
+  { const f1 = { people: 1, dinner: ['og74'], prep: [], have: {}, hidden: {} }; const gl = L.groceryList(f1); const beef = gl.find((x) => x.name === 'Lean ground beef (93–96%)');
+    ok(beef.qty === 2 && beef.packs === 1 && beef.packLabel === '1 lb pack' && beef.left === 14 && beef.lots, 'p. 74 for 1 person: needs 2 oz beef, buys a 1 lb pack, 14 oz left');
+    const pasta = gl.find((x) => x.name === 'Pasta (any shape)'); ok(pasta.packs === 1 && pasta.packLabel === '1 lb box', 'pasta bought as a 1 lb box');
+    const sg = L.suggestDinners(f1, 5); ok(sg[0].uses.length > 0 && sg.slice(0, 3).some((o) => o.uses.indexOf('Lean ground beef (93–96%)') >= 0), 'top suggestions use up leftovers (beef in the top 3): ' + sg.slice(0, 3).map((o) => o.m.name + ' [' + o.uses.join(', ') + ']').join('; '));
+    const f2 = { people: 1, dinner: ['og74', 'og77'], prep: [], have: {}, hidden: {} }; const rice = L.groceryList(f2).find((x) => x.name === 'Rice');
+    ok(rice && rice.packs === 1 && rice.packLabel === '1 lb bag', 'rice (cups) bought as a 1 lb bag');
+    const big = { people: 4, dinner: ['og74', 'og34', 'og39'], prep: [], have: {}, hidden: {} }; const b2 = L.groceryList(big).find((x) => x.name === 'Lean ground beef (93–96%)');
+    ok(b2.packs === Math.ceil(b2.qty / 16) && Math.abs(b2.left - (b2.packs * 16 - b2.qty)) < 1e-6, 'several dinners add up before rounding to packs: ' + b2.qty + ' oz -> ' + b2.packs + ' packs');
+    ok(L.groceryList(f1).filter((x) => x.aisle === 'Pantry').every((x) => !x.packs), 'pantry spoons are not rounded to packages'); }
   const saved = PB.splice(0, PB.length), savedD = DB.splice(0, DB.length); // the tests below use small made-up books
   const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
   ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');
@@ -525,7 +535,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(v.noDin && !v.hasSuggest && v.dinHead === '0 of 7 dinners picked' && rowsOf(v).length === 14, 'dinner list shows all 14 test dinners, nothing picked');
   v.more(); rowsOf(T.renderVals().fv).find((b) => b.name === 'Chicken A').add(); v = T.renderVals().fv;
   ok(T.state.food.people === 2 && T.state.food.dinner.join() === 'td0' && v.picked[0].name === 'Chicken A' && v.dinHead === '1 of 7 dinners picked', 'add a dinner');
-  ok(v.hasSuggest && v.suggest.length === 5 && /^Chicken [BC]|^Salmon/.test(v.suggest[0].name) && /^Shares [23]: /.test(v.suggest[0].sub), 'suggestions share ingredients with the pick: ' + v.suggest.map((o) => o.name + ' (' + o.sub + ')').slice(0, 2).join('; '));
+  ok(v.hasSuggest && v.suggest.length === 5 && /^Chicken [BC]|^Salmon/.test(v.suggest[0].name) && (/^Shares [23]: /.test(v.suggest[0].sub) || (v.suggest[0].hasUses && /^Also shares: /.test(v.suggest[0].sub))), 'suggestions share ingredients with the pick: ' + v.suggest.map((o) => o.name + ' (' + o.sub + ')').slice(0, 2).join('; '));
   { const top = v.suggest[0].name; const id = L.DINNER_BOOK.find((m) => m.name === top).id; T.hideRecipe(id, true); ok(!T.renderVals().fv.suggest.some((o) => o.name === top), 'hidden dinners aren’t suggested'); T.hideRecipe(id, false); v = T.renderVals().fv; }
   v.suggest[0].add(); ok(T.state.food.dinner.length === 2, 'add a suggestion');
   const pool = L.DINNER_BOOK.map((m) => m.id).filter((id) => T.state.food.dinner.indexOf(id) < 0); pool.slice(0, 6).forEach((id) => T.toggleDinner(id));

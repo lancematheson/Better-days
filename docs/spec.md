@@ -266,7 +266,17 @@ from Summary) and Notes moved into Planner.
      in ½ steps under ¼ cup, then cups; cup amounts under ¼ cup also show in Tbsp; unmeasured "to taste" items "check you
      have"). Spoon, cup and to-taste rows of the same item add up as one line (salt from three recipes is one total).
      Grouped by aisle (Produce, Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry, headed
-     "Pantry: spices, sauces & oils"), A–Z. Pantry items don't count toward "shares ingredients" suggestions. Tap an
+     "Pantry: spices, sauces & oils"), A–Z. Pantry items don't count toward "shares ingredients" suggestions.
+     **Store packages** (Lance, Nov 2026: cooking for one, "I'm never gonna be able to find 3 ounces of ground beef"):
+     items with a usual US package size (`PACKS` in app.js: meat 1 lb packs, bacon 12 slices, cheese 8 oz bags or 6 oz
+     wedges, cottage cheese/yogurt 16 oz tubs, eggs by the dozen, milk by the quart, pasta 1 lb boxes, rice 1 lb bags
+     (2¼ cups), buns 8-packs, tortillas 10-packs, broth 32 oz cartons, garlic by the head, etc.) show whole packages
+     ("1 lb pack", "4 × 1 lb pack") with a line under: "Recipes use 4 oz · 12 oz left over" (leftover rounded down).
+     All picked dinners and the prep add up before rounding. Produce counts and pantry spoons are bought as needed.
+     A leftover of a quarter pack or more of something that spoils (meat, dairy, produce, bread) is listed at the top
+     of **Goes well with your picks** ("Left over from store packs: 12 oz chicken breast, …"), and suggestions rank
+     dinners that use it up first (+2 more if the dinner's need fits in what's left, +0.5 if it uses some), shown in
+     green as "Uses up leftover chicken breast" (then "Also shares: …"). Tap an
      item to put it in the cart. **I have it** (on anything with an amount) takes it off this list into a **You already have**
      card (Undo puts it back and forgets it) and remembers it with today's date. Next time a plan needs a remembered
      item, it shows first in an orange **Still have these?** card ("You had this on [date] · need N") with **Have it**

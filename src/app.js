@@ -882,9 +882,14 @@ function suggestDinners(food, n) {
   const picked = food.dinner || []; if (!picked.length) return [];
   const bought = prepNames(food.prep).concat([].concat.apply([], picked.map(function (id) { const m = mealById(id); return m ? buyNames(m.ing) : []; })));
   const have = haveNames(food);
+  // packages with a good amount left over (a quarter pack or more): dinners that use them up rank first
+  const left = {}; groceryList(food).forEach(function (x) { if (x.lots && !x.have) left[x.name] = x; });
   return DINNER_BOOK.filter(function (m) { return picked.indexOf(m.id) < 0 && !(food.hidden || {})[m.id]; }).map(function (m) {
     const items = buyNames(m.ing); const shared = items.filter(function (x) { return bought.indexOf(x) >= 0 || haveMatch(x, have); });
-    return { m: m, shared: shared, sc: items.reduce(function (t, x) { return t + (haveMatch(x, have) ? 2 : bought.indexOf(x) >= 0 ? 1.5 : -1); }, 0) };
+    const uses = []; let bonus = 0;
+    m.ing.forEach(function (g) { const x = left[g[0]]; if (!x || !g[2]) return; const need = g[1] * (g[2] === 'cup' ? 16 : 1) * food.people / m.serves;
+      uses.push(g[0]); bonus += need <= x.left + 1e-6 ? 2 : 0.5; });
+    return { m: m, shared: shared, uses: uses, sc: bonus + items.reduce(function (t, x) { return t + (haveMatch(x, have) ? 2 : bought.indexOf(x) >= 0 ? 1.5 : -1); }, 0) };
   }).sort(function (a, b) { return b.sc - a.sc || (a.m.name < b.m.name ? -1 : 1); }).slice(0, n || 5);
 }
 function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {}, hidden: {} }; }
@@ -897,6 +902,40 @@ function migrateFood(f) {
   return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, hidden: f.hidden || {}, have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
 }
 // Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
+// Usual store package for an item (US grocery sizes), in the item's own unit: [name pattern, unit, size, label].
+// The list rounds what the recipes need up to whole packages and says what's left over (Lance, Nov 2026: "I'm never
+// gonna be able to find 3 ounces of ground beef"). Items not listed (produce counts, pantry spoons) are bought as needed.
+const PACKS = [
+  [/^(Lean ground beef|Ground chicken|Ground turkey|Chicken breast|Chicken thighs|Flank or lean steak|Pork loin|Flat-cut brisket)/, 'oz', 16, '1 lb pack'],
+  [/^Pork chorizo/, 'oz', 9, '9 oz pack'], [/^Deli ham/, 'oz', 8, '8 oz pack'], [/^Prosciutto/, 'oz', 3, '3 oz pack'], [/^Bacon bits/, 'oz', 3, '3 oz bag'],
+  [/^(Turkey bacon|Center-cut bacon)/, 'slice', 12, '12-slice pack'], [/^Turkey pepperoni/, 'oz', 5, '5 oz bag'], [/^Turkey pepperoni/, 'slice', 70, '5 oz bag (about 70 slices)'],
+  [/^Andouille chicken sausage/, 'each', 4, '4-link pack'], [/^Chicken drumsticks/, 'each', 6, '6-pack'],
+  [/^2% cottage cheese/, 'oz', 16, '16 oz tub'], [/^Plain 0% Greek yogurt/, 'oz', 16, '16 oz tub'], [/^Light sour cream/, 'oz', 16, '16 oz tub'], [/^Low-fat ricotta/, 'oz', 15, '15 oz tub'],
+  [/^⅓-fat cream cheese/, 'oz', 8, '8 oz block'], [/^(Sharp cheddar|White cheddar|Reduced-fat mozzarella|Pepper jack|Velveeta)/, 'oz', 8, '8 oz bag'],
+  [/^(Parmesan|Gruyère|Pecorino|Asiago)/, 'oz', 6, '6 oz wedge'], [/^Feta/, 'oz', 6, '6 oz tub'], [/^(Goat cheese|Honey goat cheese)/, 'oz', 4, '4 oz log'], [/^Cotija/, 'oz', 10, '10 oz pack'], [/^Tzatziki/, 'oz', 8, '8 oz tub'],
+  [/^American cheese/, 'slice', 16, '16-slice pack'], [/^(Provolone|Swiss cheese)/, 'slice', 10, '10-slice pack'], [/^Laughing Cow/, 'each', 8, '8-wedge box'],
+  [/^Eggs$/, 'each', 12, 'dozen'], [/^Egg whites/, 'cup', 2, '16 oz carton'], [/^(Milk|Whole milk)/, 'cup', 4, 'quart'], [/^Fat-free evaporated milk/, 'cup', 1.5, '12 oz can'], [/^Orange juice/, 'cup', 6.5, '52 oz bottle'],
+  [/^Butter$/, 'tbsp', 32, '1 lb box (4 sticks)'], [/^Light butter/, 'tbsp', 28, '15 oz tub'],
+  [/^(Pasta \(any shape\)|Bow tie pasta|Rigatoni|Penne|Macaroni|Linguine|Shell pasta|Orzo)/, 'oz', 16, '1 lb box'], [/^Oven-ready lasagna/, 'oz', 9, '9 oz box'],
+  [/rice$/i, 'cup', 2.25, '1 lb bag'], [/^Momofuku/, 'packet', 5, '5-pack'], [/^Instant cheddar grits/, 'each', 12, '12-packet box'],
+  [/^(Buns|Hot dog buns)/, 'each', 8, '8-pack'], [/^(Hoagie rolls|English muffins)/, 'each', 6, '6-pack'], [/^Tortillas/, 'each', 10, '10-pack'], [/^Flatbreads/, 'each', 4, '4-pack'], [/^Bread \(/, 'slice', 20, 'loaf'],
+  [/enchilada sauce$/, 'cup', 1.25, '10 oz can'], [/bone broth$/, 'cup', 4, '32 oz carton'], [/^Peanut butter/, 'cup', 1.75, '16 oz jar'], [/^Sundried tomatoes/, 'oz', 8.5, '8.5 oz jar'],
+  [/^Buffalo wing sauce/, 'cup', 1.5, '12 oz bottle'], [/^Tomato sauce/, 'cup', 1, '8 oz can'], [/^Sugar-free BBQ sauce/, 'cup', 1.5, 'bottle'], [/^Salsa/, 'cup', 1.75, '16 oz jar'],
+  [/^Marinara/, 'cup', 3, '24 oz jar'], [/^Coconut cream/, 'cup', 1.5, '13.5 oz can'], [/^Applesauce/, 'cup', 2.5, '24 oz jar'], [/^Canned corn/, 'oz', 15, '15 oz can'], [/^Diced green chiles/, 'oz', 4, '4 oz can'],
+  [/^Panko/, 'oz', 8, '8 oz canister'], [/^Crispy fried shallots/, 'cup', 1, '4 oz tub'],
+  [/^Frozen fries/, 'oz', 32, '2 lb bag'], [/^Frozen (mixed|corn)/, 'oz', 12, '12 oz bag'],
+  [/^Spinach/, 'oz', 5, '5 oz box'], [/^Broccoli florets/, 'oz', 12, '12 oz bag'], [/^Pico de gallo/, 'oz', 10, '10 oz tub'], [/^Garlic$/, 'clove', 10, 'head']];
+// Leftovers worth planning around are the ones that spoil; rice, pasta and canned goods keep.
+function perishable(x) { return ['Meat & seafood', 'Dairy & eggs', 'Produce'].indexOf(x.aisle) >= 0 || /buns|rolls|tortillas|flatbreads|muffins|^bread/i.test(x.name); }
+function packFor(name, unit) { return PACKS.filter(function (p) { return p[1] === unit && p[0].test(name); })[0] || null; }
+// What's left in the packages, rounded down so it never promises more than there is.
+function fmtLeft(q, unit) {
+  if (unit === 'oz') return Math.floor(q + 1e-6) + ' oz'; if (unit === 'tbsp') { const c = Math.floor(q / 4 + 1e-6) / 4; return c >= 0.25 ? fmtAmt(c, 'cup') : fmtAmt(Math.floor(q + 1e-6) || q, 'tbsp'); }
+  if (unit === 'cup') return fmtLeft(q * 16, 'tbsp'); const n = Math.floor(q + 1e-6); return n + (unit === 'each' ? '' : ' ' + unit + (n === 1 ? '' : 's'));
+}
+function shortName(n) { return n.replace(/\s*\(.*?\)/g, '').replace(/^(Lean|Plain 0%|⅓-fat|2%|Reduced-fat|Sharp) /, '').toLowerCase(); }
+// Shopping amount in packages: "1 lb pack", "2 × 8 oz bag".
+function packTxt(x) { return x.packs === 1 ? x.packLabel : x.packs + ' × ' + x.packLabel; }
 function groceryList(food) {
   // jars (pickles, roasted peppers...) and a box of corn flakes last the week: count them once, not once per meal
   const once = function (n) { return /\(jar\)$|^Corn flakes$/.test(n); };
@@ -910,7 +949,11 @@ function groceryList(food) {
     map[k].qty = once(g[0]) ? Math.max(map[k].qty, g[1] ? 1 : 0) : map[k].qty + (g[2] === 'cup' ? 16 : 1) * g[1] * mult; };
   (food.dinner || []).forEach(function (id) { const m = mealById(id); if (m) m.ing.forEach(function (g) { add(g, food.people / m.serves); }); });
   (food.prep || []).forEach(function (x) { const r = prepById(x.id); if (r) r.ing.forEach(function (g) { add(g, x.portions / r.serves); }); });
-  return Object.keys(map).map(function (k) { const x = map[k]; x.have = !!(food.haveOk || {})[x.name]; x.ask = !x.have && !!(food.have || {})[x.name]; return x; }).sort(function (a, b) { return AISLES.indexOf(a.aisle) - AISLES.indexOf(b.aisle) || (a.name < b.name ? -1 : 1); });
+  return Object.keys(map).map(function (k) { const x = map[k];
+    // whole store packages and what's left over (tbsp rows hold spoon amounts; cups were turned into tbsp above)
+    const pk = x.qty > 0 ? packFor(x.name, x.unit) || (x.unit === 'tbsp' ? packFor(x.name, 'cup') : null) : null;
+    if (pk) { const per = x.unit === 'tbsp' && pk[1] === 'cup' ? pk[2] * 16 : pk[2]; x.packs = Math.max(1, Math.ceil(x.qty / per - 1e-6)); x.packLabel = pk[3]; x.left = x.packs * per - x.qty; x.lots = x.left >= per * 0.25 && perishable(x); }
+    x.have = !!(food.haveOk || {})[x.name]; x.ask = !x.have && !!(food.have || {})[x.name]; return x; }).sort(function (a, b) { return AISLES.indexOf(a.aisle) - AISLES.indexOf(b.aisle) || (a.name < b.name ? -1 : 1); });
 }
 function fmtAmt(q, unit) {
   if (!unit) return 'check you have';
@@ -2033,16 +2076,18 @@ class Component extends DCLogic {
       peopleTxt: F.people === 1 ? '1 person' : F.people + ' people', less: () => this.setPeople(F.people - 1), more: () => this.setPeople(F.people + 1),
       picked: (F.dinner || []).map((id) => { const m = mealById(id); return { name: m.name, sub: recipeSub(m), remove: () => this.toggleDinner(id), removeAria: 'Remove ' + m.name }; }),
       hasDin: !!(F.dinner && F.dinner.length), noDin: !(F.dinner && F.dinner.length), dinHead: (F.dinner || []).length + ' of 7 dinners picked',
-      suggest: suggestDinners(F, 5).map((o) => ({ name: o.m.name, sub: o.shared.length ? 'Shares ' + o.shared.length + ': ' + o.shared.slice(0, 4).join(', ') + (o.shared.length > 4 ? '…' : '') : 'Nothing in common yet',
-        add: () => this.toggleDinner(o.m.id), addAria: 'Add ' + o.m.name, full: (F.dinner || []).length >= 7, notFull: (F.dinner || []).length < 7 })),
+      suggest: suggestDinners(F, 5).map((o) => { const more = o.shared.filter((x) => o.uses.indexOf(x) < 0); return { name: o.m.name, sub: more.length ? (o.uses.length ? 'Also shares: ' : 'Shares ' + more.length + ': ') + more.slice(0, 4).join(', ') + (more.length > 4 ? '…' : '') : o.uses.length ? '' : 'Nothing in common yet',
+        uses: o.uses.length ? 'Uses up leftover ' + o.uses.slice(0, 3).map(shortName).join(', ') : '', hasUses: o.uses.length > 0,
+        add: () => this.toggleDinner(o.m.id), addAria: 'Add ' + o.m.name, full: (F.dinner || []).length >= 7, notFull: (F.dinner || []).length < 7 }; }),
       noDinBook: DINNER_BOOK.length === 0, canPlan: DINNER_BOOK.length > 0,
+      leftTxt: gl.filter((g) => g.lots && !g.have).map((g) => fmtLeft(g.left, g.unit) + ' ' + shortName(g.name)).join(', '), hasLeft: gl.some((g) => g.lots && !g.have),
       // grocery list
       emptyList: gl.length === 0,
       ask: gl.filter((g) => g.ask).map((g) => ({ name: g.name, amt: fmtAmt(g.qty, g.unit), sub: 'You had this on ' + fmtShort(F.have[g.name]) + ' · need ' + fmtAmt(g.qty, g.unit),
         yes: () => this.stillHave(g.name), no: () => this.needIt(g.name), yesAria: 'Still have ' + g.name, noAria: 'Need to buy ' + g.name })),
       haveRows: gl.filter((g) => g.have).map((g) => ({ name: g.name, undo: () => this.needIt(g.name), undoAria: 'Put ' + g.name + ' back on the list' })),
       aisles: AISLES.map((a) => ({ name: a === 'Pantry' ? 'Pantry: spices, sauces & oils' : a, items: gl.filter((g) => g.aisle === a && !g.have && !g.ask).map((g) => { const k = g.name + '|' + g.unit; const gotIt = !!F.got[k]; if (gotIt) got++;
-        return { name: g.name, amt: fmtAmt(g.qty, g.unit), done: gotIt, notDone: !gotIt, doneStr: gotIt ? 'true' : 'false', aria: (gotIt ? 'Got it: ' : 'Need: ') + g.name, toggle: () => this.toggleGot(k), textStyle: gotIt ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
+        return { name: g.name, amt: g.packs ? packTxt(g) : fmtAmt(g.qty, g.unit), use: g.packs ? 'Recipes use ' + fmtAmt(g.qty, g.unit) + (g.left > 1e-6 ? ' · ' + fmtLeft(g.left, g.unit) + ' left over' : '') : '', hasUse: !!g.packs, lots: !!g.lots, done: gotIt, notDone: !gotIt, doneStr: gotIt ? 'true' : 'false', aria: (gotIt ? 'Got it: ' : 'Need: ') + g.name, toggle: () => this.toggleGot(k), textStyle: gotIt ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
           canHave: !!g.unit, haveIt: () => this.markHave(g.name), haveAria: 'I have ' + g.name }; }) })).filter((a) => a.items.length) };
     // the recipe directory for the section on screen: grouped by meat, favorites first, search filters by name
     const isD = s.fView === 'dinners'; const BOOK = isD ? DINNER_BOOK : PREP_BOOK; const q = (s.fSearch || '').trim();
