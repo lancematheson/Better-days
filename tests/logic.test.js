@@ -492,7 +492,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     && L.recipeGroup({ ing: [['Eggs', 12, 'each', 'Dairy & eggs']] }) === 'Meatless', 'main meat decides the group (most ounces)');
   v.dir[0].toggle(); v = T.renderVals().fv; ok(v.dir[0].open && v.dir[0].rows[0].name === 'Test prep bowls', 'tap a group to open it');
   const r0 = v.dir[0].rows[0]; r0.info(); v = T.renderVals().fv; const r0o = v.dir[0].rows[0];
-  ok(r0o.open && r0o.ing.map((i) => i.name + ' ' + i.amt).join() === 'Chicken breast 24 oz (1.5 lb),Brown rice 1 cup,Broccoli 4 cups,Olive oil to taste' && /p\. 42/.test(r0o.how), 'tap a recipe for its ingredients and page');
+  ok(r0o.open && r0o.ing.map((i) => i.name + ' ' + i.amt).join() === 'Chicken breast 30 oz (1.9 lb),Brown rice 1¼ cups,Broccoli 5 cups,Olive oil to taste' && /p\. 42/.test(r0o.how) && r0o.scaleTxt === 'Amounts for 5 portions (recipe makes 4)', 'tap a recipe: ingredients scaled to 5 portions of a 4-portion recipe (×1.25), and the page');
   r0o.toggleFav(); v = T.renderVals().fv; ok(v.dir[0].name === '★ Favorites' && v.dir[0].open && v.dir[0].rows[0].favIcon === '★' && T.state.food.fav.tp1, 'favorites get their own group on top');
   T.state.fSearch = 'egg'; v = T.renderVals().fv; ok(rowsOf(v).map((b) => b.name).join() === 'Test egg muffins' && v.dir.every((g) => g.open), 'search filters by name and opens the groups'); T.state.fSearch = 'zzz'; ok(T.renderVals().fv.dirEmpty, 'no matches message'); T.state.fSearch = '';
   openAll('p'); v = T.renderVals().fv; rowsOf(v).find((b) => b.name === 'Test egg muffins').add(); v = T.renderVals().fv;
@@ -512,6 +512,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const pool = L.DINNER_BOOK.map((m) => m.id).filter((id) => T.state.food.dinner.indexOf(id) < 0); pool.slice(0, 6).forEach((id) => T.toggleDinner(id));
   v = T.renderVals().fv; ok(T.state.food.dinner.length === 7 && rowsOf(v).filter((b) => b.notPicked).every((b) => b.full && !b.canAdd) && v.suggest.every((o) => o.full), 'no more than 7 dinners');
   v.picked[6].remove(); ok(T.state.food.dinner.length === 6, 'remove a dinner');
+  { const d0x = rowsOf(T.renderVals().fv).find((b) => b.name === 'Chicken A'); d0x.info(); const d1 = rowsOf(T.renderVals().fv).find((b) => b.name === 'Chicken A');
+    ok(d1.scaleTxt === 'Amounts for 2 people (recipe serves 4)' && d1.ing[0].name === 'Chicken breast' && d1.ing[0].amt === '4 oz', 'dinner ingredients scaled to people ÷ serves (8 oz × 2/4 = 4 oz)'); }
   const d0 = rowsOf(T.renderVals().fv).find((b) => b.name === 'Chicken A'); ok(d0.sub === '4.8★ · makes 4' && d0.picked && d0.pickedLabel === '✓ Added', 'dinner row: page, rating, servings');
   T.state.food.have = { Eggs: '2026-10-20' }; T.state.food.haveOk = {};
   // grocery list: remembered Eggs (from the prep) asks first; "I have it" / "Still have" / "Need it" / Undo

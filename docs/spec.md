@@ -224,8 +224,9 @@ from Summary) and Notes moved into Planner.
      main meat** (the meat item with the most ounces): ★ Favorites (only if any; open by default), Chicken, Beef, Pork,
      Turkey, Seafood, Meatless, each a tappable header with "N recipes" (closed by default; all open while searching).
      Each row: ☆/★ favorite (kept in `food.fav`, shared by both books), name ⓘ, "p. N · cal, protein · makes N", and Pick /
-     Add (or "✓ This week" / "✓ Added", tap to undo). Tap a recipe for its ingredient list (amounts for the whole recipe;
-     spices "to taste") and "Cook from the book: [book], p. N". (The books' instructions are not copied into the app,
+     Add (or "✓ This week" / "✓ Added", tap to undo). Tap a recipe for its ingredient list, **scaled like the grocery list** ("Amounts for 5 portions (recipe makes 10)" using
+     this week's portion count, 5 until one is picked; dinners "Amounts for 1 person (recipe serves 2)"; rounded up to
+     what you'd buy; spices "to taste") and "Cook from the book: [book], p. N". (The books' instructions are not copied into the app,
      whose code is public; see §10 for the private-file idea.)
    - **Prep:** **one meal prep a week** covers the lunches (Lance, Nov 2026). The chosen card ("This week's meal prep ·
      covers your lunches") shows name, "Stealth Health · p. N · recipe makes N", ✕ (skip this week) and **Make − N

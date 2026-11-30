@@ -2022,13 +2022,16 @@ class Component extends DCLogic {
     // the recipe directory for the section on screen: grouped by meat, favorites first, search filters by name
     const isD = s.fView === 'dinners'; const BOOK = isD ? DINNER_BOOK : PREP_BOOK; const q = (s.fSearch || '').trim();
     const match = (r) => !q || foodWords(q).every((w) => foodWords(r.name).some((x) => x.indexOf(w) === 0));
+    const prepN = F.prep.length ? F.prep[0].portions : 5; // prep amounts use this week's portion count (5 until one is picked)
     const mkRow = (r) => { const on = isD ? (F.dinner || []).indexOf(r.id) >= 0 : !!(F.prep.length && F.prep[0].id === r.id); const fav = !!F.fav[r.id]; const op = s.fOpen === r.id;
       return { name: r.name, sub: recipeSub(r), picked: on, notPicked: !on, add: () => (isD ? this.toggleDinner(r.id) : this.addPrep(r.id)), addLabel: isD ? 'Add' : 'Pick', pickedLabel: isD ? '✓ Added' : '✓ This week',
         unpick: () => (isD ? this.toggleDinner(r.id) : this.removePrep(r.id)), addAria: (isD ? 'Add ' : 'Pick ') + r.name, full: isD && !on && (F.dinner || []).length >= 7, canAdd: !on && !(isD && (F.dinner || []).length >= 7),
         fav: fav, favStr: fav ? 'true' : 'false', favIcon: fav ? '★' : '☆', favStyle: fav ? 'color: #FFD60A' : 'color: #8E8E93', toggleFav: () => this.toggleFav(r.id), favAria: (fav ? 'Unfavorite ' : 'Favorite ') + r.name,
         open: op, openStr: op ? 'true' : 'false', info: () => this.setState({ fOpen: this.state.fOpen === r.id ? null : r.id }), infoAria: (op ? 'Hide details: ' : 'Show ingredients: ') + r.name,
-        how: 'Cook from the book: ' + (isD ? 'The Original Stealth Health Cookbook' : 'Stealth Health Slow Cooker Cookbook') + ', p. ' + r.page + '. Amounts are for the whole recipe (makes ' + r.serves + ').',
-        ing: r.ing.map((g) => ({ name: g[0], amt: g[2] ? fmtAmt(g[1], g[2]) : 'to taste' })) }; };
+        how: 'Cook from the book: ' + (isD ? 'The Original Stealth Health Cookbook' : 'Stealth Health Slow Cooker Cookbook') + ', p. ' + r.page + '.',
+        scaleTxt: isD ? 'Amounts for ' + (F.people === 1 ? '1 person' : F.people + ' people') + ' (recipe serves ' + r.serves + ')' : 'Amounts for ' + prepN + ' portions (recipe makes ' + r.serves + ')',
+        // scaled like the grocery list: dinners by people ÷ serves, prep by portions ÷ what the recipe makes
+        ing: r.ing.map((g) => ({ name: g[0], amt: g[2] ? fmtAmt(g[1] * (isD ? F.people : prepN) / r.serves, g[2]) : 'to taste' })) }; };
     const rows = BOOK.filter(match);
     const favs = rows.filter((r) => F.fav[r.id]);
     const groups = (favs.length ? [['★ Favorites', favs]] : []).concat(['Chicken', 'Beef', 'Pork', 'Turkey', 'Seafood', 'Meatless'].map((g) => [g, rows.filter((r) => recipeGroup(r) === g)])).filter((g) => g[1].length);
