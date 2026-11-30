@@ -151,11 +151,11 @@ from Summary) and Notes moved into Planner.
      drills for that area.
    - **Strength (~33–45 min):** 5 exercises with sets × reps and rest, big lifts first. Back / Chest = 2 big lifts + 3
      accessories; Legs = 1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps +
-     1 triceps. Rest: big lifts 2–3 min, others 1–2 min (ACSM 2009 resistance-training position stand).
+     1 triceps. Rest: big lifts 2–3 min, others 90 s–2 min (Singer et al. 2024: small benefit past 60 s, no clear difference past 90 s).
    - **Finisher (~10 min), separate from strength:** **Heavy bag** 4 × 2 min rounds, 1 min rest, or **Short run** 10 min,
      easy start then steady. Every workout ends with one. (This replaced the cool-down stretches, Nov 2026, at Lance's request.)
    The header shows "≈ N min · n of 11 done". Estimate: strength = 1 min setup + 45 s per set + rest between sets
-   (2.5 min big, 1.5 min other); cardio 5, mobility drill 1.25, heavy bag 11, run 10 min. Every generated workout lands
+   (2.5 min big, 1.75 min other); cardio 5, mobility drill 1.25, heavy bag 11, run 10 min. Every generated workout lands
    about 50–65 min. No exercise repeats within a workout. ↻ swaps one exercise (same slot, same block); on the finisher
    it switches heavy bag ↔ run (and remembers the choice); the easy cardio can't be swapped.
    **How-to:** tapping an exercise name (marked ⓘ) shows a 1–2 sentence how-to under it; tap again to hide; one open at
@@ -172,10 +172,25 @@ from Summary) and Notes moved into Planner.
    replaces that entry; a newly generated workout the same day is a separate entry. Kept in `wlog` [{ wid, date, area,
    mins, of, items: [{ name, scheme, block, w }] }]; Delete All Data clears it.
    **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
-   **Sources card** (built-in library, decided Nov 2026; nothing is fetched): ACSM resistance training position stand
-   (2009, PubMed 19204579), ACSM exercise quantity and quality position stand incl. flexibility (2011, PubMed 21694556),
-   ACE Exercise Library (how to do each move) and NSCA, plus "not medical advice". The links were written from memory and
-   could not be opened from the build session; check they open on the phone.
+   **This week** line under the title: logged workouts per area this week (Mon–Sun) from `wlog`, e.g. "Back 1 · Chest 0 ·
+   Legs 0 · Arms 0 · aim to work each area 2 days a week" (ACSM 2026: every major muscle group at least 2 days a week).
+   **Sources card** (built-in library; nothing is fetched). Updated Nov 2026 to recent sources only, at Lance's request:
+   - ACSM position stand, *Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in
+     Healthy Adults: An Overview of Reviews*, Med Sci Sports Exerc 2026;58(4):851–872, doi 10.1249/MSS.0000000000003897
+     (first update since 2009): all major muscle groups ≥2 days/week, ~10+ hard sets per muscle per week for size, heavier
+     loads for strength, training to failure and machines vs free weights don't consistently matter, progress gradually.
+     Plus ACSM's summary page (acsm.org/resistance-training-guidelines-update-2026/). The app: 3–4 sets, big lifts heavier,
+     "stop 1–3 reps before you'd fail".
+   - Singer et al. 2024, *Give it a rest*, Bayesian meta-analysis of inter-set rest, Front Sports Act Living, PMID 39205815.
+   - 2024 stretching meta-analysis, Isokinetics & Exercise Science 32(3), PMC11239752: dynamic stretching before training;
+     static holds ≥60 s beforehand may reduce performance. The warm-up is dynamic only.
+   - Physical Activity Guidelines for Americans, 2nd ed. (HHS; still current per HHS's page, updated Nov 2025): 75–150 min of
+     vigorous aerobic activity a week; the finisher counts toward it.
+   - ACE Exercise Library for how each move is done. Exercise picks and how-to tips are standard moves and coaching cues
+     (said plainly on the card), plus "not medical advice".
+   Facts were gathered by web search of the journal, ACSM, PubMed and HHS listings; the full paper text and the links
+   themselves could not be opened from the build session (blocked there), so check the links open on the phone.
+   (Replaced: ACSM 2009 and 2011 position stands and the NSCA link.)
 
 
 ## 6. Advice / tips

@@ -348,7 +348,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
       [w.items.some((x) => x.block === 'cool'), 'no stretches'], [w.items.slice(0, 5).some((x) => x.block !== 'warm'), 'order'],
       [new Set(names).size !== names.length, 'repeat'], [w.items.some((x) => !x.name || !x.scheme), 'blank'],
       [str.some((x, i) => x.group !== plans[area][i]), 'plan'],
-      [str.some((x) => x.rest !== (big.includes(x.group) ? 'rest 2–3 min' : 'rest 1–2 min')), 'rest'], [warm.concat(end).some((x) => x.rest), 'no rest on warm-up']
+      [str.some((x) => x.rest !== (big.includes(x.group) ? 'rest 2–3 min' : 'rest 90 s–2 min')), 'rest'], [warm.concat(end).some((x) => x.rest), 'no rest on warm-up']
     ].filter((x) => x[0]);
     if (bad.length) { allOk = false; why = why || area + ': ' + bad.map((x) => x[1]).join(); }
     const m = L.workoutMinutes(w); minM = Math.min(minM, m); maxM = Math.max(maxM, m);
@@ -366,7 +366,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(v.title === 'Legs workout' && v.blocks.map((b) => b.title + ':' + b.rows.length).join() === 'Warm-up & mobility:5,Strength:5,Finisher:1' && v.blocks[2].rows[0].name === 'Short run' && /^≈ \d+ min · 0 of 11 done$/.test(v.sub), 'generate Legs with a run finisher');
   ok(!v.blocks[0].rows[0].canSwap && v.blocks[2].rows[0].canSwap && v.blocks[2].rows[0].swapAria === 'Switch to heavy bag' && !v.blocks[2].rows[0].hasLift, 'cardio fixed; finisher switch; no weight box on finisher');
   v.blocks[2].rows[0].swap(); ok(T.renderVals().wv.blocks[2].rows[0].name === 'Heavy bag' && T.state.wFinisher === 'bag', '↻ switches run to heavy bag');
-  ok(/rest 2–3 min$/.test(v.blocks[1].rows[0].scheme) && /rest 1–2 min$/.test(v.blocks[1].rows[2].scheme), 'rest times shown on strength rows');
+  ok(/rest 2–3 min$/.test(v.blocks[1].rows[0].scheme) && /rest 90 s–2 min$/.test(v.blocks[1].rows[2].scheme), 'rest times shown on strength rows');
   const r0 = () => T.renderVals().wv.blocks[1].rows[0];
   ok(!r0().open && r0().how.length > 30, 'how-to hidden at first'); r0().info(); ok(r0().open && r0().openStr === 'true' && /^Hide how-to/.test(r0().infoAria), 'tap shows the how-to');
   T.renderVals().wv.blocks[1].rows[1].info(); ok(!r0().open && T.renderVals().wv.blocks[1].rows[1].open, 'one open at a time'); T.renderVals().wv.blocks[1].rows[1].info(); ok(!T.renderVals().wv.blocks[1].rows[1].open, 'tap again hides it');
@@ -417,6 +417,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(T.renderVals().wv.finLabel === 'Update Logged Workout', 'button now updates'); T.renderVals().wv.blocks[2].rows[0].toggle(); T.renderVals().wv.finish();
   ok(T.state.wlog.length === 1 && T.state.wlog[0].items.length === 3 && /Updated/.test(T.state.wMsg), 'finishing again updates the same entry');
   T.renderVals().wv.generate(); T.renderVals().wv.blocks[0].rows[0].toggle(); T.renderVals().wv.finish(); ok(T.state.wlog.length === 2, 'a second workout the same day is its own entry');
+  T.state.wlog.push({ wid: 9, date: L.addDays(L.getToday(), -8), area: 'Back', mins: 50, of: 11, items: [] });
+  ok(T.renderVals().wv.week === 'Back 2 · Chest 0 · Legs 0 · Arms 0', 'this week tally counts logged workouts per area (Mon–Sun): ' + T.renderVals().wv.week); T.state.wlog.pop();
   T.state.tab = 'history'; T.state.hMode = 'personal'; T.state.sel = L.getToday(); const sh = T.renderVals().sheet;
   const titles = sh.more.map((m) => m.title);
   ok(sh.tasks.length === 1 && titles[0] === 'Work to-dos' && titles.filter((t) => / workout$/.test(t)).length === 2 && titles[titles.length - 1] === 'Notes', 'History day lists to-dos, work to-dos, workouts and notes: ' + titles.join(' | '));

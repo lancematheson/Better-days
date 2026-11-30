@@ -499,9 +499,17 @@ function migrateNotes(n) {
 // Built for Lance's home gym: squat rack with pull-up bar, barbell and plates, bench, cable machine, dumbbells,
 // kettlebells and a heavy bag. No leg machines (leg press, leg curl, leg extension) and no bike.
 // Structure and numbers follow ACSM guidance:
-//  - strength: multi-joint lifts first, 2-3 min rest after big lifts, 1-2 min after accessories, 8-12 reps for most work
-//    (ACSM position stand, Progression Models in Resistance Training for Healthy Adults, 2009)
-//  - warm-up, mobility and cardio finisher (ACSM position stand, Quantity and Quality of Exercise, 2011)
+// Sources (checked Nov 2026):
+//  - ACSM position stand, Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance
+//    in Healthy Adults (Med Sci Sports Exerc 2026;58(4):851-872): progressive training of all major muscle groups at
+//    least 2 days a week; about 10+ hard sets per muscle per week for size; heavier loads for strength; going to
+//    failure and machines vs free weights don't matter much. So: 3-4 sets, big lifts heavier, end sets 1-3 reps short.
+//  - Singer et al. 2024, Bayesian meta-analysis of inter-set rest (Front Sports Act Living, PMID 39205815): small benefit
+//    resting more than 60 s, no clear difference past 90 s. So: accessories rest 90 s-2 min; big lifts 2-3 min.
+//  - 2024 stretching meta-analysis (Isokinetics & Exercise Science 32(3), PMC11239752): dynamic stretching before
+//    training; static holds of 60 s+ before lifting may hurt performance. So the warm-up is dynamic only.
+//  - Physical Activity Guidelines for Americans, 2nd ed. (HHS; still the current federal guideline): 75-150 min a week of
+//    vigorous aerobic activity; the bag or run finisher counts toward it.
 // Each entry: [name, sets x reps or time]. Big-lift groups get the longer rest.
 const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders'];
 const EXERCISES = {
@@ -636,11 +644,11 @@ function fmtLb(n) { return (Math.round(n * 10) / 10) + ' lb'; }
 function pickExercise(group, taken, R, block) {
   const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
   const big = BIG_GROUPS.indexOf(group) >= 0;
-  return { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 1–2 min') : '', group: group, block: block, done: false };
+  return { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 90 s–2 min') : '', group: group, block: block, done: false };
 }
-// Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.5 min others),
+// Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.75 min others),
 // plus a minute to set up and move on.
-function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.5); }
+function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.75); }
 function itemMinutes(it) { return it.block === 'strength' ? strengthMinutes(it) : it.block === 'finish' ? (it.group === 'run' ? 10 : 11) : it.group === 'cardio' ? 5 : 1.25; }
 function workoutMinutes(w) { return Math.round(w.items.reduce(function (t, it) { return t + itemMinutes(it); }, 0)); }
 // 1 hour: 5 min cardio + 4 mobility drills (about 10 min), 5 strength exercises (about 35-45 min),
@@ -1666,6 +1674,8 @@ class Component extends DCLogic {
       areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
       fins: [['bag', 'Heavy bag'], ['run', 'Short run']].map((f) => ({ name: f[1], selStr: s.wFinisher === f[0] ? 'true' : 'false', style: s.wFinisher === f[0] ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', pick: () => this.setState({ wFinisher: f[0] }) })),
       generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: (W ? 'Generate New ' : 'Generate ') + s.wArea + ' Workout',
+      week: (() => { const wk0 = weekKey(TODAY); const n = (a) => s.wlog.filter((e) => e.area === a && weekKey(e.date) === wk0).length;
+        return WORKOUT_AREAS.map((a) => (a === 'Arms/Shoulders' ? 'Arms' : a) + ' ' + n(a)).join(' · '); })(),
       has: !!W, none: !W, title: W ? W.area + ' workout' : '',
       sub: W ? '≈ ' + workoutMinutes(W) + ' min · ' + W.items.filter((x) => x.done).length + ' of ' + W.items.length + ' done' : '',
       blocks: W ? BLK.map((b) => {

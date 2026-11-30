@@ -935,6 +935,7 @@ input,select,textarea{font-size:16px!important}
   <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
     <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">1 hour · mobility + strength</span>
     <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Workout</h1>
+    <span style="font-size: 13px; color: #98989F; margin-top: 4px">This week: {{wv.week}} · aim to work each area 2 days a week</span>
   </div>
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="group" aria-label="Area">
@@ -996,16 +997,18 @@ input,select,textarea{font-size:16px!important}
     <button onClick="{{wv.finish}}" style="min-height: 52px; border-radius: 14px; border: none; background: #30D158; color: #000000; font-size: 17px; font-weight: 800">{{wv.finLabel}}</button>
     <button onClick="{{wv.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
     <sc-if value="{{wv.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{wv.msg}}</span></sc-if>
-    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an exercise for a quick how-to. Tap ↻ to swap one (on the finisher it switches bag and run). Type the weight you used and it’s saved for next time. Pick weights you can finish every set with good form.</span>
+    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an exercise for a quick how-to. Tap ↻ to swap one (on the finisher it switches bag and run). Type the weight you used and it’s saved for next time. Pick weights you can finish every set with good form, stopping 1–3 reps before you’d fail.</span>
   </sc-if>
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
     <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
-    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps, rest times and exercise order follow the American College of Sports Medicine (ACSM). The warm-up, mobility work and cardio finisher follow ACSM’s exercise guidance. Exercises and how-tos are standard moves and cues found in trusted exercise libraries.</span>
-    <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: Resistance training for healthy adults (2009)</a>
-    <a href="https://pubmed.ncbi.nlm.nih.gov/21694556/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: Exercise and flexibility guidance (2011)</a>
-    <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACE Exercise Library (how to do each move)</a>
-    <a href="https://www.nsca.com/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">NSCA (strength and conditioning association)</a>
-    <span style="font-size: 12px; color: #98989F; line-height: 1.4">General fitness information, not medical advice. Check with a doctor first if you have an injury or health condition.</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps and loads follow the American College of Sports Medicine’s 2026 resistance training guidelines: train every major muscle group at least 2 days a week, about 10+ hard sets per muscle a week, and end each set with 1–3 reps left (going to failure isn’t needed). Rest times follow a 2024 review of rest between sets. The warm-up is dynamic stretching only, per a 2024 stretching review. The bag or run finisher counts toward the U.S. guideline of 75–150 minutes of vigorous cardio a week.</span>
+    <a href="https://doi.org/10.1249/MSS.0000000000003897" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM position stand: resistance training (2026)</a>
+    <a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: 5 things to know (2026 summary)</a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/39205815/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Singer et al.: rest between sets (2024)</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11239752/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">Stretching and strength review (2024)</a>
+    <a href="https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">U.S. Physical Activity Guidelines (current)</a>
+    <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACE Exercise Library (videos of each move)</a>
+    <span style="font-size: 12px; color: #98989F; line-height: 1.4">The exercise picks and how-to tips are standard moves and coaching cues; ACE shows how each one is done. General fitness information, not medical advice. Check with a doctor first if you have an injury or health condition.</span>
   </div>
 </div>
 </sc-if>
@@ -1574,7 +1577,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · 4339af3'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · 3572a3c'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2070,9 +2073,17 @@ function migrateNotes(n) {
 // Built for Lance's home gym: squat rack with pull-up bar, barbell and plates, bench, cable machine, dumbbells,
 // kettlebells and a heavy bag. No leg machines (leg press, leg curl, leg extension) and no bike.
 // Structure and numbers follow ACSM guidance:
-//  - strength: multi-joint lifts first, 2-3 min rest after big lifts, 1-2 min after accessories, 8-12 reps for most work
-//    (ACSM position stand, Progression Models in Resistance Training for Healthy Adults, 2009)
-//  - warm-up, mobility and cardio finisher (ACSM position stand, Quantity and Quality of Exercise, 2011)
+// Sources (checked Nov 2026):
+//  - ACSM position stand, Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance
+//    in Healthy Adults (Med Sci Sports Exerc 2026;58(4):851-872): progressive training of all major muscle groups at
+//    least 2 days a week; about 10+ hard sets per muscle per week for size; heavier loads for strength; going to
+//    failure and machines vs free weights don't matter much. So: 3-4 sets, big lifts heavier, end sets 1-3 reps short.
+//  - Singer et al. 2024, Bayesian meta-analysis of inter-set rest (Front Sports Act Living, PMID 39205815): small benefit
+//    resting more than 60 s, no clear difference past 90 s. So: accessories rest 90 s-2 min; big lifts 2-3 min.
+//  - 2024 stretching meta-analysis (Isokinetics & Exercise Science 32(3), PMC11239752): dynamic stretching before
+//    training; static holds of 60 s+ before lifting may hurt performance. So the warm-up is dynamic only.
+//  - Physical Activity Guidelines for Americans, 2nd ed. (HHS; still the current federal guideline): 75-150 min a week of
+//    vigorous aerobic activity; the bag or run finisher counts toward it.
 // Each entry: [name, sets x reps or time]. Big-lift groups get the longer rest.
 const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders'];
 const EXERCISES = {
@@ -2207,11 +2218,11 @@ function fmtLb(n) { return (Math.round(n * 10) / 10) + ' lb'; }
 function pickExercise(group, taken, R, block) {
   const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
   const big = BIG_GROUPS.indexOf(group) >= 0;
-  return { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 1–2 min') : '', group: group, block: block, done: false };
+  return { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 90 s–2 min') : '', group: group, block: block, done: false };
 }
-// Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.5 min others),
+// Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.75 min others),
 // plus a minute to set up and move on.
-function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.5); }
+function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.75); }
 function itemMinutes(it) { return it.block === 'strength' ? strengthMinutes(it) : it.block === 'finish' ? (it.group === 'run' ? 10 : 11) : it.group === 'cardio' ? 5 : 1.25; }
 function workoutMinutes(w) { return Math.round(w.items.reduce(function (t, it) { return t + itemMinutes(it); }, 0)); }
 // 1 hour: 5 min cardio + 4 mobility drills (about 10 min), 5 strength exercises (about 35-45 min),
@@ -3237,6 +3248,8 @@ class Component extends DCLogic {
       areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
       fins: [['bag', 'Heavy bag'], ['run', 'Short run']].map((f) => ({ name: f[1], selStr: s.wFinisher === f[0] ? 'true' : 'false', style: s.wFinisher === f[0] ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', pick: () => this.setState({ wFinisher: f[0] }) })),
       generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: (W ? 'Generate New ' : 'Generate ') + s.wArea + ' Workout',
+      week: (() => { const wk0 = weekKey(TODAY); const n = (a) => s.wlog.filter((e) => e.area === a && weekKey(e.date) === wk0).length;
+        return WORKOUT_AREAS.map((a) => (a === 'Arms/Shoulders' ? 'Arms' : a) + ' ' + n(a)).join(' · '); })(),
       has: !!W, none: !W, title: W ? W.area + ' workout' : '',
       sub: W ? '≈ ' + workoutMinutes(W) + ' min · ' + W.items.filter((x) => x.done).length + ' of ' + W.items.length + ' done' : '',
       blocks: W ? BLK.map((b) => {
