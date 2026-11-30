@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, generateWorkout, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -315,8 +315,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 // Notes: sections of long-term checklists; Gift Ideas groups by person with prices.
 {
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tab = 'notes';
-  let n = T.renderVals().nt; ok(n.home && n.sections.map((x) => x.name).join() === 'Gift Ideas,Bucket List,Grocery List,General', 'starter sections');
-  n.sections[2].open(); T.state.nDraft.text = '  Eggs '; T.state.nDraft.detail = 'dozen'; T.addNoteItem(); T.state.nDraft.text = 'Milk'; T.addNoteItem();
+  let n = T.renderVals().nt; ok(n.home && n.sections.map((x) => x.name).join() === 'Gift Ideas,Workout,Bucket List,Grocery List,General', 'starter sections');
+  n.sections[3].open(); T.state.nDraft.text = '  Eggs '; T.state.nDraft.detail = 'dozen'; T.addNoteItem(); T.state.nDraft.text = 'Milk'; T.addNoteItem();
   n = T.renderVals().nt; ok(n.inSec && n.title === 'Grocery List' && n.open.length === 2 && n.open[0].text === 'Eggs' && n.open[0].detail === 'dozen' && n.count === '2 open', 'add items with optional detail');
   n.open[0].toggle(); n = T.renderVals().nt; ok(n.open.length === 1 && n.doneList.length === 1 && n.doneHead === 'Done (1)', 'checked items move to Done');
   n.clearDone(); ok(T.state.notes.items.length === 1, 'clear done');
@@ -329,10 +329,32 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   by.Mom.items[0].toggle(); ok(/1 bought/.test(T.renderVals().nt.people.find((g) => g.who === 'Mom').sub), 'checking a gift marks it bought');
   ok(L.parsePrice('$1,250') === 1250 && L.parsePrice('12.5') === 12.5 && L.fmtMoney(28.5) === '$28.50' && L.fmtMoney(35) === '$35', 'price reading and display');
   T.renderVals().nt.back(); T.renderVals().nt.startNew(); T.state.nNew = 'Movies to watch'; T.renderVals().nt.saveNew();
-  n = T.renderVals().nt; ok(n.sections.length === 5 && n.sections[4].name === 'Movies to watch', 'add a section');
-  n.sections[4].open(); T.renderVals().nt.startRename(); T.state.nRename = 'Movies'; T.renderVals().nt.saveRename(); ok(T.renderVals().nt.title === 'Movies', 'rename a section');
-  T.state.nDraft.text = 'Dune'; T.addNoteItem(); T.renderVals().nt.del(); ok(T.state.notes.sections.length === 5, 'delete needs a second tap');
-  T.renderVals().nt.del(); ok(T.state.notes.sections.length === 4 && !T.state.notes.items.some((x) => x.text === 'Dune') && T.renderVals().nt.home, 'deleted with its items');
+  n = T.renderVals().nt; ok(n.sections.length === 6 && n.sections[5].name === 'Movies to watch', 'add a section');
+  n.sections[5].open(); T.renderVals().nt.startRename(); T.state.nRename = 'Movies'; T.renderVals().nt.saveRename(); ok(T.renderVals().nt.title === 'Movies', 'rename a section');
+  T.state.nDraft.text = 'Dune'; T.addNoteItem(); T.renderVals().nt.del(); ok(T.state.notes.sections.length === 6, 'delete needs a second tap');
+  T.renderVals().nt.del(); ok(T.state.notes.sections.length === 5 && !T.state.notes.items.some((x) => x.text === 'Dune') && T.renderVals().nt.home, 'deleted with its items');
+}
+// Workout generator: 4 areas, balanced plans, no repeats, swap one, finisher, add to today.
+{
+  const plans = { Back: ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'], Chest: ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'], Legs: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'], 'Arms/Shoulders': ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] };
+  let allOk = true;
+  for (const area of Object.keys(plans)) for (let r = 0; r < 200; r++) {
+    const w = L.generateWorkout(area, r % 2 === 0); const names = w.items.map((x) => x.name);
+    if (w.items.length !== (r % 2 === 0 ? 6 : 5) || new Set(names).size !== names.length || w.items.slice(0, 5).some((x, i) => x.group !== plans[area][i]) || w.items.some((x) => !x.name || !x.scheme)) allOk = false;
+    if (r % 2 === 0 && w.items[5].name !== 'Heavy bag finisher') allOk = false;
+  }
+  ok(allOk, '800 workouts: right shape per area, big lifts first, no repeats, finisher when on');
+  const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.nextId = 1; T.state.tab = 'notes';
+  T.renderVals().nt.sections[1].open(); let n = T.renderVals().nt; ok(n.isWorkout && !n.hasWorkout && n.genLabel === 'Generate Back Workout', 'workout section starts empty');
+  n.areas[2].pick(); T.renderVals().nt.toggleFin(); T.renderVals().nt.generate(); n = T.renderVals().nt;
+  ok(n.wTitle === 'Legs workout' && n.exercises.length === 6 && !n.exercises[5].canSwap, 'generate Legs with finisher');
+  const before = n.exercises.map((x) => x.name); n.exercises[2].swap(); const after = T.renderVals().nt.exercises.map((x) => x.name);
+  ok(after[2] !== before[2] && after.filter((x, i) => i !== 2).join() === before.filter((x, i) => i !== 2).join() && new Set(after).size === 6, 'swap changes only that exercise, no repeats');
+  T.renderVals().nt.exercises[0].toggle(); ok(T.renderVals().nt.wSub === '1 of 6 done', 'check off exercises');
+  T.renderVals().nt.toToday(); ok(T.state.tasks.length === 1 && T.state.tasks[0].text === 'Legs workout' && T.state.tasks[0].pillar === 'physical' && T.state.tasks[0].date === L.getToday(), 'add to today as a Physical to-do');
+  T.renderVals().nt.toToday(); ok(T.state.tasks.length === 1 && /Already/.test(T.state.wMsg), 'not added twice');
+  const old = { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 2, name: 'General', kind: 'list' }], items: [], nextId: 9 };
+  const m = L.migrateNotes(old); ok(m.sections.map((x) => x.name).join() === 'Gift Ideas,Workout,General' && m.sections[1].id === 9 && m.nextId === 10 && L.migrateNotes(m) === m, 'older saves get the Workout section once');
 }
 // Carry-over: unfinished one-time to-dos move to today; done ones stay put.
 {

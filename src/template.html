@@ -805,6 +805,7 @@
         <h1 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em">{{nt.title}}</h1>
       </div>
 
+      <sc-if value="{{nt.notWorkout}}" hint-placeholder-val="{{true}}">
       <div style="background: #1C1C1E; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
         <div style="display: flex; gap: 8px">
           <label for="notetext" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{nt.ph}}</label>
@@ -822,6 +823,7 @@
         <label for="notedetail" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Detail (optional)</label>
         <input id="notedetail" type="text" value="{{nt.detail}}" onChange="{{nt.onDetail}}" onKeyDown="{{nt.onKey}}" placeholder="Detail (optional)" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px; min-width: 0">
       </div>
+      </sc-if>
 
       <sc-if value="{{nt.empty}}" hint-placeholder-val="{{false}}"><div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 14px; color: #98989F">Nothing here yet. Add your first item above.</div></sc-if>
 
@@ -869,6 +871,47 @@
               </sc-if>
             </div>
           </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{nt.isWorkout}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="group" aria-label="Area">
+              <sc-for list="{{nt.areas}}" as="o" hint-placeholder-count="4">
+                <button onClick="{{o.pick}}" aria-pressed="{{o.selStr}}" style="min-height: 44px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; {{o.style}}">{{o.name}}</button>
+              </sc-for>
+            </div>
+            <button onClick="{{nt.toggleFin}}" role="switch" aria-checked="{{nt.finStr}}" style="background: transparent; border: none; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0; font-size: 15px; text-align: left">
+              <span>Heavy bag finisher <span style="color: #98989F">(3 × 2 min rounds)</span></span>
+              <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; flex: none; {{nt.finTrack}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>
+            </button>
+            <button onClick="{{nt.generate}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{nt.genLabel}}</button>
+          </div>
+          <sc-if value="{{nt.hasWorkout}}" hint-placeholder-val="{{true}}">
+            <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0">
+                <span style="font-size: 18px; font-weight: 800">{{nt.wTitle}}</span>
+                <span style="font-size: 13px; color: #98989F">{{nt.wSub}}</span>
+              </div>
+              <sc-for list="{{nt.exercises}}" as="t" hint-placeholder-count="5">
+                <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A">
+                  <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="width: 44px; height: 52px; margin-left: -10px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; flex: none">
+                    <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #0A84FF; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
+                    <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366"></span></sc-if>
+                  </button>
+                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 0">
+                    <span style="font-size: 16px; font-weight: 600; {{t.textStyle}}">{{t.name}}</span>
+                    <span style="font-size: 13px; color: #98989F">{{t.scheme}}</span>
+                  </div>
+                  <sc-if value="{{t.canSwap}}" hint-placeholder-val="{{true}}"><button onClick="{{t.swap}}" aria-label="{{t.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <button onClick="{{nt.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
+            <sc-if value="{{nt.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{nt.wMsg}}</span></sc-if>
+          </sc-if>
+          <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap one exercise. Big lifts come first; pick weights you can finish every set with good form.</span>
         </div>
       </sc-if>
 

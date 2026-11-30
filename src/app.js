@@ -488,13 +488,50 @@ function scoreWord(v) { return v >= 8 ? 'Good' : v >= 5.5 ? 'Okay' : 'Bad'; }
 function answerLabel(v) { if (v === undefined) return ''; if (v === 'NA' || v == null) return 'N/A'; return scoreWord(v); }
 // ---------- Notes: long-term lists in sections (checklists; Gift Ideas groups by person with prices) ----------
 function defaultNotes() {
-  return { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 2, name: 'Bucket List', kind: 'list' }, { id: 3, name: 'Grocery List', kind: 'list' }, { id: 4, name: 'General', kind: 'list' }], items: [], nextId: 5 };
+  return { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 5, name: 'Workout', kind: 'workout' }, { id: 2, name: 'Bucket List', kind: 'list' }, { id: 3, name: 'Grocery List', kind: 'list' }, { id: 4, name: 'General', kind: 'list' }], items: [], nextId: 6, workout: null };
+}
+// Older saves (before the Workout section) get it added once, right after Gift Ideas.
+function migrateNotes(n) {
+  if (!n || n.sections.some(function (x) { return x.kind === 'workout'; })) return n;
+  const secs = n.sections.slice(); const at = secs.findIndex(function (x) { return x.kind === 'gift'; }) + 1;
+  secs.splice(at, 0, { id: n.nextId, name: 'Workout', kind: 'workout' });
+  return Object.assign({}, n, { sections: secs, nextId: n.nextId + 1, workout: n.workout || null });
+}
+// ---------- Workout generator: full gym + kettlebells + heavy bag ----------
+// Each slot in a plan draws from one group; big lifts come first. [name, sets x reps]
+const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders'];
+const EXERCISES = {
+  backBig: [['Deadlift', '3 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['T-bar or landmine row', '3 × 8–10']],
+  backMore: [['Lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12–15'], ['Face pulls', '3 × 15'], ['Kettlebell swing', '3 × 15'], ['Back extension', '3 × 12'], ['Dumbbell pullover', '3 × 12'], ['Single-arm cable row', '3 × 12 each side']],
+  chestBig: [['Barbell bench press', '4 × 6–8'], ['Incline barbell bench press', '3 × 6–8'], ['Dumbbell bench press', '3 × 8–10'], ['Incline dumbbell press', '3 × 8–10']],
+  chestMore: [['Cable fly', '3 × 12–15'], ['Low-to-high cable fly', '3 × 12–15'], ['Dumbbell fly', '3 × 12'], ['Push-ups', '3 × as many as you can'], ['Dips', '3 × 8–12'], ['Close-grip bench press', '3 × 8'], ['Kettlebell floor press', '3 × 10 each side'], ['Decline push-ups', '3 × 12'], ['Single-arm cable press', '3 × 12 each side']],
+  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Bulgarian split squat', '3 × 8 each leg'], ['Goblet squat (kettlebell)', '3 × 12'], ['Leg press', '3 × 10–12']],
+  legHinge: [['Romanian deadlift', '3 × 8–10'], ['Barbell hip thrust', '3 × 10'], ['Kettlebell swing', '3 × 15'], ['Cable pull-through', '3 × 12'], ['Good mornings', '3 × 10']],
+  legMore: [['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Leg curl', '3 × 12'], ['Leg extension', '3 × 12'], ['Standing calf raises', '4 × 15'], ['Reverse lunges', '3 × 10 each leg'], ['Kettlebell sumo deadlift', '3 × 12'], ['Cable kickbacks', '3 × 12 each leg']],
+  press: [['Standing barbell overhead press', '4 × 6–8'], ['Seated dumbbell shoulder press', '3 × 8–10'], ['Arnold press', '3 × 10'], ['Kettlebell push press', '3 × 8 each side']],
+  shoulder: [['Dumbbell lateral raise', '3 × 12–15'], ['Cable lateral raise', '3 × 12 each side'], ['Rear-delt fly', '3 × 15'], ['Face pulls', '3 × 15'], ['Front raise (plate or dumbbell)', '3 × 12'], ['Kettlebell halo', '3 × 8 each way']],
+  biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 12'], ['Incline dumbbell curl', '3 × 10'], ['Preacher curl', '3 × 10']],
+  triceps: [['Cable triceps pushdown', '3 × 12'], ['Overhead cable triceps extension', '3 × 12'], ['Skull crushers', '3 × 10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 12']]
+};
+const WORKOUT_PLAN = { 'Back': ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'], 'Chest': ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'],
+  'Legs': ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'], 'Arms/Shoulders': ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] };
+const FINISHER = ['Heavy bag finisher', '3 × 2 min rounds, 1 min rest'];
+// Pick one exercise for a slot, never repeating one already in the workout.
+function pickExercise(group, taken, R) {
+  const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
+  return { name: pick[0], scheme: pick[1], group: group, done: false };
+}
+function generateWorkout(area, finisher, R) {
+  R = R || Math.random; const items = [];
+  WORKOUT_PLAN[area].forEach(function (g) { items.push(pickExercise(g, items.map(function (x) { return x.name; }), R)); });
+  if (finisher) items.push({ name: FINISHER[0], scheme: FINISHER[1], group: 'finisher', done: false });
+  return { area: area, finisher: !!finisher, items: items };
 }
 // "$45", "45.50", "45" -> 45.5; anything else -> null
 function parsePrice(t) { const m = String(t || '').replace(/[, ]/g, '').match(/^\$?(\d+(?:\.\d{1,2})?)$/); return m ? +m[1] : null; }
 function fmtMoney(v) { return v == null ? '' : '$' + (Math.round(v * 100) % 100 ? v.toFixed(2) : String(Math.round(v))); }
 function makeNotes() {
-  const n = defaultNotes(); let id = 10;
+  const n = defaultNotes(); let id = 10; n.workout = generateWorkout('Back', true, rng(7));
   const add = (sid, text, extra) => n.items.push(Object.assign({ id: id++, sid: sid, text: text, detail: '', done: false, who: '', price: null }, extra || {}));
   add(1, 'Cozy scarf', { who: 'Mom', price: 35 }); add(1, 'Cookbook', { who: 'Mom', price: 28, done: true }); add(1, 'Running watch', { who: 'Me', price: 199 }); add(1, 'Board game', { who: 'Sarah', price: 40 });
   add(2, 'See the Northern Lights', { detail: 'Iceland or Norway' }); add(2, 'Run a half marathon'); add(2, 'Learn to surf', { done: true });
@@ -625,7 +662,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: S.notes || defaultNotes(), nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), wArea: 'Back', wFinisher: false, nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -941,6 +978,21 @@ class Component extends DCLogic {
   }
   renameSection(id, name) { const n = (name || '').trim(); if (!n) return; this.patchNotes({ sections: this.state.notes.sections.map((x) => (x.id === id ? Object.assign({}, x, { name: n }) : x)) }); this.setState({ nRename: null }); }
   deleteSection(id) { const s = this.state.notes; this.setState({ notes: Object.assign({}, s, { sections: s.sections.filter((x) => x.id !== id), items: s.items.filter((x) => x.sid !== id) }), nSel: null, nDel: 0 }); }
+  // Workout generator
+  setWorkout(w) { this.patchNotes({ workout: w }); }
+  genWorkout() { this.setWorkout(generateWorkout(this.state.wArea, this.state.wFinisher)); }
+  swapExercise(i) {
+    const w = this.state.notes.workout; if (!w || w.items[i].group === 'finisher') return;
+    const items = w.items.slice(); const taken = items.map(function (x) { return x.name; });
+    if (EXERCISES[items[i].group].filter(function (x) { return taken.indexOf(x[0]) < 0; }).length === 0) return; // nothing left to swap in
+    items[i] = pickExercise(items[i].group, taken, Math.random); this.setWorkout(Object.assign({}, w, { items: items }));
+  }
+  toggleExercise(i) { const w = this.state.notes.workout; const items = w.items.map(function (x, j) { return j === i ? Object.assign({}, x, { done: !x.done }) : x; }); this.setWorkout(Object.assign({}, w, { items: items })); }
+  workoutToToday() {
+    const w = this.state.notes.workout; if (!w) return; const name = w.area + ' workout';
+    if (this.state.tasks.some(function (t) { return t.date === TODAY && t.text === name; })) { this.setState({ wMsg: 'Already on today’s to-dos.' }); return; }
+    this.addTask(name, TODAY, null, 'physical'); this.setState({ wMsg: 'Added “' + name + '” to today in Planner.' });
+  }
   // Jump the Planner to a date picked from the pop-up calendar (Personal opens that day's Day view).
   pickDate(k) {
     if (this.state.pMode === 'work') this.setState({ wDate: k, pick: null });
@@ -1390,16 +1442,17 @@ class Component extends DCLogic {
     const nt = {
       home: !nsec, inSec: !!nsec,
       sections: NS.sections.map((x, i) => { const its = NS.items.filter((y) => y.sid === x.id); const open = its.filter((y) => !y.done).length;
-        return { name: x.name, sub: its.length ? open + ' open' + (its.length - open ? ' · ' + (its.length - open) + (x.kind === 'gift' ? ' bought' : ' done') : '') : 'Empty', open: () => this.setState({ nSel: x.id, nDraft: { text: '', detail: '', who: '', price: '' }, nDel: 0, nRename: null, nDoneOpen: false }),
+        const wk = x.kind === 'workout' ? NS.workout : null;
+        return { name: x.name, sub: x.kind === 'workout' ? (wk ? wk.area + ' workout · ' + wk.items.filter((y) => y.done).length + ' of ' + wk.items.length + ' done' : 'Generate a workout') : its.length ? open + ' open' + (its.length - open ? ' · ' + (its.length - open) + (x.kind === 'gift' ? ' bought' : ' done') : '') : 'Empty', open: () => this.setState({ nSel: x.id, nDraft: { text: '', detail: '', who: '', price: '' }, nDel: 0, nRename: null, nDoneOpen: false }),
           sep: i ? 'border-top: 1px solid #38383A' : '', isGift: x.kind === 'gift', col: ['#FF6FAE', '#64D2FF', '#30D158', '#FFD60A', '#BF5AF2', '#FF9F0A'][i % 6] }; }),
       adding: s.nNew != null, newName: s.nNew || '', startNew: () => this.setState({ nNew: '' }), onNew: (ev) => this.setState({ nNew: ev.target.value }),
       onNewKey: (ev) => { if (ev.key === 'Enter') this.addSection(this.state.nNew); }, saveNew: () => this.addSection(this.state.nNew), cancelNew: () => this.setState({ nNew: null }),
       back: () => this.setState({ nSel: null, nRename: null, nDel: 0 })
     };
     if (nsec) {
-      const its = NS.items.filter((y) => y.sid === nsec.id); const isGift = nsec.kind === 'gift'; const d = s.nDraft;
+      const its = NS.items.filter((y) => y.sid === nsec.id); const isGift = nsec.kind === 'gift'; const isWork = nsec.kind === 'workout'; const d = s.nDraft;
       Object.assign(nt, {
-        title: nsec.name, isGift: isGift, isList: !isGift,
+        title: nsec.name, isGift: isGift, isList: !isGift && !isWork, isWorkout: isWork, notWorkout: !isWork,
         text: d.text, detail: d.detail, who: d.who, price: d.price, canAdd: !!d.text.trim(),
         addStyle: d.text.trim() ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #8E8E93',
         ph: isGift ? 'Gift idea' : 'Add an item',
@@ -1408,8 +1461,19 @@ class Component extends DCLogic {
         onWho: (ev) => this.setState({ nDraft: Object.assign({}, this.state.nDraft, { who: ev.target.value }) }),
         onPrice: (ev) => this.setState({ nDraft: Object.assign({}, this.state.nDraft, { price: ev.target.value }) }),
         onKey: (ev) => { if (ev.key === 'Enter') this.addNoteItem(); }, add: () => this.addNoteItem(),
-        count: its.length ? its.filter((y) => !y.done).length + (isGift ? ' to buy' : ' open') : 'Nothing here yet',
-        empty: its.length === 0,
+        count: isWork ? 'Workout generator' : its.length ? its.filter((y) => !y.done).length + (isGift ? ' to buy' : ' open') : 'Nothing here yet',
+        empty: !isWork && its.length === 0,
+        // Workout generator
+        areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
+        finOn: s.wFinisher, finStr: s.wFinisher ? 'true' : 'false', finTrack: s.wFinisher ? 'background: #30D158; justify-content: flex-end' : 'background: #39393D; justify-content: flex-start',
+        toggleFin: () => this.setState({ wFinisher: !this.state.wFinisher }),
+        generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: NS.workout ? 'Generate New ' + s.wArea + ' Workout' : 'Generate ' + s.wArea + ' Workout',
+        hasWorkout: !!NS.workout, wTitle: NS.workout ? NS.workout.area + ' workout' : '',
+        wSub: NS.workout ? NS.workout.items.filter((x) => x.done).length + ' of ' + NS.workout.items.length + ' done' : '',
+        exercises: NS.workout ? NS.workout.items.map((x, i) => ({ name: x.name, scheme: x.scheme, done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
+          aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
+          canSwap: x.group !== 'finisher', swap: () => this.swapExercise(i), toggle: () => this.toggleExercise(i), swapAria: 'Swap ' + x.name, sep: i ? 'border-top: 1px solid #38383A' : '' })) : [],
+        toToday: () => this.workoutToToday(), wMsg: s.wMsg || '', hasMsg: !!s.wMsg,
         open: its.filter((y) => !y.done).map(noteRow),
         doneList: its.filter((y) => y.done).map(noteRow), hasDone: its.some((y) => y.done), doneHead: (isGift ? 'Bought (' : 'Done (') + its.filter((y) => y.done).length + ')',
         doneOpen: s.nDoneOpen, doneRot: s.nDoneOpen ? 90 : 0, doneOpenStr: s.nDoneOpen ? 'true' : 'false', toggleDone: () => this.setState({ nDoneOpen: !this.state.nDoneOpen }), clearDone: () => this.clearDoneNotes(nsec.id),
