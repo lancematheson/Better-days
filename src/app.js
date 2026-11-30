@@ -1926,7 +1926,7 @@ class Component extends DCLogic {
       plan: () => this.planDinners(), planLabel: F.dinner ? 'Plan New Dinners' : 'Plan This Week’s Dinners', hasDin: !!F.dinner, noDin: !F.dinner,
       days: (F.dinner || []).map((id, i) => { const m = mealById(id); const o = s.fOpen === i;
         const hv = buyNames(m.ing).filter((n) => haveMatch(n, haveNames(F)));
-        const src = [m.source, m.rating ? m.rating + '★' : '', m.mins ? m.mins + ' min' : '', 'serves ' + m.serves].filter(Boolean).join(' · ');
+        const src = [m.source + (m.page ? ' p. ' + m.page : ''), m.rating ? m.rating + '★' : '', m.cal ? m.cal + ' cal, ' + m.protein + 'g protein' : '', m.mins ? m.mins + ' min' : '', 'serves ' + m.serves].filter(Boolean).join(' · ');
         return { day: DAYS3[i] + ' · ' + fmtShort(addDays(F.week, i)), name: m.name, sub: src, link: m.link || '', hasLink: !!m.link, haveTxt: hv.length ? 'Uses what you have: ' + hv.join(', ') : '', hasHave: hv.length > 0, open: o, openStr: o ? 'true' : 'false',
           linkAria: 'Open recipe: ' + m.name, swap: () => this.swapDinner(i), swapAria: 'Swap dinner on ' + DAYS3[i] }; }),
       noDinBook: DINNER_BOOK.length === 0, canPlan: DINNER_BOOK.length > 0,
