@@ -261,6 +261,27 @@ from Summary) and Notes moved into Planner.
      you have, +1.5 per item already on the list from picked dinners or the prep, −1 per new item), each "Shares N: …"
      with Add, then the directory. Up to **7** dinners; at 7 the Add buttons show "7 picked". (`planDinners` remains for
      tests and the preview's sample week.), green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
+   - **My recipes** (Lance, Nov 2026: "in the future I would continue to add other recipes… screenshots or websites
+     or a picture"): **＋ Add a recipe** (above the search on Prep and Dinners) opens a sheet: **Read from photo or
+     screenshot** (one or several images; read on the phone by the same text reader as Scan; the text before an
+     "Ingredients" line fills the name, servings, calories and protein, the lines after "Instructions/Directions/Method"
+     go to the steps box), Name, Meal prep (lunch) | Dinner (Lance chooses each time), Recipe serves/makes − N + (1–20),
+     calories and protein per serving (optional), Website (optional; the app can't open other sites itself, so for a
+     website Lance pastes the link and copies the ingredient list into Ingredients), **Ingredients, one per line**, a
+     live **How the grocery list reads it** list (name · aisle · amount for the whole recipe; lines with no amount that
+     aren't "to taste" are listed as not counted), and **How to make it** (optional steps, kept only on the phone).
+     Pasted text also fills servings, calories and protein unless Lance set them. Reading (`parseRecipeText`):
+     amounts first ("1 1/2", "½", "2-3" = 3, "112g (4 oz)" uses the bracket), units (cups, Tbsp, tsp, oz, lb incl. the
+     photo misread "Ib", g, kg, ml, cans, cloves, slices, packets, bunches, pinch/dash = to taste), "1 tsp each: a, b",
+     "Salt and pepper to taste", "Juice of 1 lemon"; each line is matched to the cookbooks' item names (its last word
+     must match, then most words in common, ignoring words like boneless/low-sodium/shredded) so it joins the same
+     grocery line and store pack, and converted to that item's unit (lb/g → oz; cups → oz for cheese ~4 oz, yogurt or
+     cottage cheese 8 oz, greens 1 oz; 1 cup dry rice for every 3 cups cooked; green onions → 1 bunch). Unknown items
+     get a guessed aisle. Saved in `food.mine` (in `dayscore.v1`) and added to the books at load (`syncMine`); they show
+     in a **My recipes** group at the top of the directory (newest first; not in the meat groups), "My recipe" in the
+     sub-line, and work like book recipes (scaled details, grocery list, packs, suggestions, favorites). Their details
+     show How to make it, **Open recipe website ›** and **Edit recipe** (same sheet; switching Dinner ↔ Meal prep
+     unpicks it; **Delete recipe** asks for a second tap).
    - **Grocery List:** dinners × people ÷ serves + prep × portions ÷ serves, rounded up to what you'd buy (cups to the next
      ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; spoon amounts as tsp under 1 Tbsp (¼ tsp steps under 1 tsp, then ½), Tbsp
      in ½ steps under ¼ cup, then cups; cup amounts under ¼ cup also show in Tbsp; unmeasured "to taste" items "check you

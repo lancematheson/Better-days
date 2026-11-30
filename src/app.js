@@ -866,7 +866,7 @@ function planDinners(R, have, prep) {
 }
 // have: items you said you have, remembered as { 'Ingredient name': 'YYYY-MM-DD' }. haveOk: the ones you've confirmed
 // for the current plan. A remembered item that shows up in a new plan asks "Still have this?" before leaving the list.
-function recipeSub(r) { return [r.page ? 'p. ' + r.page : '', r.cal ? r.cal + ' cal, ' + r.protein + 'g protein' : '', r.rating ? r.rating + '★' : '', 'makes ' + r.serves].filter(Boolean).join(' · '); }
+function recipeSub(r) { return [r.mine ? 'My recipe' : '', r.page ? 'p. ' + r.page : '', r.cal ? r.cal + ' cal, ' + r.protein + 'g protein' : '', r.rating ? r.rating + '★' : '', 'makes ' + r.serves].filter(Boolean).join(' · '); }
 // Directory groups, by the main meat (the one with the most ounces): Chicken, Beef, Pork, Turkey, Seafood, Meatless.
 const MEAT_GROUPS = [['Chicken', /chicken/i], ['Beef', /beef|steak|brisket|chuck/i], ['Pork', /pork|bacon(?!.*turkey)|ham\b|chorizo|prosciutto/i], ['Turkey', /turkey/i], ['Seafood', /tuna|shrimp|salmon|cod|fish/i]];
 function recipeGroup(r) {
@@ -892,16 +892,134 @@ function suggestDinners(food, n) {
     return { m: m, shared: shared, uses: uses, sc: bonus + items.reduce(function (t, x) { return t + (haveMatch(x, have) ? 2 : bought.indexOf(x) >= 0 ? 1.5 : -1); }, 0) };
   }).sort(function (a, b) { return b.sc - a.sc || (a.m.name < b.m.name ? -1 : 1); }).slice(0, n || 5);
 }
-function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {}, hidden: {} }; }
+function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {}, hidden: {}, mine: [] }; }
 function haveNames(f) { return Object.keys(f.have || {}); }
 // Older saves (lunch + dinner plan) keep their dinners; lunches now come from meal prep.
 function migrateFood(f) {
+  syncMine(f && Array.isArray(f.mine) ? f.mine : []); // my recipes join the books before picks are checked
   if (!f) return freshFood();
   if (f.plan) return Object.assign(freshFood(), { people: f.people || 1 }); // the old written-in-app meals were removed
   const din = f.dinner && f.dinner.every(function (id) { return mealById(id); }) ? f.dinner : null;
-  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, hidden: f.hidden || {}, have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
+  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, hidden: f.hidden || {}, mine: Array.isArray(f.mine) ? f.mine : [], have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
 }
 // Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
+// ---- My recipes: Lance adds his own from a photo, screenshot or a website's ingredient list (Nov 2026) ----
+// Saved in food.mine on the phone and added to PREP_BOOK / DINNER_BOOK at load (syncMine), so they work everywhere a
+// cookbook recipe does: directory, scaled details, grocery list, store packs and suggestions.
+const RFR = { '½': 0.5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 0.25, '¾': 0.75, '⅛': 0.125, '⅕': 0.2, '⅖': 0.4, '⅗': 0.6, '⅘': 0.8, '⅙': 1 / 6, '⅚': 5 / 6 };
+const RUNIT = [[/^(cups?|c\.?)$/i, 'cup'], [/^(tablespoons?|tbsps?|tbs|tbl)$/i, 'tbsp'], [/^T$/, 'tbsp'], [/^(teaspoons?|tsps?)$/i, 'tsp'], [/^t$/, 'tsp'],
+  [/^(ounces?|oz)$/i, 'oz'], [/^(pounds?|lbs?|ibs?|1bs?)$/i, 'lb'], [/^(grams?|g|gr)$/i, 'g'], [/^(kilograms?|kgs?)$/i, 'kg'], [/^(ml|milliliters?|millilitres?)$/i, 'ml'], [/^(l|liters?|litres?)$/i, 'l'],
+  [/^cans?$/i, 'can'], [/^cloves?$/i, 'clove'], [/^slices?$/i, 'slice'], [/^(packets?|packages?|pkgs?|envelopes?)$/i, 'packet'], [/^(bunch|bunches)$/i, 'bunch'], [/^(heads?)$/i, 'each'],
+  [/^(sprigs?)$/i, 'sprig'], [/^(stalks?|ribs?)$/i, 'stalk'], [/^(pinch|pinches|dash|dashes|splash|drizzle)$/i, 'pinch'], [/^(large|medium|small|whole|pieces?|jars?|bottles?)$/i, 'each'], [/^(bags?)$/i, 'bag'], [/^(box|boxes)$/i, 'box']];
+const PREP_WORDS = /^(chopped|diced|minced|sliced|grated|shredded|melted|softened|divided|to taste|optional|peeled|drained|rinsed|cubed|cut|for|at room|room temperature|beaten|crushed|halved|quartered|trimmed|thinly|finely|roughly|packed|cooked|uncooked|fresh|plus|or more|seeded|deveined|patted|torn|julienned|zested|juiced|warmed|cold|frozen and thawed|thawed)\b/i;
+const PANTRY_RE = /\b(salt|pepper(corns)?|paprika|cumin|oregano|basil leaves dried|dried|powder|seasoning|spice|flakes|cinnamon|nutmeg|thyme|rosemary|bay lea|turmeric|coriander|cayenne|curry|garam|sugar|sweetener|honey|syrup|oil|vinegar|soy sauce|tamari|aminos|worcestershire|sriracha|hot sauce|ketchup|mustard|mayo|mayonnaise|tomato paste|miso|gochujang|harissa|extract|vanilla|baking (soda|powder)|corn ?starch|flour|yeast|bouillon|stock cube|sesame seeds|fish sauce|oyster sauce|hoisin|ponzu|mirin|relish|ranch|dressing|cooking spray|red pepper flakes|chili crisp|everything bagel)\b/i;
+const AISLE_GUESS = [[/\b(broth|stock|bouillon)\b/i, 'Canned & dry'], [/\b(chicken|beef|steak|pork|turkey|bacon|sausage|ham|shrimp|salmon|tuna|cod|tilapia|fish|lamb|chorizo|prosciutto|pepperoni|meatball|brisket|ribs?)\b/i, 'Meat & seafood'],
+  [/\b(milk|cheese|cheddar|mozzarella|parmesan|parmigiano|yogurt|skyr|cream|butter|eggs?|egg whites|feta|ricotta|cottage|sour cream|half and half|kefir)\b/i, 'Dairy & eggs'],
+  [/\b(frozen)\b/i, 'Frozen'],
+  [/\b(pasta|spaghetti|penne|noodles?|rice|quinoa|oats|bread|buns?|rolls?|tortillas?|pita|naan|wraps?|bagels?|muffins?|couscous|orzo|macaroni|lasagna|crackers?|flatbreads?)\b/i, 'Bread & grains'],
+  [/\b(canned|can|beans|broth|stock|sauce|salsa|tomatoes, crushed|crushed tomatoes|diced tomatoes|chiles|chickpeas|lentils|coconut milk|peanut butter|jam|chips|breadcrumbs|panko|olives|pickles?)\b/i, 'Canned & dry'],
+  [/\b(onions?|garlic|ginger|lemons?|limes?|peppers?|tomato(es)?|lettuce|spinach|kale|cilantro|parsley|basil|mint|dill|chives|scallions?|green onions?|carrots?|celery|potato(es)?|cucumbers?|avocados?|mushrooms?|zucchini|broccoli|cauliflower|cabbage|corn|apples?|bananas?|berries|mango(es)?|pineapple|jalape(ñ|n)os?|shallots?|squash|greens|arugula|slaw)\b/i, 'Produce']];
+function recipeQty(s) {
+  // "1 1/2", "1½", "3/4", "2-3" (the larger), "0.5", "½"
+  const m = s.match(/^~?\s*((?:\d+\s+\d+\/\d+)|(?:\d+\/\d+)|(?:\d*\.?\d+\s*[½⅓⅔¼¾⅛⅕⅖⅗⅘⅙⅚]?)|[½⅓⅔¼¾⅛⅕⅖⅗⅘⅙⅚])(?:\s*(?:-|–|to)\s*((?:\d+\/\d+)|(?:\d*\.?\d+\s*[½⅓⅔¼¾⅛]?)|[½⅓⅔¼¾⅛]))?\s*/);
+  if (!m) return null;
+  const val = function (t) { let tot = 0; (t.match(/\d+\/\d+|\d*\.?\d+|[½⅓⅔¼¾⅛⅕⅖⅗⅘⅙⅚]/g) || []).forEach(function (p) { if (RFR[p]) tot += RFR[p]; else if (p.indexOf('/') > 0) { const a = p.split('/'); tot += +a[0] / +a[1]; } else tot += +p; }); return tot; };
+  return { q: val(m[2] || m[1]), rest: s.slice(m[0].length) };
+}
+function recipeUnit(s) {
+  const m = s.match(/^([A-Za-z]+)\.?(?:\s+|$)/); if (!m) return null;
+  for (let i = 0; i < RUNIT.length; i++) if (RUNIT[i][0].test(m[1])) return { u: RUNIT[i][1], rest: s.slice(m[0].length) };
+  return null;
+}
+// Every item the cookbooks already use (so a new recipe's "boneless chicken thighs" joins the same grocery line).
+const FILLER = ['low', 'sodium', 'reduced', 'fat', 'free', 'lean', 'plain', 'light', 'fresh', 'freshly', 'organic', 'large', 'small', 'medium', 'extra', 'boneless', 'skinless', 'grated', 'shredded', 'package', 'raw', 'natural', 'sharp', 'store', 'bought', 'homemade', 'good', 'quality', 'your', 'favorite', 'choice', 'of', 'the', 'an', 'to', 'for', 'with', 'and', 'in', 'into', 'about'];
+function itemWords(n) { return foodWords(String(n).split(/ or /i)[0]).filter(function (w) { return FILLER.indexOf(w) < 0; }); }
+function knownItems() {
+  const k = {}; PREP_BOOK.concat(DINNER_BOOK).forEach(function (r) { if (r.mine) return; r.ing.forEach(function (g) { const x = k[g[0]]; if (!x || (!x.unit && g[2])) k[g[0]] = { name: g[0], unit: g[2], aisle: g[3], w: itemWords(g[0]) }; }); });
+  return Object.keys(k).map(function (n) { return k[n]; });
+}
+// The book item a line means: its last word (the thing itself: "cheese", "thighs") must be there; then the most words
+// in common, minus book words that are missing and a little for extra words on the line.
+function matchItem(name, known) {
+  const t = name.trim();
+  if (/^(freshly )?(ground )?(black )?pepper$/i.test(t)) return known.filter(function (x) { return x.name === 'Black pepper'; })[0] || null;
+  if (/^(kosher |sea |coarse |fine |table )?salt$/i.test(t)) return known.filter(function (x) { return x.name === 'Salt'; })[0] || null;
+  const uw = itemWords(name); if (!uw.length) return null;
+  let best = null, bs = 1.5;
+  known.forEach(function (x) { const bw = x.w; if (!bw.length || uw.indexOf(bw[bw.length - 1]) < 0) return; const hit = bw.filter(function (w) { return uw.indexOf(w) >= 0; }).length;
+    const sc = 2 * hit - (bw.length - hit) - 0.25 * (uw.length - hit); if (sc > bs + 1e-9 || (best && Math.abs(sc - bs) < 1e-9 && x.name.length < best.name.length)) { bs = sc; best = x; } });
+  return best;
+}
+// rough cup weights for items the books buy by the ounce
+function cupOz(n) { return /yogurt|skyr|cottage|ricotta|sour cream|cream cheese/i.test(n) ? 8 : /cheddar|mozzarella|parm|cheese|feta|gruy|pecorino|asiago|cotija|jack/i.test(n) ? 4 : /spinach|greens|lettuce|arugula|kale|slaw/i.test(n) ? 1 : /pasta|penne|macaroni|orzo|noodle|shell|rigatoni|linguine/i.test(n) ? 4 : /breadcrumb|panko|chips|flakes/i.test(n) ? 2 : 8; }
+const TO_OZ = { oz: 1, lb: 16, g: 1 / 28.35, kg: 35.27 }, TO_CUP = { cup: 1, tbsp: 1 / 16, tsp: 1 / 48, ml: 1 / 240, l: 4.227 };
+const COUNTS = ['each', 'clove', 'slice', 'can', 'bunch', 'packet', 'box', 'bag', 'stalk', 'sprig'];
+function cleanName(n) {
+  n = n.replace(/\(.*?\)/g, ' ').replace(/^\s*(of|a|an)\s+/i, '').replace(/\s+/g, ' ').trim();
+  const parts = n.split(/\s*,\s*/); n = parts[0]; for (let i = 1; i < parts.length; i++) { if (PREP_WORDS.test(parts[i])) break; n += ', ' + parts[i]; }
+  n = n.replace(/\b(to taste|optional|for (garnish|serving|topping))\b.*$/i, '').replace(/[\s,.;:*-]+$/, '').trim();
+  return n ? n[0].toUpperCase() + n.slice(1) : '';
+}
+// One ingredient -> [name, amount, unit, aisle] in the books' shopping units (unit '' with 0 = to taste).
+function recipeItem(name, q, u, known) {
+  const k = matchItem(name, known); const nm = k ? k.name : cleanName(name); if (!nm) return null;
+  const pantry = k ? k.aisle === 'Pantry' : PANTRY_RE.test(nm) && !/\b(chicken|beef|pork|turkey)\b/i.test(nm);
+  const aisle = k ? k.aisle : pantry ? 'Pantry' : (AISLE_GUESS.filter(function (a) { return a[0].test(nm); })[0] || [0, 'Canned & dry'])[1];
+  const cu = k ? (k.unit || (pantry ? 'tbsp' : '')) : '';
+  if (!q || u === 'pinch') { if (k && (cu === 'bunch' || cu === 'each') && !pantry) return [nm, 1, cu, aisle]; return [nm, 0, '', aisle]; }
+  if (u === 'g' && pantry) return [nm, Math.round(q / 15 * 1000) / 1000, 'tbsp', aisle];
+  const r3 = function (x) { return Math.round(x * 1000) / 1000; };
+  if (cu === 'oz' && TO_OZ[u]) return [nm, r3(q * TO_OZ[u]), 'oz', aisle];
+  if (cu === 'oz' && TO_CUP[u]) return [nm, r3(q * TO_CUP[u] * cupOz(nm)), 'oz', aisle];
+  if ((cu === 'cup' || cu === 'tbsp') && TO_CUP[u]) return [nm, r3(q * TO_CUP[u] * (cu === 'tbsp' ? 16 : 1)), cu, aisle];
+  if (cu === 'bunch' && (!u || u === 'each' || u === 'sprig' || u === 'stalk')) return [nm, 1, cu, aisle]; // '2 green onions' = 1 bunch
+  if (COUNTS.indexOf(cu) >= 0) { if (!u || COUNTS.indexOf(u) >= 0) return [nm, r3(q), cu, aisle]; return [nm, cu === 'bunch' ? 1 : Math.max(1, Math.ceil(TO_CUP[u] ? q * TO_CUP[u] * (/lime/i.test(nm) ? 8 : /lemon/i.test(nm) ? 5 : 1) : 1)), cu, aisle]; }
+  // not a known item (or a different kind of unit): weight -> oz, volume -> tbsp for pantry or cups, counts as they are
+  if (TO_OZ[u]) return [nm, r3(q * TO_OZ[u]), 'oz', aisle === 'Pantry' && u === 'g' ? 'Pantry' : aisle];
+  if (TO_CUP[u]) return pantry ? [nm, r3(q * TO_CUP[u] * 16), 'tbsp', aisle] : [nm, r3(q * TO_CUP[u]), 'cup', aisle];
+  return [nm, r3(q), COUNTS.indexOf(u) >= 0 ? u : 'each', aisle];
+}
+// Reads pasted or photographed recipe text: ingredient lines become items; headers, steps and notes are skipped.
+function parseRecipeText(text) {
+  const known = knownItems(); const lines = String(text || '').split(/\r?\n/); const out = []; let stop = false; const seen = {};
+  const meta = { serves: 0, cal: 0, protein: 0, title: '' };
+  const all = String(text || '');
+  const sv = all.match(/\b(?:serves|servings|makes|yield|yields)\s*:?\s*(\d{1,2})\b/i) || all.match(/\b(\d{1,2})\s*(?:servings|portions)\b/i); if (sv) meta.serves = +sv[1];
+  const cl = all.match(/\b(\d{2,4})\s*(?:k?cal|calories)\b/i) || all.match(/\bcalories\s*:?\s*(\d{2,4})\b/i); if (cl) meta.cal = +cl[1];
+  const pr = all.match(/\b(\d{1,3})\s*g\s*(?:of\s*)?protein\b/i) || all.match(/\bprotein\s*:?\s*(\d{1,3})\s*g?\b/i); if (pr) meta.protein = +pr[1];
+  const add = function (raw, it) { if (!it) return; const key = it[0] + '|' + it[2]; if (seen[key] != null) { const g = out[seen[key]].ing; g[1] = Math.round((g[1] + it[1]) * 1000) / 1000; out.push({ raw: raw, ing: null, note: 'added to ' + it[0] + ' above' }); return; } seen[key] = out.length; out.push({ raw: raw, ing: it }); };
+  const hdr = lines.findIndex(function (l) { return /^\W*ingredients\b/i.test(l.trim()); });
+  lines.forEach(function (raw, li) {
+    if (hdr >= 0 && li < hdr) { const t = raw.trim(); if (!meta.title && /[a-z]/i.test(t) && t.length <= 60 && !/\b(calories|protein|serves|servings|time|cal)\b/i.test(t)) meta.title = t; return; }
+    let L = raw.replace(/^[\s•●○◦▪▫■□▢☐☑✓✔*·>-]+/, '').replace(/\s+/g, ' ').trim();
+    if (!L) return;
+    if (/^(instructions|directions|method|steps|preparation|how to make|notes?)\b/i.test(L)) { stop = true; return; }
+    if (stop) return;
+    if (!/[a-z]/i.test(L) || /:$/.test(L) || /^ingredients\b/i.test(L) || /^(\d+\.|step \d)/i.test(L) || L.length > 90 || /\b(calories|protein|carbs|fat|serves|servings|prep time|cook time|total time)\b/i.test(L) && !/^\d/.test(L.replace(/^~/, ''))) {
+      if (!meta.title && !out.length && /[a-z]/i.test(L) && L.length <= 60 && !/:$/.test(L) && !/^ingredients\b/i.test(L) && !/\b(calories|protein|serves|servings|time)\b/i.test(L)) meta.title = L;
+      return;
+    }
+    // "112g (4 oz) chicken" -> use the amount in brackets
+    let q = null, u = null, rest = L;
+    const gp = L.match(/^~?(\d+(?:\.\d+)?)\s*(g|ml)\s*\(([^)]*)\)\s*(.*)$/i);
+    if (gp) { const inner = recipeQty(gp[3]); const iu = inner && recipeUnit(inner.rest + ' '); if (inner && iu) { q = inner.q; u = iu.u; } else { q = +gp[1]; u = gp[2].toLowerCase(); } rest = gp[4]; }
+    else { const qq = recipeQty(L); if (qq) { q = qq.q; rest = qq.rest; const uu = recipeUnit(rest); if (uu) { u = uu.u; rest = uu.rest; } else { const br = rest.match(/^\(([^)]*)\)\s*(.*)$/); if (br) { const iq = recipeQty(br[1]); const iu = iq && recipeUnit(iq.rest + ' '); if (iq && iu) { q = q * iq.q; u = iu.u; } rest = br[2]; const u2 = recipeUnit(rest); if (u2 && !iu) { u = u2.u; rest = u2.rest; } } } } }
+    rest = rest.replace(/^of\s+/i, ''); { const pk = recipeUnit(rest); if (pk && ['packet', 'can', 'each', 'box', 'bag'].indexOf(pk.u) >= 0 && u && u !== pk.u) rest = pk.rest; }
+    if (u === 'lb') { q = q * 16; u = 'oz'; }
+    const each = rest.match(/^each:?\s*(.*)$/i) || (q == null && rest.match(/^(?:season(?:ed)? (?:to taste )?with|to taste|pinch(?:es)? of|dash(?:es)? of|splash of|drizzle(?: of| with)?|garnish(?: with)?|sprinkle(?: of| with)?)\s*:?\s*(.*)$/i));
+    const multi = (each || (q == null && /\b(to taste|season)\b/i.test(rest))) ? (each ? each[1] : rest).replace(/\bto taste\b/ig, '').split(/\s*(?:,|&|\band\b|\+|\/)\s*/).filter(function (x) { return /[a-z]/i.test(x); }) : null;
+    if (multi && multi.length > 1 || each) { (multi || []).forEach(function (n) { add(raw, recipeItem(n, each && q != null && !/^(season|to taste|pinch|dash|splash|drizzle|garnish|sprinkle)/i.test(rest) ? q : 0, u, known)); }); return; }
+    if (q == null && !/\b(to taste|season|garnish|optional)\b/i.test(rest) && !matchItem(rest, known)) {
+      if (!meta.title && !out.length && rest.length <= 60) meta.title = L; else out.push({ raw: raw, ing: null, note: 'skipped (no amount)' }); return; }
+    const it = recipeItem(rest, q, u, known); if (it && /\bcooked\b/i.test(rest) && /rice$/i.test(it[0]) && it[2] === 'cup') it[1] = Math.round(it[1] / 3 * 1000) / 1000; // the books buy rice dry: 1 cup dry makes about 3 cooked
+    add(raw, it);
+  });
+  return { rows: out, meta: meta };
+}
+function syncMine(mine) {
+  [PREP_BOOK, DINNER_BOOK].forEach(function (B) { for (let i = B.length - 1; i >= 0; i--) if (B[i].mine) B.splice(i, 1); });
+  (mine || []).forEach(function (r) { (r.kind === 'prep' ? PREP_BOOK : DINNER_BOOK).push(Object.assign({}, r, { mine: true, source: 'My recipe' })); });
+}
 // Usual store package for an item (US grocery sizes), in the item's own unit: [name pattern, unit, size, label].
 // The list rounds what the recipes need up to whole packages and says what's left over (Lance, Nov 2026: "I'm never
 // gonna be able to find 3 ounces of ground beef"). Items not listed (produce counts, pantry spoons) are bought as needed.
@@ -1165,7 +1283,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', fGroups: {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, rAdd: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wlog: S.wlog || [], food: migrateFood(S.food), fView: 'prep', fOpen: null, fSearch: '', fGroups: {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -1516,6 +1634,59 @@ class Component extends DCLogic {
     if (on && f.prep.some((x) => x.id === id)) p.prep = [];
     if (on && f.dinner && f.dinner.indexOf(id) >= 0) { const d = f.dinner.filter((x) => x !== id); p.dinner = d.length ? d : null; }
     this.patchFood(p, !(p.prep || p.dinner)); this.setState({ fOpen: null });
+  }
+  // ---- My recipes: add / edit / delete (food.mine) ----
+  openRecipe(kind) { this.setState({ rAdd: { id: null, kind: kind, name: '', serves: kind === 'prep' ? 5 : 2, cal: '', protein: '', link: '', text: '', steps: '', reading: false, status: '', pct: 0, err: '', delAsk: false } }); }
+  editRecipe(id) { const r = (this.state.food.mine || []).filter((x) => x.id === id)[0]; if (!r) return;
+    this.setState({ rAdd: { id: r.id, kind: r.kind, name: r.name, serves: r.serves, servesSet: true, calSet: true, protSet: true, cal: r.cal ? String(r.cal) : '', protein: r.protein ? String(r.protein) : '', link: r.link || '', text: r.text || '', steps: r.steps || '', reading: false, status: '', pct: 0, err: '', delAsk: false } }); }
+  // pasted text: servings, calories and protein found in it fill in the boxes Lance hasn't set himself
+  onRecipeText(v) { const R = this.state.rAdd; if (!R) return; const m = parseRecipeText(v).meta; const p = { text: v, err: '' };
+    if (!R.servesSet && m.serves) p.serves = Math.min(20, m.serves); if (!R.calSet && m.cal) p.cal = String(m.cal); if (!R.protSet && m.protein) p.protein = String(m.protein); this.patchR(p); }
+  patchR(p) { if (this.state.rAdd) this.setState({ rAdd: Object.assign({}, this.state.rAdd, p) }); }
+  onRecipePhoto(ev) {
+    const files = ev && ev.target && ev.target.files ? Array.prototype.slice.call(ev.target.files) : []; if (!files.length) return;
+    try { ev.target.value = ''; } catch (e) {}
+    const n = files.length; let i = 0; let got = '';
+    const next = () => {
+      if (!this.state.rAdd) return;
+      if (i >= n) { this.addRecipeText(got); return; }
+      const f = files[i++];
+      this.patchR({ reading: true, err: '', pct: 0, status: 'Getting ready… (first time takes a bit longer)' });
+      readPhoto(f, (st, p) => { if (this.state.rAdd && this.state.rAdd.reading) this.patchR({ status: st === 'recognizing text' ? 'Reading ' + (n > 1 ? 'photo ' + i + ' of ' + n : 'your photo') + '…' : 'Getting ready… (first time takes a bit longer)', pct: Math.round(p * 100) }); })
+        .then((t) => { got += (got ? '\n' : '') + t; next(); })
+        .catch(() => this.patchR({ reading: false, err: navigator.onLine === false ? 'The first photo needs internet to download the text reader. After that it works offline.' : 'Couldn’t read that photo. Try a clear, close screenshot or photo of the ingredient list.' }));
+    };
+    next();
+  }
+  // Text read from photos: ingredients go in the list box, the method (after "Instructions") in the steps box.
+  addRecipeText(t) {
+    const R = this.state.rAdd; if (!R) return;
+    const m = String(t || '').match(/^\s*(instructions|directions|method|steps|preparation|how to make)\b.*$/im);
+    let ingTxt = m ? t.slice(0, m.index) : t; const steps = m ? t.slice(m.index + m[0].length).replace(/\n\s*\n/g, '\n').trim() : '';
+    const h = ingTxt.match(/^\W*ingredients\b.*$/im); if (h) ingTxt = ingTxt.slice(h.index + h[0].length); // title, servings and nutrition are filled in above
+    ingTxt = ingTxt.replace(/\n\s*\n/g, '\n');
+    const meta = parseRecipeText(t).meta; const text = (R.text ? R.text.replace(/\s+$/, '') + '\n' : '') + ingTxt.trim();
+    this.patchR({ reading: false, text: text, steps: R.steps || steps, name: R.name || meta.title, serves: meta.serves && !R.servesSet ? Math.min(20, meta.serves) : R.serves, cal: R.cal || (meta.cal ? String(meta.cal) : ''), protein: R.protein || (meta.protein ? String(meta.protein) : ''),
+      err: parseRecipeText(text).rows.some((x) => x.ing) ? '' : 'No ingredients found in that photo. Check the text below, or type them in, one per line.' });
+  }
+  saveRecipe() {
+    const R = this.state.rAdd; if (!R) return; const P = parseRecipeText(R.text); const ing = P.rows.filter((x) => x.ing).map((x) => x.ing);
+    const name = (R.name || P.meta.title || '').trim(); if (!name || !ing.length) { this.patchR({ err: !name ? 'Give the recipe a name.' : 'Add at least one ingredient (one per line, like “1 lb ground beef”).' }); return; }
+    const num = (v) => { const n = parseInt(String(v || '').replace(/[^\d]/g, ''), 10); return n > 0 && n < 5000 ? n : null; };
+    const F = this.state.food; const id = R.id || 'my' + Date.now().toString(36);
+    const rec = { id: id, kind: R.kind, name: name.slice(0, 80), serves: R.serves, cal: num(R.cal), protein: num(R.protein), link: /^https?:\/\//i.test(R.link.trim()) ? R.link.trim() : (R.link.trim() ? 'https://' + R.link.trim() : ''), steps: R.steps, text: R.text, ing: ing };
+    const old = (F.mine || []).filter((x) => x.id === id)[0]; const mine = (F.mine || []).filter((x) => x.id !== id).concat([rec]);
+    const p = { mine: mine };
+    if (old && old.kind !== rec.kind) { if (old.kind === 'prep') p.prep = F.prep.filter((x) => x.id !== id); else { const d = (F.dinner || []).filter((x) => x !== id); p.dinner = d.length ? d : null; } }
+    syncMine(mine);
+    const g = Object.assign({}, this.state.fGroups); g[(rec.kind === 'prep' ? 'p:' : 'd:') + 'My recipes'] = true;
+    this.patchFood(p, true); this.setState({ rAdd: null, fView: rec.kind === 'prep' ? 'prep' : 'dinners', fOpen: id, fGroups: g, fSearch: '' });
+  }
+  deleteRecipe() {
+    const R = this.state.rAdd; if (!R || !R.id) return; if (!R.delAsk) { this.patchR({ delAsk: true }); return; }
+    const F = this.state.food; const id = R.id; const mine = (F.mine || []).filter((x) => x.id !== id); syncMine(mine);
+    const fav = Object.assign({}, F.fav); delete fav[id]; const d = (F.dinner || []).filter((x) => x !== id);
+    this.patchFood({ mine: mine, fav: fav, prep: F.prep.filter((x) => x.id !== id), dinner: d.length ? d : null }, true); this.setState({ rAdd: null, fOpen: null });
   }
   toggleFav(id) { const fav = Object.assign({}, this.state.food.fav); if (fav[id]) delete fav[id]; else fav[id] = true; this.patchFood({ fav: fav }, true); }
   removePrep(id) { this.patchFood({ prep: this.state.food.prep.filter(function (x) { return x.id !== id; }) }); }
@@ -2068,7 +2239,7 @@ class Component extends DCLogic {
     const fv = { kicker: 'Week of ' + fmtShort(F.week), segPrep: seg('prep'), segDin: seg('dinners'), segList: seg('list'),
       isPrep: s.fView === 'prep', isDin: s.fView === 'dinners', isList: s.fView === 'list',
       // meal prep
-      prep: F.prep.map((x) => { const r = prepById(x.id); return { name: r.name, sub: 'Stealth Health · p. ' + r.page + ' · recipe makes ' + r.serves + (r.cal ? ' · ' + r.cal + ' cal, ' + r.protein + 'g protein each' : ''), portions: x.portions + (x.portions === 1 ? ' portion' : ' portions'),
+      prep: F.prep.map((x) => { const r = prepById(x.id); return { name: r.name, sub: (r.mine ? 'My recipe' : 'Stealth Health · p. ' + r.page) + ' · recipe makes ' + r.serves + (r.cal ? ' · ' + r.cal + ' cal, ' + r.protein + 'g protein each' : ''), portions: x.portions + (x.portions === 1 ? ' portion' : ' portions'),
         less: () => this.setPortions(x.id, x.portions - 1), more: () => this.setPortions(x.id, x.portions + 1), remove: () => this.removePrep(x.id), removeAria: 'Remove ' + r.name, lessAria: 'Fewer portions of ' + r.name, moreAria: 'More portions of ' + r.name }; }),
       hasPrep: F.prep.length > 0, canAdd: PREP_BOOK.length > 0, noBook: PREP_BOOK.length === 0, search: s.fSearch, onSearch: (ev) => this.setState({ fSearch: ev.target.value }),
       prepHead: F.prep.length ? 'This week’s meal prep · covers your lunches' : 'Pick this week’s meal prep',
@@ -2098,14 +2269,17 @@ class Component extends DCLogic {
         unpick: () => (isD ? this.toggleDinner(r.id) : this.removePrep(r.id)), addAria: (isD ? 'Add ' : 'Pick ') + r.name, full: isD && !on && (F.dinner || []).length >= 7, canAdd: !on && !F.hidden[r.id] && !(isD && (F.dinner || []).length >= 7),
         fav: fav, favStr: fav ? 'true' : 'false', favIcon: fav ? '★' : '☆', favStyle: fav ? 'color: #FFD60A' : 'color: #8E8E93', toggleFav: () => this.toggleFav(r.id), favAria: (fav ? 'Unfavorite ' : 'Favorite ') + r.name,
         open: op, openStr: op ? 'true' : 'false', info: () => this.setState({ fOpen: this.state.fOpen === r.id ? null : r.id }), infoAria: (op ? 'Hide details: ' : 'Show ingredients: ') + r.name,
-        how: 'Cook from the book: ' + (isD ? 'The Original Stealth Health Cookbook' : 'Stealth Health Slow Cooker Cookbook') + ', p. ' + r.page + '.',
+        how: r.mine ? '' : 'Cook from the book: ' + (isD ? 'The Original Stealth Health Cookbook' : 'Stealth Health Slow Cooker Cookbook') + ', p. ' + r.page + '.', hasHow: !r.mine,
+        mine: !!r.mine, steps: r.steps || '', hasSteps: !!(r.mine && r.steps), link: r.link || '', hasLink: !!r.link, edit: () => this.editRecipe(r.id), editAria: 'Edit ' + r.name,
         scaleTxt: isD ? 'Amounts for ' + (F.people === 1 ? '1 person' : F.people + ' people') + ' (recipe serves ' + r.serves + ')' : 'Amounts for ' + prepN + ' portions (recipe makes ' + r.serves + ')',
         // scaled like the grocery list: dinners by people ÷ serves, prep by portions ÷ what the recipe makes
-        hidden: !!F.hidden[r.id], notHidden: !F.hidden[r.id], hide: () => this.hideRecipe(r.id, true), unhide: () => this.hideRecipe(r.id, false), hideAria: 'Remove ' + r.name + ' from my list', unhideAria: 'Bring back ' + r.name,
+        hidden: !!F.hidden[r.id], notHidden: !F.hidden[r.id] && !r.mine, hide: () => this.hideRecipe(r.id, true), unhide: () => this.hideRecipe(r.id, false), hideAria: 'Remove ' + r.name + ' from my list', unhideAria: 'Bring back ' + r.name,
         ing: r.ing.map((g) => ({ name: g[0], amt: g[2] ? fmtAmt(g[1] * (isD ? F.people : prepN) / r.serves, g[2]) : 'to taste' })) }; };
     const all = BOOK.filter(match); const rows = all.filter((r) => !F.hidden[r.id]); const hid = all.filter((r) => F.hidden[r.id]);
     const favs = rows.filter((r) => F.fav[r.id]);
-    const groups = (favs.length ? [['★ Favorites', favs]] : []).concat(['Chicken', 'Beef', 'Pork', 'Turkey', 'Seafood', 'Meatless'].map((g) => [g, rows.filter((r) => recipeGroup(r) === g)])).concat([['Hidden', hid]]).filter((g) => g[1].length);
+    // my own recipes have their own group (newest first); the books' recipes are grouped by meat
+    const mineRows = rows.filter((r) => r.mine).reverse(); const bookRows = rows.filter((r) => !r.mine);
+    const groups = (favs.length ? [['★ Favorites', favs]] : []).concat([['My recipes', mineRows]]).concat(['Chicken', 'Beef', 'Pork', 'Turkey', 'Seafood', 'Meatless'].map((g) => [g, bookRows.filter((r) => recipeGroup(r) === g)])).concat([['Hidden', hid]]).filter((g) => g[1].length);
     fv.dir = groups.map((g) => { const k = (isD ? 'd:' : 'p:') + g[0]; const open = (!!q && g[0] !== 'Hidden') || (k in s.fGroups ? s.fGroups[k] : g[0] === '★ Favorites');
       return { name: g[0], count: g[1].length + (g[1].length === 1 ? ' recipe' : ' recipes'), open: open, openStr: open ? 'true' : 'false', rot: open ? 90 : 0,
         toggle: () => this.setState({ fGroups: Object.assign({}, this.state.fGroups, { [k]: !open }) }), rows: open ? g[1].map(mkRow) : [] }; });
@@ -2114,6 +2288,20 @@ class Component extends DCLogic {
     const toBuy = gl.filter((g) => !g.have && !g.ask && g.unit).length;
     fv.listHead = toBuy + ' to buy · ' + got + ' in the cart' + (fv.haveRows.length ? ' · ' + fv.haveRows.length + ' you have' : '');
 
+    fv.addRecipe = () => this.openRecipe(isD ? 'dinner' : 'prep');
+    // Add / edit my recipe sheet
+    const R = s.rAdd; let ra = { open: false };
+    if (R) { const P = parseRecipeText(R.text); const segR = (k) => ({ str: R.kind === k ? 'true' : 'false', style: R.kind === k ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.patchR({ kind: k }) });
+      const items = P.rows.filter((x) => x.ing); const skipped = P.rows.filter((x) => !x.ing && x.note === 'skipped (no amount)');
+      ra = { open: true, title: R.id ? 'Edit Recipe' : 'Add a Recipe', isEdit: !!R.id, name: R.name, onName: (ev) => this.patchR({ name: ev.target.value }), namePh: P.meta.title || 'Recipe name',
+        segPrep: segR('prep'), segDin: segR('dinner'), serves: R.serves + (R.serves === 1 ? ' serving' : ' servings'), servesLbl: R.kind === 'prep' ? 'Recipe makes' : 'Recipe serves',
+        less: () => this.patchR({ serves: Math.max(1, R.serves - 1), servesSet: true }), more: () => this.patchR({ serves: Math.min(20, R.serves + 1), servesSet: true }),
+        cal: R.cal, onCal: (ev) => this.patchR({ cal: ev.target.value, calSet: true }), protein: R.protein, onProtein: (ev) => this.patchR({ protein: ev.target.value, protSet: true }),
+        link: R.link, onLink: (ev) => this.patchR({ link: ev.target.value }), text: R.text, onText: (ev) => this.onRecipeText(ev.target.value), steps: R.steps, onSteps: (ev) => this.patchR({ steps: ev.target.value }),
+        onPhoto: (ev) => this.onRecipePhoto(ev), reading: !!R.reading, notReading: !R.reading, status: R.status, pct: R.pct, err: R.err, hasErr: !!R.err,
+        rows: items.map((x) => ({ name: x.ing[0], amt: x.ing[2] ? fmtAmt(x.ing[1], x.ing[2]) : 'to taste', aisle: x.ing[3] })), hasRows: items.length > 0, noRows: items.length === 0,
+        rowHead: items.length + (items.length === 1 ? ' ingredient' : ' ingredients') + ' for the whole recipe', skipTxt: skipped.length ? 'Not counted (no amount): ' + skipped.map((x) => x.raw.trim()).slice(0, 4).join(' · ') + (skipped.length > 4 ? '…' : '') : '', hasSkip: skipped.length > 0,
+        save: () => this.saveRecipe(), cancel: () => this.setState({ rAdd: null }), del: () => this.deleteRecipe(), delLabel: R.delAsk ? 'Tap again to delete' : 'Delete recipe' }; }
     const on = '#409CFF', off2 = '#8E8E93';
     return {
       show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', workout: s.tab === 'workout', food: s.tab === 'food', history: s.tab === 'history', settings: s.tab === 'settings' },
@@ -2124,7 +2312,7 @@ class Component extends DCLogic {
       goSettings: () => this.setState({ tab: 'settings', sel: null, msg: '', delStep: 0, set: this.freshDraft() }),
       runSetup: () => this.setState({ setup: { step: 0 }, set: this.freshDraft(), msg: '' }),
       tabc: { summary: s.tab === 'summary' ? on : off2, planner: s.tab === 'planner' ? on : off2, workout: s.tab === 'workout' ? on : off2, food: s.tab === 'food' ? on : off2, history: s.tab === 'history' ? on : off2 },
-      pl: pl, pn: pn, fv: fv,
+      pl: pl, pn: pn, fv: fv, ra: ra,
       tipsOn: s.online, tipsOff: !s.online && latRecs.items.length > 0,
       goPlanner: () => this.go('planner'),
       toNote: () => this.patchInp({ phase: 'note' }),

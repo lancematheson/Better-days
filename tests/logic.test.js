@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -465,6 +465,26 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     const big = { people: 4, dinner: ['og74', 'og34', 'og39'], prep: [], have: {}, hidden: {} }; const b2 = L.groceryList(big).find((x) => x.name === 'Lean ground beef (93–96%)');
     ok(b2.packs === Math.ceil(b2.qty / 16) && Math.abs(b2.left - (b2.packs * 16 - b2.qty)) < 1e-6, 'several dinners add up before rounding to packs: ' + b2.qty + ' oz -> ' + b2.packs + ' packs');
     ok(L.groceryList(f1).filter((x) => x.aisle === 'Pantry').every((x) => !x.packs), 'pantry spoons are not rounded to packages'); }
+  // my recipes: reading pasted / photographed text into the books' shopping units
+  { const T = 'Garlic Chicken Pasta\nServes 4 · 520 calories · 45g protein\nIngredients\n1 1/2 lbs boneless skinless chicken thighs, cut up\n12 oz penne pasta\n2 tbsp olive oil\n4 cloves garlic, minced\n1 cup low-sodium chicken broth\n½ cup grated parmesan cheese\n1 (8 oz) package cream cheese, softened\n1 tsp each: garlic powder, onion powder\nSalt and pepper to taste\nJuice of 1 lemon\n112g (4 oz) 93% ground beef\n2 green onions, sliced\n1 Ib ground turkey\n2 cups cooked rice\nInstructions\n1. Boil the pasta.';
+    const P = L.parseRecipeText(T); const it = (n) => (P.rows.find((x) => x.ing && x.ing[0] === n) || {}).ing || [];
+    ok(P.meta.title === 'Garlic Chicken Pasta' && P.meta.serves === 4 && P.meta.cal === 520 && P.meta.protein === 45, 'recipe text: title, servings, calories and protein found');
+    ok(it('Chicken thighs (boneless, skinless)')[1] === 24 && it('Penne')[1] === 12 && it('Olive oil')[2] === 'tbsp' && it('Garlic')[1] === 4 && it('Garlic')[2] === 'clove', 'pounds -> oz, known cookbook names, spoons and cloves');
+    ok(it('Chicken bone broth')[1] === 1 && it('Parmesan (Parmigiano Reggiano)')[1] === 2 && it('⅓-fat cream cheese')[1] === 8 && it('Lean ground beef (93–96%)')[1] === 4, 'broth, cheese by the cup -> oz, "1 (8 oz) package", grams with oz in brackets');
+    ok(it('Garlic powder')[1] === 0.333 && it('Onion powder')[1] === 0.333 && it('Salt')[2] === '' && it('Black pepper')[2] === '' && it('Lemons')[1] === 1 && it('Green onions')[1] === 1 && it('Green onions')[2] === 'bunch', '"each", to taste, juice of a lemon, green onions = 1 bunch');
+    ok(it('Ground turkey')[1] === 16 || it('Lean ground turkey')[1] === 16 || P.rows.some((x) => x.ing && /turkey/i.test(x.ing[0]) && x.ing[1] === 16), 'photo misread "1 Ib" still means a pound');
+    ok(Math.abs((it('Rice')[1] || 0) - 0.667) < 0.01, 'cooked rice -> dry rice to buy (÷3)');
+    ok(!P.rows.some((x) => x.ing && /boil/i.test(x.ing[0])) && P.rows.filter((x) => x.ing).length === 16, 'stops at Instructions; 16 items');
+    // saving one: it joins the dinner book, the directory and the grocery list, and survives a reload
+    const C = new L.Component({}); C.state.food = L.freshFood(); C.state.tab = 'food'; C.state.fView = 'dinners'; C.openRecipe('dinner');
+    C.onRecipeText(T); ok(C.state.rAdd.serves === 4 && C.state.rAdd.cal === '520', 'pasted text fills servings and calories'); C.saveRecipe(); const mine = C.state.food.mine;
+    ok(mine.length === 1 && mine[0].name === 'Garlic Chicken Pasta' && mine[0].kind === 'dinner' && DB.some((r) => r.id === mine[0].id && r.mine), 'saved recipe takes the title from the text and joins the dinners');
+    const vv = C.renderVals().fv; ok(vv.dir[0].name === 'My recipes' && vv.dir[0].rows[0].mine && C.state.fOpen === mine[0].id, 'shows first in "My recipes", opened');
+    C.toggleDinner(mine[0].id); ok(L.groceryList(C.state.food).some((x) => x.name === 'Penne' && x.qty === 3), 'its ingredients reach the grocery list (12 oz ÷ 4 for 1 person)');
+    const back = L.migrateFood(JSON.parse(JSON.stringify(C.state.food))); ok(back.dinner && back.dinner[0] === mine[0].id && back.mine.length === 1, 'reload keeps my recipe and the pick');
+    C.editRecipe(mine[0].id); C.patchR({ kind: 'prep' }); C.saveRecipe(); ok(!C.state.food.dinner && PB.some((r) => r.id === mine[0].id) && !DB.some((r) => r.id === mine[0].id), 'switching it to meal prep moves it and unpicks the dinner');
+    C.editRecipe(mine[0].id); C.deleteRecipe(); ok(C.state.food.mine.length === 1, 'delete asks first'); C.deleteRecipe(); ok(C.state.food.mine.length === 0 && !PB.some((r) => r.mine), 'second tap deletes');
+    C.openRecipe('dinner'); C.saveRecipe(); ok(/name/.test(C.state.rAdd.err), 'needs a name and ingredients'); L.syncMine([]); }
   const saved = PB.splice(0, PB.length), savedD = DB.splice(0, DB.length); // the tests below use small made-up books
   const T0 = new L.Component({}); T0.state.food = L.freshFood(); T0.state.tab = 'food'; T0.state.fView = 'dinners'; let v0 = T0.renderVals().fv;
   ok(v0.noDinBook && !v0.canPlan && v0.noBook && v0.emptyList, 'with no recipes added yet, Food shows empty states');
