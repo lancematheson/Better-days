@@ -50,4 +50,8 @@ in the same commit.
   iPhone 13 screen without scrolling (the tab bar is hidden there).
 - The service worker (`sw.js`) caches the app for offline use; the build stamps a new cache version and an
   `APP_VERSION` (build date + code hash, shown in Settings → About). The app page is network-first so updates show on
-  the next open; other files are cache-first.
+  the next open; icons are cache-first. The text reader (`vendor/ocr/`) has its own cache (`dayscore-ocr-5.1.1`) that
+  app updates don't clear and is never re-downloaded once saved; change that name only if `vendor/ocr` is replaced.
+- Speed: `renderVals()` runs on every tap and keystroke for all tabs, so hot helpers are remembered (`addDays`,
+  `foodWords`, `gcol`, `recipeGroup`, `knownItems`; days scored once per update) and dinner suggestions are only
+  worked out on the Dinners view. Keep new per-render work cheap.

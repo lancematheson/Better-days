@@ -1716,26 +1716,33 @@ input,select,textarea{font-size:16px!important}
       if (a.name.indexOf('hint-') === 0) continue;
       attrs.push({ name: a.name, parts: parseParts(a.value) });
     }
-    return { k: 'el', tag: tag, ns: node.namespaceURI, attrs: attrs, kids: kids };
+    const el = { k: 'el', tag: tag, ns: node.namespaceURI, attrs: attrs, kids: kids };
+    attrs.forEach(function (a) { if (a.name.indexOf('on') === 0 && a.name.length > 2) a.ev = eventName(a.name, el); }); // worked out once, not every update
+    return el;
   }
   function parseParts(s) {
     const out = []; const re = /\{\{\s*([^}]+?)\s*\}\}/g; let last = 0, m;
-    while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index)); out.push({ p: m[1] }); last = re.lastIndex; }
+    while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index)); out.push(hole(m[1])); last = re.lastIndex; }
     if (last < s.length) out.push(s.slice(last));
     return out;
   }
-  function lookup(path, scope) {
-    if (path === 'true') return true; if (path === 'false') return false;
-    if (/^-?\d+(\.\d+)?$/.test(path)) return parseFloat(path);
-    const segs = path.split('.'); let v;
+  // a {{path}} is split once when the template is read: literals (true, false, numbers) or the path's parts
+  function hole(path) {
+    if (path === 'true') return { p: path, lit: true, val: true }; if (path === 'false') return { p: path, lit: true, val: false };
+    if (/^-?\d+(\.\d+)?$/.test(path)) return { p: path, lit: true, val: parseFloat(path) };
+    return { p: path, segs: path.split('.') };
+  }
+  function lookup(h, scope) {
+    if (h.lit) return h.val;
+    const segs = h.segs; let v;
     for (let i = scope.length - 1; i >= 0; i--) { if (scope[i] && Object.prototype.hasOwnProperty.call(scope[i], segs[0])) { v = scope[i][segs[0]]; break; } }
     for (let j = 1; j < segs.length && v != null; j++) v = v[segs[j]];
     return v;
   }
   function evalParts(parts, scope) {
-    if (parts.length === 1 && typeof parts[0] === 'object') return lookup(parts[0].p, scope);
+    if (parts.length === 1 && typeof parts[0] === 'object') return lookup(parts[0], scope);
     let s = '';
-    for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (typeof p === 'string') s += p; else { const v = lookup(p.p, scope); s += v == null ? '' : v; } }
+    for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (typeof p === 'string') s += p; else { const v = lookup(p, scope); s += v == null ? '' : v; } }
     return s;
   }
 
@@ -1743,7 +1750,7 @@ input,select,textarea{font-size:16px!important}
   function build(tnodes, scope, out) {
     for (let i = 0; i < tnodes.length; i++) {
       const t = tnodes[i];
-      if (t.k === 'text') { out.push({ text: String(evalParts(t.parts, scope) == null ? '' : evalParts(t.parts, scope)) }); }
+      if (t.k === 'text') { const tv = evalParts(t.parts, scope); out.push({ text: tv == null ? '' : String(tv) }); }
       else if (t.k === 'if') { if (evalParts(t.cond, scope)) build(t.kids, scope, out); }
       else if (t.k === 'for') {
         const list = evalParts(t.list, scope) || [];
@@ -1752,7 +1759,7 @@ input,select,textarea{font-size:16px!important}
         const v = { tag: t.tag, ns: t.ns, attrs: {}, ev: {}, kids: [] };
         for (let j = 0; j < t.attrs.length; j++) {
           const a = t.attrs[j]; const val = evalParts(a.parts, scope);
-          if (a.name.indexOf('on') === 0 && a.name.length > 2) { if (typeof val === 'function') v.ev[eventName(a.name, t)] = val; }
+          if (a.ev) { if (typeof val === 'function') v.ev[a.ev] = val; }
           else v.attrs[a.name] = val;
         }
         build(t.kids, scope, v.kids);
@@ -1789,6 +1796,7 @@ input,select,textarea{font-size:16px!important}
       const val = na[k];
       if (k === 'value') continue;
       if (val === false || val == null) { if (el.hasAttribute(k)) el.removeAttribute(k); continue; }
+      if (oldA[k] === val && k in oldA) continue; // unchanged since the last update
       const s = val === true ? '' : String(val);
       if (el.getAttribute(k) !== s) el.setAttribute(k, s);
     }
@@ -1859,7 +1867,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · 3bf556b'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · d758728'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2078,7 +2086,9 @@ const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const UP = '#30D158', DOWN = '#FF6961', NEU = '#98989F';
 
-function addDays(k, n) { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+// Date math is called thousands of times per screen update (averages, charts, streaks), so answers are remembered.
+const ADD_DAYS = new Map();
+function addDays(k, n) { const key = k + '|' + n; let v = ADD_DAYS.get(key); if (v === undefined) { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); v = d.toISOString().slice(0, 10); if (ADD_DAYS.size > 50000) ADD_DAYS.clear(); ADD_DAYS.set(key, v); } return v; }
 function fmt(k) { const d = new Date(k + 'T12:00:00Z'); return WD[d.getUTCDay()] + ', ' + MO[d.getUTCMonth()] + ' ' + d.getUTCDate(); }
 function fmtShort(k) { const d = new Date(k + 'T12:00:00Z'); return MO[d.getUTCMonth()] + ' ' + d.getUTCDate(); }
 function dayDiff(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5); }
@@ -2692,11 +2702,14 @@ const DINNER_BOOK = [
   { id: 'og103', name: "Loaded Buffalo Ranch Fries", source: 'Stealth Health Cookbook', page: 103, serves: 1, cal: 590, protein: 44, ing: [["Frozen fries", 6, "oz", "Frozen"], ["Chicken thighs (boneless, skinless)", 6, "oz", "Meat & seafood"], ["Buffalo wing sauce", 0.167, "cup", "Canned & dry"], ["Bolthouse Farms ranch", 1.33, "tbsp", "Pantry"], ["Reduced-fat mozzarella", 0.7, "oz", "Dairy & eggs"], ["Pickles (jar)", 1, "each", "Canned & dry"], ["Green onions", 1, "bunch", "Produce"], ["Worcestershire", 0, "", "Pantry"], ["Smoked paprika", 0, "", "Pantry"], ["Salt", 0, "", "Pantry"], ["Black pepper", 0, "", "Pantry"], ["Garlic powder", 0, "", "Pantry"], ["Onion powder", 0, "", "Pantry"]] },
   { id: 'og104', name: "Loaded Enchilada Fries", source: 'Stealth Health Cookbook', page: 104, serves: 1, cal: 620, protein: 49, ing: [["Frozen fries", 6, "oz", "Frozen"], ["Chicken thighs (boneless, skinless)", 6, "oz", "Meat & seafood"], ["Sharp cheddar", 0.7, "oz", "Dairy & eggs"], ["Pico de gallo", 2, "oz", "Produce"], ["2% cottage cheese", 1.4, "oz", "Dairy & eggs"], ["Red enchilada sauce", 0.083, "cup", "Canned & dry"], ["Hot sauce", 0.33, "tbsp", "Pantry"], ["Bolthouse Farms cilantro avocado dressing", 1.33, "tbsp", "Pantry"], ["Chili powder", 0, "", "Pantry"], ["Paprika", 0, "", "Pantry"], ["Salt", 0, "", "Pantry"], ["Garlic powder", 0, "", "Pantry"], ["Onion powder", 0, "", "Pantry"]] }
 ];
-const DAYS3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function mealById(id) { return DINNER_BOOK.filter(function (m) { return m.id === id; })[0]; }
 function prepById(id) { return PREP_BOOK.filter(function (m) { return m.id === id; })[0]; }
 // "What I have" matching: loose word match, so "chicken" finds "Chicken breast" and "tomato" finds "Cherry tomatoes".
+const FOOD_WORDS = new Map(); // recipe and item names are split into words over and over (matching, suggestions)
 function foodWords(x) {
+  const key = String(x || ''); let w = FOOD_WORDS.get(key); if (!w) { w = splitFoodWords(key); if (FOOD_WORDS.size > 20000) FOOD_WORDS.clear(); FOOD_WORDS.set(key, w); } return w;
+}
+function splitFoodWords(x) {
   return String(x || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; })
     .map(function (w) { return /ies$/.test(w) ? w.slice(0, -3) + 'y' : /oes$/.test(w) ? w.slice(0, -2) : /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; });
 }
@@ -2725,7 +2738,9 @@ function planDinners(R, have, prep) {
 function recipeSub(r) { return [r.mine ? 'My recipe' : '', r.page ? 'p. ' + r.page : '', r.cal ? r.cal + ' cal, ' + r.protein + 'g protein' : '', r.rating ? r.rating + '★' : '', 'makes ' + r.serves].filter(Boolean).join(' · '); }
 // Directory groups, by the main meat (the one with the most ounces): Chicken, Beef, Pork, Turkey, Seafood, Meatless.
 const MEAT_GROUPS = [['Chicken', /chicken/i], ['Beef', /beef|steak|brisket|chuck/i], ['Pork', /pork|bacon(?!.*turkey)|ham\b|chorizo|prosciutto/i], ['Turkey', /turkey/i], ['Seafood', /tuna|shrimp|salmon|cod|fish/i]];
-function recipeGroup(r) {
+const RECIPE_GROUP = new WeakMap(); // a recipe's group never changes (edited recipes are new objects)
+function recipeGroup(r) { let g = RECIPE_GROUP.get(r); if (!g) { g = findGroup(r); RECIPE_GROUP.set(r, g); } return g; }
+function findGroup(r) {
   let best = null, oz = -1;
   r.ing.forEach(function (g) { if (g[3] !== 'Meat & seafood') return; const q = g[2] === 'oz' ? g[1] : g[2] === 'slice' ? g[1] * 0.5 : g[1] * 4; if (q > oz) { oz = q; best = g[0]; } });
   if (!best) return 'Meatless';
@@ -2734,12 +2749,12 @@ function recipeGroup(r) {
 }
 // Dinner ideas that go with what's already picked: +2 per ingredient you have, +1.5 per ingredient already on the list
 // (picked dinners and the meal prep), -1 per new item; best first. Returns [{ m, shared: [names] }].
-function suggestDinners(food, n) {
+function suggestDinners(food, n, gl) {
   const picked = food.dinner || []; if (!picked.length) return [];
   const bought = prepNames(food.prep).concat([].concat.apply([], picked.map(function (id) { const m = mealById(id); return m ? buyNames(m.ing) : []; })));
   const have = haveNames(food);
   // packages with a good amount left over (a quarter pack or more): dinners that use them up rank first
-  const left = {}; groceryList(food).forEach(function (x) { if (x.lots && !x.have) left[x.name] = x; });
+  const left = {}; (gl || groceryList(food)).forEach(function (x) { if (x.lots && !x.have) left[x.name] = x; });
   return DINNER_BOOK.filter(function (m) { return picked.indexOf(m.id) < 0 && !(food.hidden || {})[m.id]; }).map(function (m) {
     const items = buyNames(m.ing); const shared = items.filter(function (x) { return bought.indexOf(x) >= 0 || haveMatch(x, have); });
     const uses = []; let bonus = 0;
@@ -2790,7 +2805,12 @@ function recipeUnit(s) {
 // Every item the cookbooks already use (so a new recipe's "boneless chicken thighs" joins the same grocery line).
 const FILLER = ['low', 'sodium', 'reduced', 'fat', 'free', 'lean', 'plain', 'light', 'fresh', 'freshly', 'organic', 'large', 'small', 'medium', 'extra', 'boneless', 'skinless', 'grated', 'shredded', 'package', 'raw', 'natural', 'sharp', 'store', 'bought', 'homemade', 'good', 'quality', 'your', 'favorite', 'choice', 'of', 'the', 'an', 'to', 'for', 'with', 'and', 'in', 'into', 'about'];
 function itemWords(n) { return foodWords(String(n).split(/ or /i)[0]).filter(function (w) { return FILLER.indexOf(w) < 0; }); }
+let KNOWN = null, KNOWN_N = -1; // built once (the cookbooks don't change; my recipes aren't used for matching)
 function knownItems() {
+  const n = PREP_BOOK.length + DINNER_BOOK.length - PREP_BOOK.concat(DINNER_BOOK).filter(function (r) { return r.mine; }).length;
+  if (KNOWN && n === KNOWN_N) return KNOWN; KNOWN_N = n; KNOWN = buildKnown(); return KNOWN;
+}
+function buildKnown() {
   const k = {}; PREP_BOOK.concat(DINNER_BOOK).forEach(function (r) { if (r.mine) return; r.ing.forEach(function (g) { const x = k[g[0]]; if (!x || (!x.unit && g[2])) k[g[0]] = { name: g[0], unit: g[2], aisle: g[3], w: itemWords(g[0]) }; }); });
   return Object.keys(k).map(function (n) { return k[n]; });
 }
@@ -3018,7 +3038,8 @@ function makeNotes() {
 function focusMissing(list) { return PILLARS.filter(function (p) { return !list.some(function (id) { return pillarOfFactor(id) === p.id; }); }); }
 function focusOk(list) { return list.length === 3 && focusMissing(list).length === 0; }
 function factorName(id) { const f = FACTORS.filter(function (x) { return x.id === id; })[0]; return f ? f.name : ''; }
-function gcol(p) { if (p == null) return '#636366'; return 'rgb(' + rgbOf(p).join(',') + ')'; }
+const GCOL = new Map();
+function gcol(p) { if (p == null) return '#636366'; let c = GCOL.get(p); if (!c) { c = 'rgb(' + rgbOf(p).join(',') + ')'; if (GCOL.size > 5000) GCOL.clear(); GCOL.set(p, c); } return c; }
 function badge(p) { return { pct: p == null ? '–' : Math.round(p) + '%', letter: p == null ? '–' : letter(p), bg: gcol(p), missed: p == null ? '–' : (100 - Math.round(p)) + '%' }; }
 // Whole-number change arrow for percentages (e.g. "▲ 2").
 function delta(d) {
@@ -3474,7 +3495,6 @@ class Component extends DCLogic {
   }
   // Food: meal prep picks, dinner plan, grocery checks. Changing what's planned clears the checks.
   patchFood(p, keepGot) { const f = Object.assign({}, this.state.food, p); if (!keepGot) { f.got = {}; f.haveOk = {}; } if (p.dinner || p.prep) f.week = weekKey(TODAY); this.setState({ food: f }); }
-  planDinners() { if (!DINNER_BOOK.length) return; const f = this.state.food; this.patchFood({ dinner: planDinners(Math.random, haveNames(f), f.prep) }); this.setState({ fOpen: null }); }
   // Dinners are picked from the list: up to 7 a week. Tapping again takes one off.
   toggleDinner(id) {
     const d = (this.state.food.dinner || []).slice(); const i = d.indexOf(id);
@@ -3623,7 +3643,7 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state; const days = s.days;
     const logged = Object.keys(days).sort();
-    const sdOf = (k) => days[k] ? scoreDay(days[k], 'score') : null;
+    const sdMemo = {}; const sdOf = (k) => { if (!days[k]) return null; return sdMemo[k] || (sdMemo[k] = scoreDay(days[k], 'score')); }; // each day scored once per update
     const valf = (k) => { const sd = sdOf(k); if (!sd) return null; return s.filter === 'all' ? sd.overall : sd.pillars[s.filter]; };
     const avgOf = (fn, from, to) => { let t = 0, n = 0; for (let k = from; k <= to; k = addDays(k, 1)) { const v = fn(k); if (v != null) { t += v; n++; } } return { v: n ? t / n : null, n: n }; };
 
@@ -4103,7 +4123,7 @@ class Component extends DCLogic {
       peopleTxt: F.people === 1 ? '1 person' : F.people + ' people', less: () => this.setPeople(F.people - 1), more: () => this.setPeople(F.people + 1),
       picked: (F.dinner || []).map((id) => { const m = mealById(id); return { name: m.name, sub: recipeSub(m), remove: () => this.toggleDinner(id), removeAria: 'Remove ' + m.name }; }),
       hasDin: !!(F.dinner && F.dinner.length), noDin: !(F.dinner && F.dinner.length), dinHead: (F.dinner || []).length + ' of 7 dinners picked',
-      suggest: suggestDinners(F, 5).map((o) => { const more = o.shared.filter((x) => o.uses.indexOf(x) < 0); return { name: o.m.name, sub: more.length ? (o.uses.length ? 'Also shares: ' : 'Shares ' + more.length + ': ') + more.slice(0, 4).join(', ') + (more.length > 4 ? '…' : '') : o.uses.length ? '' : 'Nothing in common yet',
+      suggest: (s.fView === 'dinners' ? suggestDinners(F, 5, gl) : []).map((o) => { const more = o.shared.filter((x) => o.uses.indexOf(x) < 0); return { name: o.m.name, sub: more.length ? (o.uses.length ? 'Also shares: ' : 'Shares ' + more.length + ': ') + more.slice(0, 4).join(', ') + (more.length > 4 ? '…' : '') : o.uses.length ? '' : 'Nothing in common yet',
         uses: o.uses.length ? 'Uses up leftover ' + o.uses.slice(0, 3).map(shortName).join(', ') : '', hasUses: o.uses.length > 0,
         add: () => this.toggleDinner(o.m.id), addAria: 'Add ' + o.m.name, full: (F.dinner || []).length >= 7, notFull: (F.dinner || []).length < 7 }; }),
       noDinBook: DINNER_BOOK.length === 0, canPlan: DINNER_BOOK.length > 0,
@@ -4177,7 +4197,7 @@ class Component extends DCLogic {
       iv: iv, res: res, cal: cal, sheet: sheet,
       sci: (() => { const e = days[TODAY];
         return { label: e ? 'Edit Today’s Check-in' : 'Start Today’s Check-in', sub: e ? 'Checked in today · ' + badge(scoreDay(e, 'score').overall).pct : 'Rate today in 15 quick swipes', done: !!e, todo: !e, go: () => this.startInput(TODAY) }; })(),
-      goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goWorkout: () => this.go('workout'), goFood: () => this.go('food'), goHistory: () => this.go('history'),
+      goSummary: () => this.go('summary'), goInput: () => this.go('input'), goWorkout: () => this.go('workout'), goFood: () => this.go('food'), goHistory: () => this.go('history'),
       back: () => this.back(), save: () => this.save(),
       onNote: (ev) => this.patchInp({ note: ev.target.value }),
       prevMonth: () => this.shiftMonth(-1), nextMonth: () => this.shiftMonth(1), closeSheet: () => this.setState({ sel: null })

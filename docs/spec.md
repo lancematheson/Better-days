@@ -336,6 +336,8 @@ from Summary) and Notes moved into Planner.
   unchanged; falls back to the saved copy if offline or GitHub takes over 4 seconds). The app checks for a new version
   each time it comes back on screen and reloads itself once when one takes over. Settings → About shows "Version [build
   date] · [code]" so you can tell which version is running.
+- The text reader for Scan and Add a recipe is saved once in its own offline store that app updates keep, so it is
+  never downloaded again after the first use (Nov 2026 cleanup; before, it re-downloaded in the background on each use).
 - Days follow the calendar (midnight to midnight). Missed days are left out of all averages and graphs.
 - CSV export: one row per day with overall/pillar %, every factor's score, importance and expected score (empty from Nov 2026; kept for older days), note, edited date, journal text (past daily-journal entries are still saved and exported, though the Journal tab is gone). Deleting the home-screen app deletes its data, so export now and then.
 - Installed via Safari → Share → Add to Home Screen (iPhone) or Chrome → ⋮ → Add to Home screen / Install app (Android). Tested at

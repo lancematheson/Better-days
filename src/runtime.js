@@ -24,26 +24,33 @@
       if (a.name.indexOf('hint-') === 0) continue;
       attrs.push({ name: a.name, parts: parseParts(a.value) });
     }
-    return { k: 'el', tag: tag, ns: node.namespaceURI, attrs: attrs, kids: kids };
+    const el = { k: 'el', tag: tag, ns: node.namespaceURI, attrs: attrs, kids: kids };
+    attrs.forEach(function (a) { if (a.name.indexOf('on') === 0 && a.name.length > 2) a.ev = eventName(a.name, el); }); // worked out once, not every update
+    return el;
   }
   function parseParts(s) {
     const out = []; const re = /\{\{\s*([^}]+?)\s*\}\}/g; let last = 0, m;
-    while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index)); out.push({ p: m[1] }); last = re.lastIndex; }
+    while ((m = re.exec(s))) { if (m.index > last) out.push(s.slice(last, m.index)); out.push(hole(m[1])); last = re.lastIndex; }
     if (last < s.length) out.push(s.slice(last));
     return out;
   }
-  function lookup(path, scope) {
-    if (path === 'true') return true; if (path === 'false') return false;
-    if (/^-?\d+(\.\d+)?$/.test(path)) return parseFloat(path);
-    const segs = path.split('.'); let v;
+  // a {{path}} is split once when the template is read: literals (true, false, numbers) or the path's parts
+  function hole(path) {
+    if (path === 'true') return { p: path, lit: true, val: true }; if (path === 'false') return { p: path, lit: true, val: false };
+    if (/^-?\d+(\.\d+)?$/.test(path)) return { p: path, lit: true, val: parseFloat(path) };
+    return { p: path, segs: path.split('.') };
+  }
+  function lookup(h, scope) {
+    if (h.lit) return h.val;
+    const segs = h.segs; let v;
     for (let i = scope.length - 1; i >= 0; i--) { if (scope[i] && Object.prototype.hasOwnProperty.call(scope[i], segs[0])) { v = scope[i][segs[0]]; break; } }
     for (let j = 1; j < segs.length && v != null; j++) v = v[segs[j]];
     return v;
   }
   function evalParts(parts, scope) {
-    if (parts.length === 1 && typeof parts[0] === 'object') return lookup(parts[0].p, scope);
+    if (parts.length === 1 && typeof parts[0] === 'object') return lookup(parts[0], scope);
     let s = '';
-    for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (typeof p === 'string') s += p; else { const v = lookup(p.p, scope); s += v == null ? '' : v; } }
+    for (let i = 0; i < parts.length; i++) { const p = parts[i]; if (typeof p === 'string') s += p; else { const v = lookup(p, scope); s += v == null ? '' : v; } }
     return s;
   }
 
@@ -51,7 +58,7 @@
   function build(tnodes, scope, out) {
     for (let i = 0; i < tnodes.length; i++) {
       const t = tnodes[i];
-      if (t.k === 'text') { out.push({ text: String(evalParts(t.parts, scope) == null ? '' : evalParts(t.parts, scope)) }); }
+      if (t.k === 'text') { const tv = evalParts(t.parts, scope); out.push({ text: tv == null ? '' : String(tv) }); }
       else if (t.k === 'if') { if (evalParts(t.cond, scope)) build(t.kids, scope, out); }
       else if (t.k === 'for') {
         const list = evalParts(t.list, scope) || [];
@@ -60,7 +67,7 @@
         const v = { tag: t.tag, ns: t.ns, attrs: {}, ev: {}, kids: [] };
         for (let j = 0; j < t.attrs.length; j++) {
           const a = t.attrs[j]; const val = evalParts(a.parts, scope);
-          if (a.name.indexOf('on') === 0 && a.name.length > 2) { if (typeof val === 'function') v.ev[eventName(a.name, t)] = val; }
+          if (a.ev) { if (typeof val === 'function') v.ev[a.ev] = val; }
           else v.attrs[a.name] = val;
         }
         build(t.kids, scope, v.kids);
@@ -97,6 +104,7 @@
       const val = na[k];
       if (k === 'value') continue;
       if (val === false || val == null) { if (el.hasAttribute(k)) el.removeAttribute(k); continue; }
+      if (oldA[k] === val && k in oldA) continue; // unchanged since the last update
       const s = val === true ? '' : String(val);
       if (el.getAttribute(k) !== s) el.setAttribute(k, s);
     }
