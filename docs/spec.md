@@ -58,7 +58,7 @@ Used on rings, grades, graphs, dots and the History calendar (each checked-in da
 Pillar tags on to-dos use their own colors so they never read as grades: Physical cyan, Emotional pink, Financial purple.
 
 ## 5. Pages (iOS tab bar, Apple Fitness–style dark look)
-Tabs, in order: Summary · Check-in · Planner · History · Notes.
+Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
 
 1. **Summary** — gear icon opens Settings. Top to bottom:
    - Latest day as three nested rings in grade colors (outer Physical, middle Emotional, inner Financial) with overall grade.
@@ -126,19 +126,35 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes.
    tappable sections (Physical, Emotional, Financial with each pillar's %, To-dos with count, and Note). Tap a section to open it (factor scores, importance, expected). The Note starts open; the rest start collapsed each time a day is opened.
    "Edited on [date]" shows under the date. Every past day can be filled in or edited anytime. (The old Compare page was removed; its
    key numbers live in the Summary card and each day's detail.)
-5. **Notes** — long-term lists in sections (replaced the daily Journal, Nov 2026). Starts with **Gift Ideas, Workout, Bucket
-   List, Grocery List, General** (older saves get Workout added once, after Gift Ideas); **+ New Section** adds more (a name containing "gift" makes a gift-style section); each
+5. **Notes** — long-term lists in sections (replaced the daily Journal, Nov 2026). Starts with **Gift Ideas, Bucket
+   List, Grocery List, General**; **+ New Section** adds more (a name containing "gift" makes a gift-style section); each
    section can be renamed or deleted (second tap confirms; deletes its items). Inside a section: add items with an
    optional detail; tap the circle to check off; checked items go to a collapsible **Done (n)** area with **Clear**.
    **Gift Ideas** items also have **For** (blank = Me) and an optional **price** ("$35", "28.50"); the list is grouped by
    person (Me first) with "N gifts · N bought · $total"; checking a gift marks it bought (it stays in its group, struck
    through) and "Clear bought gifts" removes them. Items stay until deleted; saved only on the phone.
-   **Workout** is a generator for a full gym plus kettlebells and a heavy bag: pick **Back, Chest, Legs or Arms/Shoulders**
-   and tap Generate for 5 exercises with sets × reps, big lifts first: Back / Chest = 2 big lifts + 3 accessories; Legs =
-   1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps + 1 triceps. No exercise
-   repeats within a workout. ↻ swaps one exercise (same slot type); an optional **heavy bag finisher** (3 × 2 min rounds,
-   1 min rest) is added at the end. Exercises can be checked off; the current workout stays until a new one is generated.
-   **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
+   (Diet was left out on purpose; Lance can add a Diet list with + New Section.)
+6. **Workout** — its own tab (moved out of Notes, Nov 2026; a Workout note section from the preview is removed on load).
+   Generates **1-hour workouts focused on mobility and strength** for a full gym plus kettlebells and a heavy bag. Pick
+   **Back, Chest, Legs or Arms/Shoulders** and tap Generate. Each workout has three blocks, in order:
+   - **Warm-up & mobility (~10 min):** 5 min easy cardio (bike, rower, jump rope or light bag work) + 4 dynamic mobility
+     drills for that area.
+   - **Strength (~35–45 min):** 5 exercises with sets × reps and rest, big lifts first. Back / Chest = 2 big lifts + 3
+     accessories; Legs = 1 squat-type + 1 hip-hinge + 3 accessories; Arms/Shoulders = 1 press + 2 shoulder + 1 biceps +
+     1 triceps. Rest: big lifts 2–3 min, others 1–2 min (ACSM 2009 resistance-training position stand). The optional
+     **heavy bag finisher** (3 × 2 min rounds, 1 min rest) replaces the last strength exercise so it still fits the hour.
+   - **Cool-down stretches (~10 min):** 4 static stretches for that area, 2 × 30 s each (ACSM 2011: hold 10–30 s,
+     about 60 s per stretch in total).
+   The header shows "≈ N min · n of 14 done". Estimate: strength = 1 min setup + 45 s per set + rest between sets
+   (2.5 min big, 1.5 min other); cardio 5, mobility drill 1.25, stretch 2.5, finisher 8 min. Every generated workout
+   lands about 50–65 min. No exercise repeats within a workout. ↻ swaps one exercise (same slot, same block); cardio and
+   the finisher can't be swapped. Exercises can be checked off; the current workout is saved and stays until a new one
+   is generated. **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
+   **Sources card** (built-in library, decided Nov 2026; nothing is fetched): ACSM resistance training position stand
+   (2009, PubMed 19204579), ACSM exercise quantity and quality position stand incl. flexibility (2011, PubMed 21694556),
+   ACE Exercise Library (how to do each move) and NSCA, plus "not medical advice". The links were written from memory and
+   could not be opened from the build session; check they open on the phone.
+
 
 ## 6. Advice / tips
 - **Needs Attention lists only factors swiped Bad** (days typed before the swipe check-in: factors below 7.0). Pillar and overall percentages no longer add lines. The Summary card reads "N factors rated Bad on [date]" or "Nothing rated Bad".

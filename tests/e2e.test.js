@@ -114,7 +114,8 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.getByRole('button', { name: /Gift Ideas/ }).click(); await p.waitForTimeout(100);
   await p.getByLabel('Gift idea').fill('Scarf'); await p.getByLabel('For').fill('Mom'); await p.getByLabel('Price (optional)').fill('35'); await p.getByRole('button', { name: 'Add item' }).click(); await p.waitForTimeout(400);
   await p.screenshot({ path: SHOTS + '/11b-notes-gifts.png' });
-  await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.getByRole('button', { name: /^Workout/ }).click(); await p.waitForTimeout(100);
+  await btn('Workout').click(); await p.waitForTimeout(100);
+  await p.screenshot({ path: SHOTS + '/11c0-workout-empty.png' });
   await p.getByRole('button', { name: 'Chest', exact: true }).click(); await p.getByRole('button', { name: /Generate Chest Workout/ }).click(); await p.waitForTimeout(150);
   await p.getByRole('button', { name: /^Swap / }).first().click(); await p.waitForTimeout(100);
   await p.screenshot({ path: SHOTS + '/11c-workout.png' });

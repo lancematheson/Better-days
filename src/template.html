@@ -805,7 +805,6 @@
         <h1 style="margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em">{{nt.title}}</h1>
       </div>
 
-      <sc-if value="{{nt.notWorkout}}" hint-placeholder-val="{{true}}">
       <div style="background: #1C1C1E; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
         <div style="display: flex; gap: 8px">
           <label for="notetext" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{nt.ph}}</label>
@@ -872,48 +871,6 @@
             </div>
           </sc-if>
         </div>
-      </sc-if>
-
-      <sc-if value="{{nt.isWorkout}}" hint-placeholder-val="{{false}}">
-        <div style="display: flex; flex-direction: column; gap: 12px">
-          <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="group" aria-label="Area">
-              <sc-for list="{{nt.areas}}" as="o" hint-placeholder-count="4">
-                <button onClick="{{o.pick}}" aria-pressed="{{o.selStr}}" style="min-height: 44px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; {{o.style}}">{{o.name}}</button>
-              </sc-for>
-            </div>
-            <button onClick="{{nt.toggleFin}}" role="switch" aria-checked="{{nt.finStr}}" style="background: transparent; border: none; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0; font-size: 15px; text-align: left">
-              <span>Heavy bag finisher <span style="color: #98989F">(3 × 2 min rounds)</span></span>
-              <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; flex: none; {{nt.finTrack}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>
-            </button>
-            <button onClick="{{nt.generate}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{nt.genLabel}}</button>
-          </div>
-          <sc-if value="{{nt.hasWorkout}}" hint-placeholder-val="{{true}}">
-            <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
-              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0">
-                <span style="font-size: 18px; font-weight: 800">{{nt.wTitle}}</span>
-                <span style="font-size: 13px; color: #98989F">{{nt.wSub}}</span>
-              </div>
-              <sc-for list="{{nt.exercises}}" as="t" hint-placeholder-count="5">
-                <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A">
-                  <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="width: 44px; height: 52px; margin-left: -10px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; flex: none">
-                    <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #0A84FF; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
-                    <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366"></span></sc-if>
-                  </button>
-                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 0">
-                    <span style="font-size: 16px; font-weight: 600; {{t.textStyle}}">{{t.name}}</span>
-                    <span style="font-size: 13px; color: #98989F">{{t.scheme}}</span>
-                  </div>
-                  <sc-if value="{{t.canSwap}}" hint-placeholder-val="{{true}}"><button onClick="{{t.swap}}" aria-label="{{t.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button></sc-if>
-                </div>
-              </sc-for>
-            </div>
-            <button onClick="{{nt.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
-            <sc-if value="{{nt.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{nt.wMsg}}</span></sc-if>
-          </sc-if>
-          <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap one exercise. Big lifts come first; pick weights you can finish every set with good form.</span>
-        </div>
-      </sc-if>
 
       <sc-if value="{{nt.isGift}}" hint-placeholder-val="{{false}}">
         <div style="display: flex; flex-direction: column; gap: 12px">
@@ -949,16 +906,81 @@
 </div>
 </sc-if>
 
+<!-- ================= WORKOUT ================= -->
+<sc-if value="{{show.workout}}" hint-placeholder-val="{{false}}">
+<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+    <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">1 hour · mobility + strength</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Workout</h1>
+  </div>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="group" aria-label="Area">
+      <sc-for list="{{wv.areas}}" as="o" hint-placeholder-count="4">
+        <button onClick="{{o.pick}}" aria-pressed="{{o.selStr}}" style="min-height: 44px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; {{o.style}}">{{o.name}}</button>
+      </sc-for>
+    </div>
+    <button onClick="{{wv.toggleFin}}" role="switch" aria-checked="{{wv.finStr}}" style="background: transparent; border: none; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0; font-size: 15px; text-align: left">
+      <span>Heavy bag finisher <span style="color: #98989F">(3 × 2 min rounds)</span></span>
+      <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; flex: none; {{wv.finTrack}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>
+    </button>
+    <button onClick="{{wv.generate}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">{{wv.genLabel}}</button>
+  </div>
+  <sc-if value="{{wv.none}}" hint-placeholder-val="{{false}}">
+    <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Pick an area and tap Generate. Each workout is about an hour: warm-up and mobility, strength, then stretches.</span>
+  </sc-if>
+  <sc-if value="{{wv.has}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 4px 0">
+      <span style="font-size: 20px; font-weight: 800">{{wv.title}}</span>
+      <span style="font-size: 13px; color: #98989F">{{wv.sub}}</span>
+    </div>
+    <sc-for list="{{wv.blocks}}" as="b" hint-placeholder-count="3">
+      <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0">
+          <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #FF9F0A">{{b.title}}</span>
+          <span style="font-size: 13px; color: #98989F">{{b.mins}}</span>
+        </div>
+        <sc-for list="{{b.rows}}" as="t" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A">
+            <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="width: 44px; height: 52px; margin-left: -10px; background: transparent; border: none; display: flex; align-items: center; justify-content: center; flex: none">
+              <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #0A84FF; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
+              <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366"></span></sc-if>
+            </button>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 0">
+              <span style="font-size: 16px; font-weight: 600; {{t.textStyle}}">{{t.name}}</span>
+              <span style="font-size: 13px; color: #98989F">{{t.scheme}}</span>
+            </div>
+            <sc-if value="{{t.canSwap}}" hint-placeholder-val="{{true}}"><button onClick="{{t.swap}}" aria-label="{{t.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+    <button onClick="{{wv.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
+    <sc-if value="{{wv.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{wv.msg}}</span></sc-if>
+    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap one exercise. Pick weights you can finish every set with good form. Stretch to mild tension, never pain.</span>
+  </sc-if>
+  <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
+    <span style="font-size: 14px; color: #C7C7CC; line-height: 1.4">Sets, reps, rest times and exercise order follow the American College of Sports Medicine (ACSM). Stretch holds follow ACSM’s flexibility guidance. Exercises are standard moves found in trusted exercise libraries.</span>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: Resistance training for healthy adults (2009)</a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/21694556/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACSM: Exercise and flexibility guidance (2011)</a>
+    <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">ACE Exercise Library (how to do each move)</a>
+    <a href="https://www.nsca.com/" target="_blank" rel="noopener" style="color: #409CFF; font-size: 14px; min-height: 32px; display: flex; align-items: center">NSCA (strength and conditioning association)</a>
+    <span style="font-size: 12px; color: #98989F; line-height: 1.4">General fitness information, not medical advice. Check with a doctor first if you have an injury or health condition.</span>
+  </div>
+</div>
+</sc-if>
+
 </div>
 
 <!-- ================= TAB BAR ================= -->
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
-<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
+<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
   <button onClick="{{goSummary}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.summary}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle></svg>Summary</button>
   <button onClick="{{goInput}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.input}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Check-in</button>
   <button onClick="{{goPlanner}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.planner}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg>Planner</button>
   <button onClick="{{goHistory}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.history}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>History</button>
   <button onClick="{{goNotes}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.notes}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8l1.2 1.2L11.5 7M13.5 8.2H16M8 13l1.2 1.2 2.3-2.2M13.5 13.2H16M8 18h8"></path></svg>Notes</button>
+  <button onClick="{{goWorkout}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.workout}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"></path></svg>Workout</button>
 </nav>
 </sc-if>
 

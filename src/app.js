@@ -488,50 +488,83 @@ function scoreWord(v) { return v >= 8 ? 'Good' : v >= 5.5 ? 'Okay' : 'Bad'; }
 function answerLabel(v) { if (v === undefined) return ''; if (v === 'NA' || v == null) return 'N/A'; return scoreWord(v); }
 // ---------- Notes: long-term lists in sections (checklists; Gift Ideas groups by person with prices) ----------
 function defaultNotes() {
-  return { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 5, name: 'Workout', kind: 'workout' }, { id: 2, name: 'Bucket List', kind: 'list' }, { id: 3, name: 'Grocery List', kind: 'list' }, { id: 4, name: 'General', kind: 'list' }], items: [], nextId: 6, workout: null };
+  return { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 2, name: 'Bucket List', kind: 'list' }, { id: 3, name: 'Grocery List', kind: 'list' }, { id: 4, name: 'General', kind: 'list' }], items: [], nextId: 5 };
 }
-// Older saves (before the Workout section) get it added once, right after Gift Ideas.
+// Workout moved to its own tab; drop a Workout section left over from a preview.
 function migrateNotes(n) {
-  if (!n || n.sections.some(function (x) { return x.kind === 'workout'; })) return n;
-  const secs = n.sections.slice(); const at = secs.findIndex(function (x) { return x.kind === 'gift'; }) + 1;
-  secs.splice(at, 0, { id: n.nextId, name: 'Workout', kind: 'workout' });
-  return Object.assign({}, n, { sections: secs, nextId: n.nextId + 1, workout: n.workout || null });
+  if (!n || !n.sections.some(function (x) { return x.kind === 'workout'; })) return n;
+  const out = Object.assign({}, n, { sections: n.sections.filter(function (x) { return x.kind !== 'workout'; }) }); delete out.workout; return out;
 }
-// ---------- Workout generator: full gym + kettlebells + heavy bag ----------
-// Each slot in a plan draws from one group; big lifts come first. [name, sets x reps]
+// ---------- Workout tab: 1-hour workouts for mobility and strength ----------
+// Built for a full gym plus kettlebells and a heavy bag. Structure and numbers follow ACSM guidance:
+//  - strength: multi-joint lifts first, 2-3 min rest after big lifts, 1-2 min after accessories, 8-12 reps for most work
+//    (ACSM position stand, Progression Models in Resistance Training for Healthy Adults, 2009)
+//  - flexibility: hold each static stretch 10-30 s, 2-4 times, about 60 s per stretch in total
+//    (ACSM position stand, Quantity and Quality of Exercise, 2011)
+// Each entry: [name, sets x reps or time]. Big-lift groups get the longer rest.
 const WORKOUT_AREAS = ['Back', 'Chest', 'Legs', 'Arms/Shoulders'];
 const EXERCISES = {
-  backBig: [['Deadlift', '3 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['T-bar or landmine row', '3 × 8–10']],
-  backMore: [['Lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12–15'], ['Face pulls', '3 × 15'], ['Kettlebell swing', '3 × 15'], ['Back extension', '3 × 12'], ['Dumbbell pullover', '3 × 12'], ['Single-arm cable row', '3 × 12 each side']],
+  // warm-up mobility (dynamic)
+  mobBack: [['Cat-cow', '10 slow reps'], ['Thoracic open books', '8 each side'], ['Band pull-aparts', '15 reps'], ['Scapular wall slides', '10 reps'], ['Dead hang', '2 × 20–30 s'], ['Child’s pose to cobra', '8 slow reps']],
+  mobChest: [['Arm circles', '10 each way'], ['Band shoulder pass-throughs', '10 reps'], ['Thoracic rotations on all fours', '8 each side'], ['Push-up to downward dog', '8 reps'], ['Scapular push-ups', '10 reps'], ['Wall angels', '10 reps']],
+  mobLegs: [['Leg swings, front to back', '10 each leg'], ['Leg swings, side to side', '10 each leg'], ['90/90 hip switches', '8 each side'], ['Bodyweight squat with pause', '10 reps'], ['Walking lunge with overhead reach', '6 each leg'], ['Ankle rocks', '10 each ankle']],
+  mobArms: [['Arm circles', '10 each way'], ['Band pull-aparts', '15 reps'], ['Band shoulder pass-throughs', '10 reps'], ['Wall slides', '10 reps'], ['Wrist circles and rocks', '10 each way'], ['Scapular push-ups', '10 reps']],
+  // strength
+  backBig: [['Deadlift', '4 × 5'], ['Barbell bent-over row', '4 × 6–8'], ['Pull-ups', '3 × 6–10'], ['Rack pull', '3 × 5'], ['T-bar or landmine row', '3 × 8–10']],
+  backMore: [['Lat pulldown', '3 × 10–12'], ['Seated cable row', '3 × 10–12'], ['One-arm dumbbell row', '3 × 10 each side'], ['Chest-supported dumbbell row', '3 × 10–12'], ['Straight-arm cable pulldown', '3 × 12'], ['Face pulls', '3 × 12–15'], ['Kettlebell swing', '3 × 15'], ['Back extension', '3 × 12'], ['Single-arm cable row', '3 × 12 each side']],
   chestBig: [['Barbell bench press', '4 × 6–8'], ['Incline barbell bench press', '3 × 6–8'], ['Dumbbell bench press', '3 × 8–10'], ['Incline dumbbell press', '3 × 8–10']],
-  chestMore: [['Cable fly', '3 × 12–15'], ['Low-to-high cable fly', '3 × 12–15'], ['Dumbbell fly', '3 × 12'], ['Push-ups', '3 × as many as you can'], ['Dips', '3 × 8–12'], ['Close-grip bench press', '3 × 8'], ['Kettlebell floor press', '3 × 10 each side'], ['Decline push-ups', '3 × 12'], ['Single-arm cable press', '3 × 12 each side']],
-  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Bulgarian split squat', '3 × 8 each leg'], ['Goblet squat (kettlebell)', '3 × 12'], ['Leg press', '3 × 10–12']],
-  legHinge: [['Romanian deadlift', '3 × 8–10'], ['Barbell hip thrust', '3 × 10'], ['Kettlebell swing', '3 × 15'], ['Cable pull-through', '3 × 12'], ['Good mornings', '3 × 10']],
-  legMore: [['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Leg curl', '3 × 12'], ['Leg extension', '3 × 12'], ['Standing calf raises', '4 × 15'], ['Reverse lunges', '3 × 10 each leg'], ['Kettlebell sumo deadlift', '3 × 12'], ['Cable kickbacks', '3 × 12 each leg']],
-  press: [['Standing barbell overhead press', '4 × 6–8'], ['Seated dumbbell shoulder press', '3 × 8–10'], ['Arnold press', '3 × 10'], ['Kettlebell push press', '3 × 8 each side']],
-  shoulder: [['Dumbbell lateral raise', '3 × 12–15'], ['Cable lateral raise', '3 × 12 each side'], ['Rear-delt fly', '3 × 15'], ['Face pulls', '3 × 15'], ['Front raise (plate or dumbbell)', '3 × 12'], ['Kettlebell halo', '3 × 8 each way']],
-  biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 12'], ['Incline dumbbell curl', '3 × 10'], ['Preacher curl', '3 × 10']],
-  triceps: [['Cable triceps pushdown', '3 × 12'], ['Overhead cable triceps extension', '3 × 12'], ['Skull crushers', '3 × 10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 12']]
+  chestMore: [['Cable fly', '3 × 12'], ['Low-to-high cable fly', '3 × 12'], ['Dumbbell fly', '3 × 12'], ['Push-ups', '3 × 10–15'], ['Dips', '3 × 8–12'], ['Close-grip bench press', '3 × 8–10'], ['Kettlebell floor press', '3 × 10 each side'], ['Single-arm cable press', '3 × 12 each side']],
+  legSquat: [['Back squat', '4 × 6–8'], ['Front squat', '3 × 6–8'], ['Bulgarian split squat', '3 × 8 each leg'], ['Goblet squat (kettlebell)', '3 × 10–12'], ['Leg press', '3 × 10–12']],
+  legHinge: [['Romanian deadlift', '3 × 8–10'], ['Barbell hip thrust', '3 × 8–10'], ['Kettlebell swing', '3 × 15'], ['Cable pull-through', '3 × 12'], ['Good mornings', '3 × 10']],
+  legMore: [['Walking lunges (dumbbells)', '3 × 10 each leg'], ['Step-ups', '3 × 10 each leg'], ['Leg curl', '3 × 10–12'], ['Leg extension', '3 × 10–12'], ['Standing calf raises', '3 × 12–15'], ['Reverse lunges', '3 × 10 each leg'], ['Kettlebell sumo deadlift', '3 × 12'], ['Copenhagen side plank', '3 × 20 s each side']],
+  press: [['Standing barbell overhead press', '4 × 6–8'], ['Seated dumbbell shoulder press', '3 × 8–10'], ['Arnold press', '3 × 8–10'], ['Kettlebell push press', '3 × 8 each side']],
+  shoulder: [['Dumbbell lateral raise', '3 × 12'], ['Cable lateral raise', '3 × 12 each side'], ['Rear-delt fly', '3 × 12–15'], ['Face pulls', '3 × 12–15'], ['Kettlebell halo', '3 × 8 each way'], ['Kettlebell Turkish get-up', '3 × 2 each side']],
+  biceps: [['Barbell curl', '3 × 8–10'], ['Hammer curl', '3 × 10–12'], ['Cable curl', '3 × 10–12'], ['Incline dumbbell curl', '3 × 10'], ['Preacher curl', '3 × 10']],
+  triceps: [['Cable triceps pushdown', '3 × 10–12'], ['Overhead cable triceps extension', '3 × 10–12'], ['Skull crushers', '3 × 8–10'], ['Dips', '3 × 8–12'], ['Close-grip push-ups', '3 × 10–15']],
+  // cool-down stretches (static, 2 × 30 s = about 60 s per stretch)
+  strBack: [['Child’s pose', '2 × 30 s'], ['Lat stretch on a bench or rack', '2 × 30 s each side'], ['Knees-to-chest', '2 × 30 s'], ['Seated spinal twist', '2 × 30 s each side'], ['Thread the needle', '2 × 30 s each side']],
+  strChest: [['Doorway chest stretch', '2 × 30 s each side'], ['Cross-body shoulder stretch', '2 × 30 s each side'], ['Overhead triceps stretch', '2 × 30 s each side'], ['Child’s pose with side reach', '2 × 30 s each side'], ['Lying chest opener on a foam roller', '2 × 30 s']],
+  strLegs: [['Kneeling hip-flexor stretch', '2 × 30 s each side'], ['Lying hamstring stretch', '2 × 30 s each side'], ['Figure-4 glute stretch', '2 × 30 s each side'], ['Calf stretch against a wall', '2 × 30 s each side'], ['Standing quad stretch', '2 × 30 s each side']],
+  strArms: [['Cross-body shoulder stretch', '2 × 30 s each side'], ['Overhead triceps stretch', '2 × 30 s each side'], ['Biceps wall stretch', '2 × 30 s each side'], ['Wrist flexor and extensor stretch', '2 × 30 s each'], ['Doorway chest stretch', '2 × 30 s each side']]
 };
-const WORKOUT_PLAN = { 'Back': ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'], 'Chest': ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'],
-  'Legs': ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'], 'Arms/Shoulders': ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'] };
+const BIG_GROUPS = ['backBig', 'chestBig', 'legSquat', 'legHinge', 'press'];
+const WORKOUT_PLAN = {
+  'Back': { mob: 'mobBack', str: ['backBig', 'backBig', 'backMore', 'backMore', 'backMore'], cool: 'strBack' },
+  'Chest': { mob: 'mobChest', str: ['chestBig', 'chestBig', 'chestMore', 'chestMore', 'chestMore'], cool: 'strChest' },
+  'Legs': { mob: 'mobLegs', str: ['legSquat', 'legHinge', 'legMore', 'legMore', 'legMore'], cool: 'strLegs' },
+  'Arms/Shoulders': { mob: 'mobArms', str: ['press', 'shoulder', 'shoulder', 'biceps', 'triceps'], cool: 'strArms' }
+};
+const CARDIO = ['Easy cardio', '5 min: bike, rower, jump rope or light heavy-bag work'];
 const FINISHER = ['Heavy bag finisher', '3 × 2 min rounds, 1 min rest'];
 // Pick one exercise for a slot, never repeating one already in the workout.
-function pickExercise(group, taken, R) {
+function pickExercise(group, taken, R, block) {
   const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
-  return { name: pick[0], scheme: pick[1], group: group, done: false };
+  const big = BIG_GROUPS.indexOf(group) >= 0;
+  return { name: pick[0], scheme: pick[1], rest: block === 'strength' ? (big ? 'rest 2–3 min' : 'rest 1–2 min') : '', group: group, block: block, done: false };
 }
+// Minutes for one strength exercise: about 45 s per set, rest between sets (2.5 min big lifts, 1.5 min others),
+// plus a minute to set up and move on.
+function strengthMinutes(it) { const sets = +(String(it.scheme).match(/^(\d+)/) || [0, 3])[1]; return 1 + sets * 0.75 + (sets - 1) * (BIG_GROUPS.indexOf(it.group) >= 0 ? 2.5 : 1.5); }
+function workoutMinutes(w) {
+  return Math.round(w.items.reduce(function (t, it) { return t + (it.block === 'strength' ? strengthMinutes(it) : it.group === 'cardio' ? 5 : it.group === 'finisher' ? 8 : it.block === 'warm' ? 1.25 : 2.5); }, 0));
+}
+// 1 hour: 5 min cardio + 4 mobility drills (about 10 min), 5 strength exercises (about 40 min), 4 stretches (about 10 min).
+// The heavy bag finisher takes the place of the last strength exercise so it still fits in about an hour.
 function generateWorkout(area, finisher, R) {
-  R = R || Math.random; const items = [];
-  WORKOUT_PLAN[area].forEach(function (g) { items.push(pickExercise(g, items.map(function (x) { return x.name; }), R)); });
-  if (finisher) items.push({ name: FINISHER[0], scheme: FINISHER[1], group: 'finisher', done: false });
+  R = R || Math.random; const plan = WORKOUT_PLAN[area]; const items = []; const taken = () => items.map(function (x) { return x.name; });
+  items.push({ name: CARDIO[0], scheme: CARDIO[1], rest: '', group: 'cardio', block: 'warm', done: false });
+  for (let i = 0; i < 4; i++) items.push(pickExercise(plan.mob, taken(), R, 'warm'));
+  const slots = finisher ? plan.str.slice(0, 4) : plan.str;
+  slots.forEach(function (g) { items.push(pickExercise(g, taken(), R, 'strength')); });
+  if (finisher) items.push({ name: FINISHER[0], scheme: FINISHER[1], rest: '', group: 'finisher', block: 'strength', done: false });
+  for (let i = 0; i < 4; i++) items.push(pickExercise(plan.cool, taken(), R, 'cool'));
   return { area: area, finisher: !!finisher, items: items };
 }
 // "$45", "45.50", "45" -> 45.5; anything else -> null
 function parsePrice(t) { const m = String(t || '').replace(/[, ]/g, '').match(/^\$?(\d+(?:\.\d{1,2})?)$/); return m ? +m[1] : null; }
 function fmtMoney(v) { return v == null ? '' : '$' + (Math.round(v * 100) % 100 ? v.toFixed(2) : String(Math.round(v))); }
 function makeNotes() {
-  const n = defaultNotes(); let id = 10; n.workout = generateWorkout('Back', true, rng(7));
+  const n = defaultNotes(); let id = 10;
   const add = (sid, text, extra) => n.items.push(Object.assign({ id: id++, sid: sid, text: text, detail: '', done: false, who: '', price: null }, extra || {}));
   add(1, 'Cozy scarf', { who: 'Mom', price: 35 }); add(1, 'Cookbook', { who: 'Mom', price: 28, done: true }); add(1, 'Running watch', { who: 'Me', price: 199 }); add(1, 'Board game', { who: 'Sarah', price: 40 });
   add(2, 'See the Northern Lights', { detail: 'Iceland or Norway' }); add(2, 'Run a half marathon'); add(2, 'Learn to surf', { done: true });
@@ -657,12 +690,12 @@ class Component extends DCLogic {
     // Preview builds (window.BD_DEMO) start with sample data so every screen has something to show.
     if (!SAVED && typeof window !== 'undefined' && window.BD_DEMO) {
       START = addDays(TODAY, -60); // sample data runs up to yesterday
-      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
+      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
     }
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), wArea: 'Back', wFinisher: false, nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items[0].block) ? S.workout : null, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: false, nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -671,7 +704,7 @@ class Component extends DCLogic {
   }
   persist() {
     const s = this.state; const names = {}; FACTORS.forEach(function (f) { names[f.id] = f.name; });
-    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
+    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
       setupDone: s.setupDone, whist: WHIST, fhist: FHIST, names: names, defImp: DEF_IMP, focus0: FOCUS };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
@@ -979,17 +1012,17 @@ class Component extends DCLogic {
   renameSection(id, name) { const n = (name || '').trim(); if (!n) return; this.patchNotes({ sections: this.state.notes.sections.map((x) => (x.id === id ? Object.assign({}, x, { name: n }) : x)) }); this.setState({ nRename: null }); }
   deleteSection(id) { const s = this.state.notes; this.setState({ notes: Object.assign({}, s, { sections: s.sections.filter((x) => x.id !== id), items: s.items.filter((x) => x.sid !== id) }), nSel: null, nDel: 0 }); }
   // Workout generator
-  setWorkout(w) { this.patchNotes({ workout: w }); }
+  setWorkout(w) { this.setState({ workout: w }); }
   genWorkout() { this.setWorkout(generateWorkout(this.state.wArea, this.state.wFinisher)); }
   swapExercise(i) {
-    const w = this.state.notes.workout; if (!w || w.items[i].group === 'finisher') return;
+    const w = this.state.workout; if (!w || w.items[i].group === 'finisher' || w.items[i].group === 'cardio') return;
     const items = w.items.slice(); const taken = items.map(function (x) { return x.name; });
     if (EXERCISES[items[i].group].filter(function (x) { return taken.indexOf(x[0]) < 0; }).length === 0) return; // nothing left to swap in
-    items[i] = pickExercise(items[i].group, taken, Math.random); this.setWorkout(Object.assign({}, w, { items: items }));
+    items[i] = pickExercise(items[i].group, taken, Math.random, items[i].block); this.setWorkout(Object.assign({}, w, { items: items }));
   }
-  toggleExercise(i) { const w = this.state.notes.workout; const items = w.items.map(function (x, j) { return j === i ? Object.assign({}, x, { done: !x.done }) : x; }); this.setWorkout(Object.assign({}, w, { items: items })); }
+  toggleExercise(i) { const w = this.state.workout; const items = w.items.map(function (x, j) { return j === i ? Object.assign({}, x, { done: !x.done }) : x; }); this.setWorkout(Object.assign({}, w, { items: items })); }
   workoutToToday() {
-    const w = this.state.notes.workout; if (!w) return; const name = w.area + ' workout';
+    const w = this.state.workout; if (!w) return; const name = w.area + ' workout';
     if (this.state.tasks.some(function (t) { return t.date === TODAY && t.text === name; })) { this.setState({ wMsg: 'Already on today’s to-dos.' }); return; }
     this.addTask(name, TODAY, null, 'physical'); this.setState({ wMsg: 'Added “' + name + '” to today in Planner.' });
   }
@@ -1324,7 +1357,7 @@ class Component extends DCLogic {
       open: !!s.setup, num: sstep + 1, total: SU.length, prog: Math.round((sstep + 1) / SU.length * 100), title: sd0.title, body: sd0.body,
       isWeights: !!sd0.isWeights, isImp: !!sd0.isImp, isFocus: !!sd0.isFocus, isWelcome: !!sd0.isWelcome, isDone: !!sd0.isDone,
       features: [['Check-in', '15 quick swipe cards across Physical, Emotional and Financial.', '#0A84FF'], ['Summary', 'Your grade, rings, trends and what needs attention.', '#30D158'],
-        ['Planner', 'Personal and work to-dos, repeats, times, and Scan a photo of a list.', '#BF5AF2'], ['History', 'Every day colored by how it went.', '#FFD60A'], ['Notes', 'Long-term lists: gift ideas, bucket list, groceries and more.', '#FF6FAE']]
+        ['Planner', 'Personal and work to-dos, repeats, times, and Scan a photo of a list.', '#BF5AF2'], ['History', 'Every day colored by how it went.', '#FFD60A'], ['Notes', 'Long-term lists: gift ideas, bucket list, groceries and more.', '#FF6FAE'], ['Workout', '1-hour mobility and strength workouts for back, chest, legs or arms.', '#FF9F0A']]
         .map(function (r, i) { return { name: r[0], txt: r[1], col: r[2], sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
       tips: ['Swipe left does nothing; use the Back button to change an answer.', 'Your first night has no “expected” yet. Predictions start the next day.', 'Everything is saved only on this phone. Export a backup in Settings now and then.']
         .map(function (t, i) { return { n: String(i + 1), txt: t, sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
@@ -1442,17 +1475,16 @@ class Component extends DCLogic {
     const nt = {
       home: !nsec, inSec: !!nsec,
       sections: NS.sections.map((x, i) => { const its = NS.items.filter((y) => y.sid === x.id); const open = its.filter((y) => !y.done).length;
-        const wk = x.kind === 'workout' ? NS.workout : null;
-        return { name: x.name, sub: x.kind === 'workout' ? (wk ? wk.area + ' workout · ' + wk.items.filter((y) => y.done).length + ' of ' + wk.items.length + ' done' : 'Generate a workout') : its.length ? open + ' open' + (its.length - open ? ' · ' + (its.length - open) + (x.kind === 'gift' ? ' bought' : ' done') : '') : 'Empty', open: () => this.setState({ nSel: x.id, nDraft: { text: '', detail: '', who: '', price: '' }, nDel: 0, nRename: null, nDoneOpen: false }),
+        return { name: x.name, sub: its.length ? open + ' open' + (its.length - open ? ' · ' + (its.length - open) + (x.kind === 'gift' ? ' bought' : ' done') : '') : 'Empty', open: () => this.setState({ nSel: x.id, nDraft: { text: '', detail: '', who: '', price: '' }, nDel: 0, nRename: null, nDoneOpen: false }),
           sep: i ? 'border-top: 1px solid #38383A' : '', isGift: x.kind === 'gift', col: ['#FF6FAE', '#64D2FF', '#30D158', '#FFD60A', '#BF5AF2', '#FF9F0A'][i % 6] }; }),
       adding: s.nNew != null, newName: s.nNew || '', startNew: () => this.setState({ nNew: '' }), onNew: (ev) => this.setState({ nNew: ev.target.value }),
       onNewKey: (ev) => { if (ev.key === 'Enter') this.addSection(this.state.nNew); }, saveNew: () => this.addSection(this.state.nNew), cancelNew: () => this.setState({ nNew: null }),
       back: () => this.setState({ nSel: null, nRename: null, nDel: 0 })
     };
     if (nsec) {
-      const its = NS.items.filter((y) => y.sid === nsec.id); const isGift = nsec.kind === 'gift'; const isWork = nsec.kind === 'workout'; const d = s.nDraft;
+      const its = NS.items.filter((y) => y.sid === nsec.id); const isGift = nsec.kind === 'gift'; const d = s.nDraft;
       Object.assign(nt, {
-        title: nsec.name, isGift: isGift, isList: !isGift && !isWork, isWorkout: isWork, notWorkout: !isWork,
+        title: nsec.name, isGift: isGift, isList: !isGift,
         text: d.text, detail: d.detail, who: d.who, price: d.price, canAdd: !!d.text.trim(),
         addStyle: d.text.trim() ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #8E8E93',
         ph: isGift ? 'Gift idea' : 'Add an item',
@@ -1461,19 +1493,8 @@ class Component extends DCLogic {
         onWho: (ev) => this.setState({ nDraft: Object.assign({}, this.state.nDraft, { who: ev.target.value }) }),
         onPrice: (ev) => this.setState({ nDraft: Object.assign({}, this.state.nDraft, { price: ev.target.value }) }),
         onKey: (ev) => { if (ev.key === 'Enter') this.addNoteItem(); }, add: () => this.addNoteItem(),
-        count: isWork ? 'Workout generator' : its.length ? its.filter((y) => !y.done).length + (isGift ? ' to buy' : ' open') : 'Nothing here yet',
-        empty: !isWork && its.length === 0,
-        // Workout generator
-        areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
-        finOn: s.wFinisher, finStr: s.wFinisher ? 'true' : 'false', finTrack: s.wFinisher ? 'background: #30D158; justify-content: flex-end' : 'background: #39393D; justify-content: flex-start',
-        toggleFin: () => this.setState({ wFinisher: !this.state.wFinisher }),
-        generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: NS.workout ? 'Generate New ' + s.wArea + ' Workout' : 'Generate ' + s.wArea + ' Workout',
-        hasWorkout: !!NS.workout, wTitle: NS.workout ? NS.workout.area + ' workout' : '',
-        wSub: NS.workout ? NS.workout.items.filter((x) => x.done).length + ' of ' + NS.workout.items.length + ' done' : '',
-        exercises: NS.workout ? NS.workout.items.map((x, i) => ({ name: x.name, scheme: x.scheme, done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
-          aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
-          canSwap: x.group !== 'finisher', swap: () => this.swapExercise(i), toggle: () => this.toggleExercise(i), swapAria: 'Swap ' + x.name, sep: i ? 'border-top: 1px solid #38383A' : '' })) : [],
-        toToday: () => this.workoutToToday(), wMsg: s.wMsg || '', hasMsg: !!s.wMsg,
+        count: its.length ? its.filter((y) => !y.done).length + (isGift ? ' to buy' : ' open') : 'Nothing here yet',
+        empty: its.length === 0,
         open: its.filter((y) => !y.done).map(noteRow),
         doneList: its.filter((y) => y.done).map(noteRow), hasDone: its.some((y) => y.done), doneHead: (isGift ? 'Bought (' : 'Done (') + its.filter((y) => y.done).length + ')',
         doneOpen: s.nDoneOpen, doneRot: s.nDoneOpen ? 90 : 0, doneOpenStr: s.nDoneOpen ? 'true' : 'false', toggleDone: () => this.setState({ nDoneOpen: !this.state.nDoneOpen }), clearDone: () => this.clearDoneNotes(nsec.id),
@@ -1489,16 +1510,35 @@ class Component extends DCLogic {
       });
     }
 
+    // workout tab
+    const W = s.workout; const BLK = [['warm', 'Warm-up & mobility'], ['strength', 'Strength'], ['cool', 'Cool-down stretches']];
+    const wv = {
+      areas: WORKOUT_AREAS.map((a) => ({ name: a, selStr: s.wArea === a ? 'true' : 'false', style: s.wArea === a ? 'background: #0A84FF; color: #FFFFFF' : 'background: #2C2C2E; color: #C7C7CC', pick: () => this.setState({ wArea: a, wMsg: '' }) })),
+      finStr: s.wFinisher ? 'true' : 'false', finTrack: s.wFinisher ? 'background: #30D158; justify-content: flex-end' : 'background: #39393D; justify-content: flex-start',
+      toggleFin: () => this.setState({ wFinisher: !this.state.wFinisher }),
+      generate: () => { this.genWorkout(); this.setState({ wMsg: '' }); }, genLabel: (W ? 'Generate New ' : 'Generate ') + s.wArea + ' Workout',
+      has: !!W, none: !W, title: W ? W.area + ' workout' : '',
+      sub: W ? '≈ ' + workoutMinutes(W) + ' min · ' + W.items.filter((x) => x.done).length + ' of ' + W.items.length + ' done' : '',
+      blocks: W ? BLK.map((b) => {
+        const rows = []; W.items.forEach((x, i) => { if (x.block !== b[0]) return; rows.push({ name: x.name, scheme: x.scheme + (x.rest ? ' · ' + x.rest : ''), done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
+          aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
+          canSwap: x.group !== 'finisher' && x.group !== 'cardio', swap: () => this.swapExercise(i), toggle: () => this.toggleExercise(i), swapAria: 'Swap ' + x.name }); });
+        const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + (x.block === 'strength' ? (x.group === 'finisher' ? 8 : strengthMinutes(x)) : x.group === 'cardio' ? 5 : x.block === 'warm' ? 1.25 : 2.5), 0));
+        return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
+      }) : [],
+      toToday: () => this.workoutToToday(), msg: s.wMsg || '', hasMsg: !!s.wMsg
+    };
+
     const on = '#409CFF', off2 = '#8E8E93';
     return {
-      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', notes: s.tab === 'notes', history: s.tab === 'history', settings: s.tab === 'settings' },
+      show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', notes: s.tab === 'notes', workout: s.tab === 'workout', history: s.tab === 'history', settings: s.tab === 'settings' },
       showTabs: !(s.tab === 'input' && s.inp && s.inp.phase === 'q'), qFill: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'height: 100%; box-sizing: border-box;' : '', scrollPad: (s.tab === 'input' && s.inp && s.inp.phase === 'q') ? 'padding-bottom: env(safe-area-inset-bottom)' : '',
-      st: st, su: su, ad: ad, dsheet: dsheet, hasData: hasData, noData: !hasData, wk: wk2, pm: pm, nt: nt, pk: dpk, scv: scv, onScanFile: (ev) => this.onScanFile(ev),
+      st: st, su: su, ad: ad, dsheet: dsheet, hasData: hasData, noData: !hasData, wk: wk2, pm: pm, nt: nt, wv: wv, pk: dpk, scv: scv, onScanFile: (ev) => this.onScanFile(ev),
       openPick: () => { const st = this.state; const c = st.pMode === 'work' ? st.wDate : (st.pView === 'day' ? st.pDate : st.pWeek); const pp = c.split('-'); this.setState({ pick: { y: +pp[0], m: +pp[1] - 1 } }); }, vdb: vdb, attn: attn,
       appVersion: APP_VERSION,
       goSettings: () => this.setState({ tab: 'settings', sel: null, msg: '', delStep: 0, set: this.freshDraft() }),
       runSetup: () => this.setState({ setup: { step: 0 }, set: this.freshDraft(), msg: '' }),
-      tabc: { summary: s.tab === 'summary' ? on : off2, input: s.tab === 'input' ? on : off2, planner: s.tab === 'planner' ? on : off2, notes: s.tab === 'notes' ? on : off2, history: s.tab === 'history' ? on : off2 },
+      tabc: { summary: s.tab === 'summary' ? on : off2, input: s.tab === 'input' ? on : off2, planner: s.tab === 'planner' ? on : off2, notes: s.tab === 'notes' ? on : off2, workout: s.tab === 'workout' ? on : off2, history: s.tab === 'history' ? on : off2 },
       pl: pl, rv: rv, pn: pn,
       tipsOn: s.online, tipsOff: !s.online && latRecs.items.length > 0,
       goPlanner: () => this.go('planner'),
@@ -1506,7 +1546,7 @@ class Component extends DCLogic {
       todayLabel: fmt(TODAY), lat: lat, week: week, highlights: highlights, sections: sections, filters: filters, big3: big3,
       latRecs: latRecs, latSafety: latSafety, openLatest: () => this.setState({ sel: lk }),
       iv: iv, res: res, cal: cal, sheet: sheet,
-      goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goHistory: () => this.go('history'),
+      goSummary: () => this.go('summary'), goInput: () => this.go('input'), goNotes: () => this.go('notes'), goWorkout: () => this.go('workout'), goHistory: () => this.go('history'),
       back: () => this.back(), save: () => this.save(),
       onNote: (ev) => this.patchInp({ note: ev.target.value }),
       prevMonth: () => this.shiftMonth(-1), nextMonth: () => this.shiftMonth(1), closeSheet: () => this.setState({ sel: null })
