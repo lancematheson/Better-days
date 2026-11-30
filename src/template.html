@@ -972,11 +972,10 @@
     <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{fv.kicker}}</span>
     <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Food</h1>
   </div>
-  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #1C1C1E; border-radius: 12px; padding: 3px" role="group" aria-label="Meal prep, dinners, what I have, or grocery list">
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #1C1C1E; border-radius: 12px; padding: 3px" role="group" aria-label="Meal prep, dinners or grocery list">
     <button onClick="{{fv.segPrep.go}}" aria-pressed="{{fv.segPrep.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.segPrep.style}}">Prep</button>
     <button onClick="{{fv.segDin.go}}" aria-pressed="{{fv.segDin.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.segDin.style}}">Dinners</button>
-    <button onClick="{{fv.segHave.go}}" aria-pressed="{{fv.segHave.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.segHave.style}}">Have</button>
-    <button onClick="{{fv.segList.go}}" aria-pressed="{{fv.segList.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.segList.style}}">List</button>
+    <button onClick="{{fv.segList.go}}" aria-pressed="{{fv.segList.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{fv.segList.style}}">Grocery List</button>
   </div>
 
   <sc-if value="{{fv.isPrep}}" hint-placeholder-val="{{true}}">
@@ -1060,55 +1059,53 @@
     </sc-if>
   </sc-if>
 
-  <sc-if value="{{fv.isHave}}" hint-placeholder-val="{{false}}">
-    <span style="font-size: 14px; color: #98989F; padding: 0 4px">What’s already in your fridge and pantry? New dinner plans use these first, meal prep recipes that use them move to the top, and they come off the grocery list.</span>
-    <div style="display: flex; gap: 8px">
-      <label for="havetext" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ingredient I have</label>
-      <input id="havetext" type="text" value="{{fv.haveText}}" onChange="{{fv.onHave}}" onKeyDown="{{fv.onHaveKey}}" placeholder="e.g. chicken, rice, spinach" autocomplete="off" style="flex: 1; min-height: 48px; border-radius: 14px; border: none; background: #1C1C1E; color: #FFFFFF; padding: 0 14px; font-size: 16px; min-width: 0">
-      <button onClick="{{fv.addHave}}" style="min-height: 48px; padding: 0 18px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 16px; font-weight: 700; flex: none">Add</button>
-    </div>
-    <sc-if value="{{fv.noHave}}" hint-placeholder-val="{{false}}">
-      <div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #98989F">Nothing added yet.</div>
-    </sc-if>
-    <div style="background: #1C1C1E; border-radius: 20px; padding: 2px 16px; display: flex; flex-direction: column">
-      <sc-for list="{{fv.have}}" as="h" hint-placeholder-count="3">
-        <div style="display: flex; align-items: center; gap: 8px; min-height: 52px; border-bottom: 1px solid #38383A">
-          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
-            <span style="font-size: 16px; font-weight: 600">{{h.name}}</span>
-            <span style="font-size: 13px; color: #98989F">{{h.sub}}</span>
-          </div>
-          <button onClick="{{h.remove}}" aria-label="{{h.removeAria}}" style="width: 36px; height: 44px; background: transparent; border: none; color: #8E8E93; display: flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-        </div>
-      </sc-for>
-    </div>
-    <button onClick="{{fv.replan}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Re-plan Dinners Around These</button>
-  </sc-if>
-
   <sc-if value="{{fv.isList}}" hint-placeholder-val="{{false}}">
     <sc-if value="{{fv.emptyList}}" hint-placeholder-val="{{false}}">
       <span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Pick your meal prep and plan dinners, and everything you need shows up here by aisle.</span>
     </sc-if>
     <span style="font-size: 14px; color: #98989F; padding: 0 4px">{{fv.listHead}}</span>
+    <sc-if value="{{fv.hasAsk}}" hint-placeholder-val="{{false}}">
+      <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column; border: 1px solid #FF9F0A">
+        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #FF9F0A; padding: 6px 0">Still have these?</span>
+        <sc-for list="{{fv.ask}}" as="q" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 56px; border-top: 1px solid #38383A; padding: 4px 0">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 16px; font-weight: 600">{{q.name}}</span>
+              <span style="font-size: 12px; color: #98989F">{{q.sub}}</span>
+            </div>
+            <button onClick="{{q.yes}}" aria-label="{{q.yesAria}}" style="min-height: 40px; padding: 0 12px; border-radius: 20px; border: none; background: #30D158; color: #000000; font-size: 14px; font-weight: 700; flex: none">Have it</button>
+            <button onClick="{{q.no}}" aria-label="{{q.noAria}}" style="min-height: 40px; padding: 0 12px; border-radius: 20px; border: none; background: #2C2C2E; color: #FFFFFF; font-size: 14px; font-weight: 700; flex: none">Need it</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
     <sc-for list="{{fv.aisles}}" as="a" hint-placeholder-count="5">
       <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
         <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158; padding: 6px 0">{{a.name}}</span>
         <sc-for list="{{a.items}}" as="t" hint-placeholder-count="4">
-          <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="display: flex; align-items: center; gap: 10px; min-height: 48px; border: none; border-top: 1px solid #38383A; background: transparent; padding: 0; text-align: left; color: inherit">
-            <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #30D158; display: flex; align-items: center; justify-content: center; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
-            <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366; flex: none"></span></sc-if>
-            <span style="flex: 1; min-width: 0; font-size: 16px; {{t.textStyle}}">{{t.name}}</span>
-            <span style="font-size: 14px; color: #98989F; text-align: right">{{t.amt}}</span>
-          </button>
+          <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #38383A">
+            <button onClick="{{t.toggle}}" aria-label="{{t.aria}}" aria-pressed="{{t.doneStr}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; border: none; background: transparent; padding: 0; text-align: left; color: inherit">
+              <sc-if value="{{t.done}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #30D158; display: flex; align-items: center; justify-content: center; color: #000000; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="stroke-width: 3.5"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
+              <sc-if value="{{t.notDone}}" hint-placeholder-val="{{true}}"><span style="width: 20px; height: 20px; border-radius: 12px; border: 2px solid #636366; flex: none"></span></sc-if>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; {{t.textStyle}}">{{t.name}}</span><span style="font-size: 13px; color: #98989F">{{t.amt}}</span></span>
+            </button>
+            <sc-if value="{{t.canHave}}" hint-placeholder-val="{{true}}"><button onClick="{{t.haveIt}}" aria-label="{{t.haveAria}}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: #2C2C2E; color: #409CFF; font-size: 14px; font-weight: 700; flex: none">I have it</button></sc-if>
+          </div>
         </sc-for>
       </div>
     </sc-for>
-    <sc-if value="{{fv.hasHaveList}}" hint-placeholder-val="{{false}}">
-      <div style="background: #1C1C1E; border-radius: 20px; padding: 10px 16px; display: flex; flex-direction: column; gap: 4px">
-        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">You already have</span>
-        <span style="font-size: 15px; color: #C7C7CC; line-height: 1.4">{{fv.haveJoined}}</span>
+    <sc-if value="{{fv.hasHaveRows}}" hint-placeholder-val="{{false}}">
+      <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F; padding: 6px 0">You already have</span>
+        <sc-for list="{{fv.haveRows}}" as="h" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid #38383A">
+            <span style="flex: 1; min-width: 0; font-size: 16px; color: #C7C7CC">{{h.name}}</span>
+            <button onClick="{{h.undo}}" aria-label="{{h.undoAria}}" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: transparent; color: #409CFF; font-size: 14px; font-weight: 600; flex: none">Undo</button>
+          </div>
+        </sc-for>
       </div>
     </sc-if>
-    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an item to put it in the cart. Amounts are rounded up to what you’d buy. Changing the plan clears the checks.</span>
+    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap an item to put it in the cart. Tap “I have it” for things already at home; next time a plan needs one, the app asks if you still have it. Amounts are rounded up to what you’d buy.</span>
   </sc-if>
 
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">

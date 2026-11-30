@@ -135,12 +135,9 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.screenshot({ path: SHOTS + '/11e0-food-prep.png' });
   await p.getByRole('button', { name: 'Dinners', exact: true }).click(); await p.waitForTimeout(100);
   await p.screenshot({ path: SHOTS + '/11e-food-dinners.png' });
-  await p.getByRole('button', { name: 'Have', exact: true }).click(); await p.getByLabel('Ingredient I have').fill('chicken'); await p.keyboard.press('Enter');
-  await p.getByLabel('Ingredient I have').fill('spinach'); await p.getByRole('button', { name: 'Add', exact: true }).click(); await p.waitForTimeout(500);
-  await p.screenshot({ path: SHOTS + '/11e1-food-have.png' });
-  await p.getByRole('button', { name: 'List', exact: true }).click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: 'Grocery List', exact: true }).click(); await p.waitForTimeout(100);
   await p.screenshot({ path: SHOTS + '/11f-food-list.png' });
-  log('food:', JSON.stringify(await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('dayscore.v1')).food; return [f.dinner, f.have, f.prep.length]; })));
+  log('food:', JSON.stringify(await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('dayscore.v1')).food; return [f.dinner, f.have, f.prep.length, document.querySelectorAll('[aria-label="Meal prep, dinners or grocery list"] button').length]; })));
   await btn('History').click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11-history.png' });
   { const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; const t = new Date();

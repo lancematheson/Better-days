@@ -202,12 +202,12 @@ from Summary) and Notes moved into Planner.
 
 
 7. **Food** (5th tab, Nov 2026). Lance: lunches are **meal prep from the Stealth Health cookbook only**; dinners are
-   simple, made the same day. Kicker "Week of [Mon]". Switch: **Prep · Dinners · Have · List**.
+   simple, made the same day. Kicker "Week of [Mon]". Switch: **Prep · Dinners · Grocery List**.
    - **Prep:** pick **1–2 cookbook recipes** a week; each card shows name, "Stealth Health · p. N · recipe makes N", ✕, and
      **Make − N portions +** (1–14, default 5). Below, the cookbook list with Add (recipes that use things you have
      first, "uses N things you have"). Only each recipe's name, page, serves and ingredient amounts are stored
      (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
-     code is public). Until recipes are added the section says they'll appear here.
+     code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
    - **Dinners:** from **Lance's own recipe references** (cookbooks or websites he sends; Nov 2026 the 14 dinners written
      for the app were removed at his request). `DINNER_BOOK` in app.js stores name, source, optional link and ★ rating,
      serves, minutes and whole-recipe ingredient amounts (scaled by people ÷ serves); you cook from the source. Until
@@ -216,17 +216,19 @@ from Summary) and Notes moved into Planner.
      time to **share ingredients**: +2 per ingredient you have, +1.5 per ingredient already bought for another dinner or
      the prep, −1 per new item, plus a little randomness (pantry staples don't count). ↻ swaps one the same way. Header
      "N ingredients across 7 dinners · M used on more than one day". Each row: day · date, name, "source · N★ · N min ·
-     serves N", green "Uses what you have: …", and "Open recipe ›" when there's a link.
-   - **Have:** type what's already in the fridge/pantry (Enter or Add; no duplicates; ✕ removes; kept week to week).
-     Each shows "Used in N dinners + N prep" or "Not in this week's plan yet". **Re-plan Dinners Around These**. Matching
-     is loose by words ("chicken" → Chicken breast, "tomato" → Cherry tomatoes; plurals ignored).
-   - **List:** dinners × people + prep × portions, rounded up to what you'd buy (cups to the next ¼, whole items/cans etc.
-     up to whole, oz to the nearest oz plus lb at 16 oz+; pantry staples "check you have"), grouped by aisle (Produce,
-     Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry). Items you have leave the aisles and show
-     in a "You already have" card. Header "N to buy · n in the cart · N you have". Tap to put in the cart. Changing the
-     prep or dinners clears the checks; changing people, portions or Have keeps them.
-   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }], have: [text], got: { 'name|unit':
-     true } }. Older saves drop plans that point to the removed written-in-app meals.
+     serves N", green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
+   - **Grocery List:** dinners × people ÷ serves + prep × portions ÷ serves, rounded up to what you'd buy (cups to the next
+     ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; pantry staples "check you have"),
+     grouped by aisle (Produce, Meat & seafood, Dairy & eggs, Bread & grains, Canned & dry, Frozen, Pantry), A–Z. Tap an
+     item to put it in the cart. **I have it** (not on pantry staples) takes it off this list into a **You already have**
+     card (Undo puts it back and forgets it) and remembers it with today's date. Next time a plan needs a remembered
+     item, it shows first in an orange **Still have these?** card ("You had this on [date] · need N") with **Have it**
+     (confirms, refreshes the date) or **Need it** (back on the list, forgotten). Header "N to buy · n in the cart · N
+     you have". Remembered items also count as "what you have" for planning dinners (+2 each) and sorting cookbook
+     recipes. Changing the prep or dinners clears the cart and the confirmations (so it asks again); changing people or
+     portions keeps them. (Replaced a typed "Have" list, Nov 2026, at Lance's request.)
+   - Stored in `food` { week, people, dinner: [7 ids] | null, prep: [{ id, portions }], got: { 'name|unit': true }, have: { name: date },
+     haveOk: { name: true } }. Older saves drop plans that point to the removed written-in-app meals.
    - **Sources card:** the Stealth Health cookbook for prep; dinners from the sources Lance chooses (each shows its
      source); the Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) as general healthy-eating
      guidance; "not medical advice". Food is not logged to History.
