@@ -331,24 +331,13 @@ input,select,textarea{font-size:16px!important}
             </sc-if>
           </div>
           <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.05">{{iv.name}}</span>
-          <sc-if value="{{iv.isToday}}" hint-placeholder-val="{{true}}">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #2C2C2E; color: #FFFFFF">{{iv.askLabel}}</span>
-              <sc-if value="{{iv.expToday}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #98989F">Expected today: <strong style="color: #FFFFFF">{{iv.expToday}}</strong></span></sc-if>
-            </div>
-          </sc-if>
-          <sc-if value="{{iv.isTom}}" hint-placeholder-val="{{false}}">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #0A84FF; color: #FFFFFF">{{iv.askLabel}}</span>
-              <span style="font-size: 13px; color: #98989F">Today: <strong style="color: {{iv.todayCol}}">{{iv.todayAns}}</strong></span>
-            </div>
-          </sc-if>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #2C2C2E; color: #FFFFFF">{{iv.askLabel}}</span>
+          </div>
           <div style="flex: 1"></div>
           <div class="bd-chart" style="display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 340px">
             <div style="display: flex; align-items: center; column-gap: 10px; row-gap: 2px; flex-wrap: wrap; font-size: 11px; color: #98989F">
               <span style="font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap">Last 7 days</span>
-              <span class="bd-legend" style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C7C7CC"></span>Actual</span>
-              <span class="bd-legend" style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 5px; border: 2px solid #8E8E93"></span>Expected</span>
             </div>
             <div role="img" aria-label="{{iv.histAria}}" style="display: flex; gap: 2px">
               <div style="display: flex; flex-direction: column; flex: none; width: 34px; font-size: 10px; font-weight: 700">
@@ -359,7 +348,6 @@ input,select,textarea{font-size:16px!important}
                   <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center">
                     <sc-for list="{{h.slots}}" as="c" hint-placeholder-count="3">
                       <span style="height: 18px; width: 18px; display: flex; align-items: center; justify-content: center; position: relative">
-                        <span style="position: absolute; width: 11px; height: 11px; border-radius: 7px; border: 2px solid #8E8E93; opacity: {{c.eOp}}"></span>
                         <span style="position: absolute; width: 10px; height: 10px; border-radius: 5px; background: {{c.fill}}; opacity: {{c.aOp}}"></span>
                       </span>
                     </sc-for>
@@ -376,13 +364,13 @@ input,select,textarea{font-size:16px!important}
             <span><strong style="color: #FF6961">Bad</strong> · {{iv.lo}}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-<sc-if value="{{iv.isToday}}" hint-placeholder-val="{{true}}">            <label for="cardimp" style="position: relative; min-height: 36px; padding: 0 12px; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">
+            <label for="cardimp" style="position: relative; min-height: 36px; padding: 0 12px; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">
               <span style="color: #98989F; font-weight: 600">Importance</span> {{iv.impName}}
               <svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="color: #409CFF"><path d="M6 9l6 6 6-6"></path></svg>
               <select id="cardimp" value="{{iv.imp}}" onChange="{{iv.onImp}}" aria-label="Importance for this day" style="position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px">
                 <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
               </select>
-            </label></sc-if>
+            </label>
           </div>
         </div>
 
@@ -1480,7 +1468,7 @@ input,select,textarea{font-size:16px!important}
               <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="5">
                 <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-top: 1px solid #3A3A3C">
                   <span><span style="font-weight: 600">{{r.name}}</span> <span style="color: #98989F">{{r.imp}}</span></span>
-                  <span style="font-weight: 700">{{r.score}} <span style="color: #98989F; font-weight: 500">exp {{r.exp}}</span></span>
+                  <span style="font-weight: 700">{{r.score}}</span>
                 </div>
               </sc-for>
               </sc-if>
@@ -1737,7 +1725,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Nov 30, 2026 · bbe524f'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Nov 30, 2026 · 2fede83'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2565,18 +2553,20 @@ function delta(d) {
 function p1(v) { return (Math.round(v * 10) / 10).toFixed(1) + '%'; }
 // Comparisons are shown as a general up / down, not a size (swipe answers have no fine-grained numbers).
 // Decided from the shown (rounded) percentages so they always match what's on screen.
-function expDelta(act, exp) {
-  if (act == null || exp == null) return { txt: '', col: NEU };
-  const d = Math.round(act) - Math.round(exp);
-  if (d > 0) return { txt: '\u25B2 Better than expected', col: UP };
-  if (d < 0) return { txt: '\u25BC Below expectations', col: DOWN };
-  return { txt: 'Right on expectations', col: NEU };
+// Day-to-day comparison (replaced expected vs. actual, Nov 2026): the shown, rounded percentages.
+function prevWord(prev, cur) {
+  if (prev == null || cur == null) return { txt: '–', col: NEU };
+  const d = Math.round(cur) - Math.round(prev);
+  return d > 0 ? { txt: '\u25B2 Up', col: UP } : d < 0 ? { txt: '\u25BC Down', col: DOWN } : { txt: 'Same', col: NEU };
 }
-function vsWord(act, exp) {
-  if (act == null || exp == null) return { txt: '–', col: NEU };
-  const d = Math.round(act) - Math.round(exp);
-  return d > 0 ? { txt: '\u25B2 Above', col: UP } : d < 0 ? { txt: '\u25BC Below', col: DOWN } : { txt: 'On target', col: NEU };
+function prevLine(prev, cur, label) {
+  if (prev == null || cur == null) return { txt: '', col: NEU };
+  const d = Math.round(cur) - Math.round(prev);
+  return d > 0 ? { txt: '\u25B2 Better than ' + label, col: UP } : d < 0 ? { txt: '\u25BC Worse than ' + label, col: DOWN } : { txt: 'Same as ' + label, col: NEU };
 }
+// The check-in day before k (the most recent logged day before it), and how to name it next to k.
+function prevLogged(days, k) { let best = null; Object.keys(days).forEach(function (d) { if (d < k && (!best || d > best)) best = d; }); return best; }
+function prevLabel(pk, k) { return pk === addDays(k, -1) ? 'the day before' : fmtShort(pk); }
 // A factor's average as a share of its possible points, turned into words.
 function mostlyWord(pct) { return pct == null ? '–' : pct >= 89 ? 'Mostly Good' : pct >= 61 ? 'Mostly Okay' : 'Mostly Bad'; }
 function trendWord(prev, cur) {
@@ -2866,7 +2856,7 @@ class Component extends DCLogic {
   impFor(inp, f) { return (inp.a.imp && inp.a.imp[f]) || this.impPrefill(inp.date, f); }
   startInput(date) {
     const e = this.state.days[date];
-    const a = { score: {}, expTom: {}, imp: {} };
+    const a = { score: {}, imp: {} };
     if (e) FACTORS.forEach(function (f) { a.score[f.id] = e.score[f.id] == null ? 'NA' : e.score[f.id]; });
     const from = this.state.tab === 'input' ? (this.state.inp && this.state.inp.from) || 'summary' : this.state.tab || 'summary';
     this.setState({ tab: 'input', sel: null, inp: { date: date, fi: 0, act: 0, a: a, phase: 'q', note: e ? e.note : '', from: from } });
@@ -2875,20 +2865,18 @@ class Component extends DCLogic {
   setAnswer(key, f, v) {
     const inp = this.state.inp; const a = Object.assign({}, inp.a); a[key] = Object.assign({}, a[key]); a[key][f] = v; return a;
   }
-  // Swipe check-in: each factor card takes two answers, today (act 0) then expected tomorrow (act 1).
+  // Swipe check-in: one answer per factor card, for the day being rated. (Predicting tomorrow was removed, Nov 2026.)
   answer(v) {
     const inp = this.state.inp; if (!inp || inp.phase !== 'q') return;
-    const f = FACTORS[inp.fi].id; const a = this.setAnswer(inp.act === 0 ? 'score' : 'expTom', f, v);
-    if (inp.act === 0) { this.setState({ inp: Object.assign({}, inp, { a: a, act: 1 }) }); return; }
+    const f = FACTORS[inp.fi].id; const a = this.setAnswer('score', f, v);
     if (inp.fi >= 14) { this.setState({ inp: Object.assign({}, inp, { a: a, act: 0, phase: 'plan' }) }); return; }
     this.setState({ inp: Object.assign({}, inp, { a: a, fi: inp.fi + 1, act: 0 }) });
   }
   back() {
     const inp = this.state.inp;
     if (inp.phase === 'note') { this.patchInp({ phase: 'plan' }); return; }
-    if (inp.phase === 'plan') { this.patchInp({ phase: 'q', fi: 14, act: 1 }); return; }
-    if (inp.act === 1) { this.patchInp({ act: 0 }); return; }
-    if (inp.fi > 0) this.patchInp({ fi: inp.fi - 1, act: 1 });
+    if (inp.phase === 'plan') { this.patchInp({ phase: 'q', fi: 14, act: 0 }); return; }
+    if (inp.fi > 0) this.patchInp({ fi: inp.fi - 1, act: 0 });
     else this.setState({ tab: inp.from || 'summary', inp: null }); // Back on the first card leaves the check-in
   }
   // Card drag: move the card directly while the finger is down (no re-render), decide on release.
@@ -2918,19 +2906,15 @@ class Component extends DCLogic {
   }
   choose(dir) { if (dir === 'back') this.back(); else this.answer(SWIPE_SCORE[dir]); }
   save() {
-    const s = this.state; const inp = s.inp; const date = inp.date; const old = s.days[date]; const plan = s.plans[date];
+    const s = this.state; const inp = s.inp; const date = inp.date; const old = s.days[date];
     const e = { date: date, score: {}, imp: {}, exp: {}, scale: 9, note: inp.note || '', edited: old ? fmtShort(TODAY) : '' };
     FACTORS.forEach((f) => {
       const v = inp.a.score[f.id]; e.score[f.id] = (v === 'NA' || v == null) ? null : v;
       e.imp[f.id] = this.impFor(inp, f.id);
-      e.exp[f.id] = plan ? plan.exp[f.id] : (old ? old.exp[f.id] : null);
-      if (e.score[f.id] == null) e.exp[f.id] = null;
+      e.exp[f.id] = old && old.exp && e.score[f.id] != null ? old.exp[f.id] : null; // past predictions are kept as history; none are made now
     });
-    const tom = addDays(date, 1); const np = { exp: {} }; // tomorrow's predictions (importance comes from Settings)
-    FACTORS.forEach((f) => { const x = inp.a.expTom[f.id]; np.exp[f.id] = (x === 'NA' || x == null) ? null : x; });
     const days = Object.assign({}, s.days); days[date] = e;
-    const plans = Object.assign({}, s.plans); plans[tom] = np;
-    this.setState({ days: days, plans: plans, inp: Object.assign({}, inp, { phase: 'done' }) });
+    this.setState({ days: days, inp: Object.assign({}, inp, { phase: 'done' }) });
   }
   go(tab) {
     if (tab === 'input') { this.startInput(TODAY); return; } // Check-in starts from Summary; no tab of its own
@@ -3116,19 +3100,20 @@ class Component extends DCLogic {
     };
     if (!lat.d.txt) lat.d = { txt: '–', col: NEU };
 
-    // vs. expected: the latest check-in compared with what was predicted for it the night before
-    const lex = scoreDay(le, 'exp');
-    const vdb = { show: hasData && lex.overall != null, title: lat.label + ' vs. Expected', rows: [], lines: [] };
+    // vs. the day before: the latest check-in compared with the check-in before it (factors as % of their possible points)
+    const vdb = { show: hasData && !!psd, title: '', rows: [], lines: [] };
     if (vdb.show) {
-      const row = function (name, weight, act, exp) {
-        return { name: name, weight: weight, b: badge(act), exp: exp == null ? 'no prediction' : 'expected ' + Math.round(exp) + '%', d: vsWord(act, exp) };
-      };
-      vdb.rows = [row('Overall', 800, lsd.overall, lex.overall)].concat(PILLARS.map(function (p) { return row(p.name, 600, lsd.pillars[p.id], lex.pillars[p.id]); }));
-      const better = FACTORS.filter(function (f) { const x = le.exp[f.id], a = le.score[f.id]; return x != null && a != null && a > x; }).map(function (f) { return f.name; });
-      const worse = FACTORS.filter(function (f) { const x = le.exp[f.id], a = le.score[f.id]; return x != null && a != null && a < x; }).map(function (f) { return f.name; });
-      if (better.length) vdb.lines.push({ txt: 'Better than expected: ' + better.join(', '), col: UP });
-      if (worse.length) vdb.lines.push({ txt: 'Worse than expected: ' + worse.join(', '), col: DOWN });
-      if (!vdb.lines.length) vdb.lines.push({ txt: 'Every factor landed right on expectations', col: NEU });
+      const pe = days[pk]; const pName = pk === addDays(lk, -1) ? (lk === TODAY ? 'Yesterday' : 'Day Before') : fmtShort(pk);
+      vdb.title = lat.label + ' vs. ' + pName;
+      const rowName = pName === 'Day Before' ? 'Day before' : pName;
+      const row = function (name, weight, act, prev) { return { name: name, weight: weight, b: badge(act), exp: prev == null ? 'not rated' : rowName + ' ' + Math.round(prev) + '%', d: prevWord(prev, act) }; };
+      vdb.rows = [row('Overall', 800, lsd.overall, psd.overall)].concat(PILLARS.map(function (p) { return row(p.name, 600, lsd.pillars[p.id], psd.pillars[p.id]); }));
+      const pct = function (e, id) { return e.score[id] == null ? null : e.score[id] / maxPts(e) * 100; };
+      const better = FACTORS.filter(function (f) { const x = pct(pe, f.id), a = pct(le, f.id); return x != null && a != null && Math.round(a) > Math.round(x); }).map(function (f) { return f.name; });
+      const worse = FACTORS.filter(function (f) { const x = pct(pe, f.id), a = pct(le, f.id); return x != null && a != null && Math.round(a) < Math.round(x); }).map(function (f) { return f.name; });
+      if (better.length) vdb.lines.push({ txt: 'Better: ' + better.join(', '), col: UP });
+      if (worse.length) vdb.lines.push({ txt: 'Worse: ' + worse.join(', '), col: DOWN });
+      if (!vdb.lines.length) vdb.lines.push({ txt: 'Every factor the same as ' + pName, col: NEU });
     }
 
     // previous 7 days strip
@@ -3144,12 +3129,9 @@ class Component extends DCLogic {
     const fAvg = (id, from, to) => avgOf((k) => { const e = days[k]; return e && e.score[id] != null ? e.score[id] / maxPts(e) * 100 : null; }, from, to).v;
     const moves = FACTORS.map(function (f) { const c = fAvg(f.id, addDays(lk, -6), lk), p = fAvg(f.id, addDays(lk, -13), addDays(lk, -7)); return { f: f, c: c, d: c != null && p != null ? c - p : null }; }).filter(function (m) { return m.d != null && Math.abs(m.d) >= 3; });
     moves.sort(function (a, b) { return b.d - a.d; });
-    let beat = 0, cnt = 0;
-    for (let i = 0; i < 7; i++) { const e = days[addDays(lk, -i)]; if (!e) continue; const a = scoreDay(e, 'score').overall, x = scoreDay(e, 'exp').overall; if (a != null && x != null) { cnt++; if (Math.round(a * 10) >= Math.round(x * 10)) beat++; } }
     const highlights = hasData ? [{ txt: streak + '-day check-in streak', col: '#409CFF' }] : [{ txt: 'Highlights appear after your first few check-ins.', col: '#409CFF' }];
     if (moves.length && moves[0].d > 0) highlights.push({ txt: moves[0].f.name + ' is trending up from last week', col: UP });
     const worst = moves[moves.length - 1]; if (worst && worst.d < 0) highlights.push({ txt: worst.f.name + ' is trending down from last week', col: DOWN });
-    if (cnt) highlights.push({ txt: 'Met or beat expectations on ' + beat + ' of the last ' + cnt + ' days', col: '#FFD60A' });
 
     // sections
     const fname = s.filter === 'all' ? 'overall' : PILLARS.filter(function (p) { return p.id === s.filter; })[0].name.toLowerCase();
@@ -3206,32 +3188,24 @@ class Component extends DCLogic {
             names: ts.map(function (t) { return (t.mark === 'done' ? '✓ ' : t.mark === 'not' ? '✗ ' : '') + t.text; }).join('  ·  ') };
         })(),
         dateLabel: inp.date === TODAY ? 'Today' : fmtShort(inp.date), dateShort: inp.date === TODAY ? 'today' : fmtShort(inp.date),
-        backLabel: inp.act === 1 ? 'Today' : inp.fi > 0 ? FACTORS[inp.fi - 1].name : 'Check-in',
+        backLabel: inp.fi > 0 ? FACTORS[inp.fi - 1].name : 'Check-in',
         pillar: PILLARS.filter(function (p) { return p.id === f.p; })[0].name, fnum: inp.fi + 1,
-        prog: Math.round((inp.phase === 'q' ? inp.fi * 2 + inp.act : 30) / 30 * 100),
+        prog: Math.round((inp.phase === 'q' ? inp.fi : 15) / 15 * 100),
         name: f.name, focus: focusFor(inp.date).indexOf(f.id) >= 0, lo: f.lo, hi: f.hi,
-        isTom: inp.act === 1, isToday: inp.act === 0,
-        askLabel: inp.act === 0 ? (inp.date === TODAY ? 'How was it today?' : 'How was it on ' + fmtShort(inp.date) + '?') : 'Expected tomorrow',
-        histAria: 'Last 7 days: ' + [7, 6, 5, 4, 3, 2, 1].map((i) => { const k = addDays(inp.date, -i); const e = s.days[k]; const v = e ? e.score[f.id] : undefined; const x = e ? e.exp[f.id] : null; return fmt(k) + ' ' + (!e ? 'no check-in' : v == null ? 'N/A' : scoreWord(v) + (x == null ? '' : ', expected ' + scoreWord(x))); }).join('; '),
-        todayAns: answerLabel(inp.a.score[f.id]), todayCol: (function (v) { return v === undefined || v === 'NA' ? '#98989F' : gcol(v / 9 * 100); })(inp.a.score[f.id]),
-        // On the today swipe, show what was predicted for this day the night before.
-        expToday: (function (pl) { const v = pl && pl.exp ? pl.exp[f.id] : null; return v == null ? '' : answerLabel(v); })(s.plans[inp.date]),
+        askLabel: inp.date === TODAY ? 'How was it today?' : 'How was it on ' + fmtShort(inp.date) + '?',
+        histAria: 'Last 7 days: ' + [7, 6, 5, 4, 3, 2, 1].map((i) => { const k = addDays(inp.date, -i); const e = s.days[k]; const v = e ? e.score[f.id] : undefined; return fmt(k) + ' ' + (!e ? 'no check-in' : v == null ? 'N/A' : scoreWord(v)); }).join('; '),
         impName: INAME[this.impFor(inp, f.id)], imp: this.impFor(inp, f.id), mid: f.mid || '',
         onImp: (ev) => { const v = ev.target.value; if (!IW[v]) return; this.patchInp({ a: this.setAnswer('imp', f.id, v) }); },
-        // This factor over the 7 days before the day being rated: green Good, yellow Okay, red Bad, gray no answer.
-        // Earnings-style chart for this factor over the 7 days before the day being rated: a hollow ring at what was
-        // expected, a filled dot at what happened, colored by the answer (green Good, yellow Okay, red Bad).
+        // This factor over the 7 days before the day being rated: a dot at each day's answer, colored by it
+        // (green Good, yellow Okay, red Bad); no dot when there was no check-in or N/A.
         hist: [7, 6, 5, 4, 3, 2, 1].map((i) => {
-          const k = addDays(inp.date, -i); const e = s.days[k]; const v = e ? e.score[f.id] : null; const x = e ? e.exp[f.id] : null;
-          const lvl = { Good: 9, Okay: 27, Bad: 45 }; const a = v == null ? null : scoreWord(v), xw = x == null ? null : scoreWord(x);
-          const fill = a === 'Good' ? '#30D158' : a === 'Okay' ? '#FFD60A' : '#FF6961';
-          return { wd: WD1[new Date(k + 'T12:00:00Z').getUTCDay()], ya: a ? lvl[a] : 27, aOp: a ? 1 : 0, ye: xw ? lvl[xw] : 27, eOp: xw ? 1 : 0, fill: fill,
-            // one slot per level (Good, Okay, Bad), each may hold the expected ring and/or the actual dot
-            slots: ['Good', 'Okay', 'Bad'].map(function (L) { return { eOp: xw === L ? 1 : 0, aOp: a === L ? 1 : 0, fill: fill }; }) };
+          const k = addDays(inp.date, -i); const e = s.days[k]; const v = e ? e.score[f.id] : null;
+          const a = v == null ? null : scoreWord(v); const fill = a === 'Good' ? '#30D158' : a === 'Okay' ? '#FFD60A' : '#FF6961';
+          return { wd: WD1[new Date(k + 'T12:00:00Z').getUTCDay()], slots: ['Good', 'Okay', 'Bad'].map(function (L) { return { aOp: a === L ? 1 : 0, fill: fill }; }) };
         }),
         swDown: (ev) => this.swipeStart(ev), swMove: (ev) => this.swipeMove(ev), swUp: (ev) => this.swipeEnd(ev),
         good: () => this.choose('good'), okay: () => this.choose('okay'), bad: () => this.choose('bad'), na: () => this.answer('NA'), goBack: () => this.back(),
-        naLabel: 'N/A ' + (inp.act === 0 ? 'today' : 'tomorrow'),
+        naLabel: 'N/A',
         note: inp.note
       };
       const tom = addDays(inp.date, 1); const tomT = this.tasksForDay(tom, false); const dc = s.draftC;
@@ -3247,11 +3221,11 @@ class Component extends DCLogic {
         }
       };
       if (inp.phase === 'done' && days[inp.date]) {
-        const e = days[inp.date]; const sd = scoreDay(e, 'score'); const ex = scoreDay(e, 'exp');
+        const e = days[inp.date]; const sd = scoreDay(e, 'score'); const rpk = prevLogged(days, inp.date); const rps = rpk ? scoreDay(days[rpk], 'score') : null;
         res = {
           date: fmt(inp.date), b: badge(sd.overall), rings: rings(sd, true),
-          expLine: ex.overall != null ? 'Expected ' + p1(ex.overall) + ' → actual ' + p1(sd.overall) : 'No expectations were set for this day.',
-          ed: expDelta(sd.overall, ex.overall), pillars: this.pillarsOf(sd), recs: this.recsFor(e), safety: this.safetyFor(e)
+          expLine: rps && rps.overall != null ? prevLabel(rpk, inp.date).replace(/^the d/, 'D') + ': ' + p1(rps.overall) + ' → ' + p1(sd.overall) : 'Your first check-in. Tomorrow you’ll see how it compares.',
+          ed: rps ? prevLine(rps.overall, sd.overall, prevLabel(rpk, inp.date)) : { txt: '', col: NEU }, pillars: this.pillarsOf(sd), recs: this.recsFor(e), safety: this.safetyFor(e)
         };
         res.tipsOffShow = res.recs.items.length > 0 && !s.online;
       }
@@ -3293,10 +3267,10 @@ class Component extends DCLogic {
       const e = days[s.sel]; const k = s.sel;
       sheet = { open: true, logged: !!e, missed: !e, date: fmt(k), edited: e && e.edited ? 'Edited on ' + e.edited : (e ? 'Logged' : (k === TODAY ? 'Not logged yet' : 'Missed')), b: badge(null), rings: [], expLine: '', ed: { txt: '', col: NEU }, groups: [], note: '', tasks: [], taskCount: '', edit: () => this.startInput(k) };
       if (e) {
-        const sd = scoreDay(e, 'score'), ex = scoreDay(e, 'exp');
+        const sd = scoreDay(e, 'score'); const hpk = prevLogged(days, k); const hps = hpk ? scoreDay(days[hpk], 'score') : null;
         sheet.b = badge(sd.overall); sheet.rings = rings(sd, true);
-        sheet.expLine = ex.overall != null ? 'Expected ' + p1(ex.overall) + ' \u2192 actual ' + p1(sd.overall) : 'No expectations set';
-        sheet.ed = expDelta(sd.overall, ex.overall);
+        sheet.expLine = hps && hps.overall != null ? prevLabel(hpk, k).replace(/^the d/, 'D') + ': ' + p1(hps.overall) : 'First check-in';
+        sheet.ed = hps ? prevLine(hps.overall, sd.overall, prevLabel(hpk, k)) : { txt: '', col: NEU };
         // Tap a section header to open or close it. Open state resets when another day is opened.
         const so = s.shOpen && s.shOpen.date === k ? s.shOpen.ids : {};
         // The note starts open; everything else starts collapsed.
@@ -3306,7 +3280,7 @@ class Component extends DCLogic {
         const sec = (id) => { const o = isOpen(so, id); return { open: o, openStr: o ? 'true' : 'false', rot: o ? 90 : 0, toggle: () => tg(id) }; };
         sheet.groups = PILLARS.map(function (p) {
           return Object.assign(sec(p.id), { name: p.name, b: badge(sd.pillars[p.id]), rows: FACTORS.filter(function (f) { return f.p === p.id; }).map(function (f) {
-            return { name: f.name + (focusFor(k).indexOf(f.id) >= 0 ? ' ★' : ''), imp: INAME[e.imp[f.id]], score: scoreTxt(e, e.score[f.id]), exp: scoreTxt(e, e.exp[f.id]) };
+            return { name: f.name + (focusFor(k).indexOf(f.id) >= 0 ? ' ★' : ''), imp: INAME[e.imp[f.id]], score: scoreTxt(e, e.score[f.id]) };
           }) });
         });
         sheet.note = e.note || 'No note'; sheet.noteSec = sec('note'); sheet.taskSec = sec('tasks');
@@ -3391,7 +3365,7 @@ class Component extends DCLogic {
       { title: 'Pillar Weights', body: 'How much should each pillar count toward your overall day? They must add up to 100%. You can change this anytime in Settings.', isWeights: true },
       { title: 'Importance', body: 'How much does each factor matter to you? High counts 3×, Medium 2×, Low 1×. This applies every day; change it anytime in Settings (past days keep theirs).', isImp: true },
       { title: 'This Week’s Focus', body: 'Pick your Big Three: one factor from each pillar to work on this week. They count 20% more in your score. Change them anytime in Settings.', isFocus: true },
-      { title: 'You\u2019re Set', body: 'Tonight, open the Check-in tab and tap Start. Each factor gets two quick swipes: how today went, then how you expect tomorrow to go.', isDone: true }
+      { title: 'You\u2019re Set', body: 'Tonight, tap Start Today’s Check-in at the top of Summary. Each factor gets one quick swipe: how that part of today went.', isDone: true }
     ];
     const sstep = s.setup ? s.setup.step : 0; const sd0 = SU[sstep];
     const canNext = sstep === 1 ? wTotal === 100 : sstep === 3 ? focusOk(d.focus) : true;
@@ -3401,7 +3375,7 @@ class Component extends DCLogic {
       features: [['Summary', 'Nightly swipe check-in, plus your grade, rings and trends.', '#30D158'],
         ['Planner', 'Personal and work to-dos, plus your Notes lists.', '#BF5AF2'], ['Workout', '1-hour mobility and strength workouts.', '#FF9F0A'], ['Food', 'Meal prep, tonight’s dinners and one grocery list.', '#30D158'], ['History', 'Every day colored, with everything you did.', '#FFD60A']]
         .map(function (r, i) { return { name: r[0], txt: r[1], col: r[2], sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
-      tips: ['Swipe left does nothing; use the Back button to change an answer.', 'Your first night has no “expected” yet. Predictions start the next day.', 'Everything is saved only on this phone. Export a backup in Settings now and then.']
+      tips: ['Swipe left does nothing; use the Back button to change an answer.', 'Each card takes one swipe: how that part of your day went.', 'Everything is saved only on this phone. Export a backup in Settings now and then.']
         .map(function (t, i) { return { n: String(i + 1), txt: t, sep: i ? 'border-top: 1px solid #38383A' : '' }; }),
       backLabel: sstep === 0 ? (s.setupDone ? 'Cancel' : '') : 'Back',
       back: () => { if (sstep === 0) { if (this.state.setupDone) this.setState({ setup: null, set: this.freshDraft() }); } else this.setState({ setup: { step: sstep - 1 } }); },

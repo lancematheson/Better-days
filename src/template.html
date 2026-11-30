@@ -281,24 +281,13 @@
             </sc-if>
           </div>
           <span style="font-size: 30px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.05">{{iv.name}}</span>
-          <sc-if value="{{iv.isToday}}" hint-placeholder-val="{{true}}">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #2C2C2E; color: #FFFFFF">{{iv.askLabel}}</span>
-              <sc-if value="{{iv.expToday}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #98989F">Expected today: <strong style="color: #FFFFFF">{{iv.expToday}}</strong></span></sc-if>
-            </div>
-          </sc-if>
-          <sc-if value="{{iv.isTom}}" hint-placeholder-val="{{false}}">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-              <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #0A84FF; color: #FFFFFF">{{iv.askLabel}}</span>
-              <span style="font-size: 13px; color: #98989F">Today: <strong style="color: {{iv.todayCol}}">{{iv.todayAns}}</strong></span>
-            </div>
-          </sc-if>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #2C2C2E; color: #FFFFFF">{{iv.askLabel}}</span>
+          </div>
           <div style="flex: 1"></div>
           <div class="bd-chart" style="display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 340px">
             <div style="display: flex; align-items: center; column-gap: 10px; row-gap: 2px; flex-wrap: wrap; font-size: 11px; color: #98989F">
               <span style="font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap">Last 7 days</span>
-              <span class="bd-legend" style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C7C7CC"></span>Actual</span>
-              <span class="bd-legend" style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 5px; border: 2px solid #8E8E93"></span>Expected</span>
             </div>
             <div role="img" aria-label="{{iv.histAria}}" style="display: flex; gap: 2px">
               <div style="display: flex; flex-direction: column; flex: none; width: 34px; font-size: 10px; font-weight: 700">
@@ -309,7 +298,6 @@
                   <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center">
                     <sc-for list="{{h.slots}}" as="c" hint-placeholder-count="3">
                       <span style="height: 18px; width: 18px; display: flex; align-items: center; justify-content: center; position: relative">
-                        <span style="position: absolute; width: 11px; height: 11px; border-radius: 7px; border: 2px solid #8E8E93; opacity: {{c.eOp}}"></span>
                         <span style="position: absolute; width: 10px; height: 10px; border-radius: 5px; background: {{c.fill}}; opacity: {{c.aOp}}"></span>
                       </span>
                     </sc-for>
@@ -326,13 +314,13 @@
             <span><strong style="color: #FF6961">Bad</strong> · {{iv.lo}}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-<sc-if value="{{iv.isToday}}" hint-placeholder-val="{{true}}">            <label for="cardimp" style="position: relative; min-height: 36px; padding: 0 12px; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">
+            <label for="cardimp" style="position: relative; min-height: 36px; padding: 0 12px; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">
               <span style="color: #98989F; font-weight: 600">Importance</span> {{iv.impName}}
               <svg width="14" height="14" viewBox="0 0 24 24" class="ic" aria-hidden="true" style="color: #409CFF"><path d="M6 9l6 6 6-6"></path></svg>
               <select id="cardimp" value="{{iv.imp}}" onChange="{{iv.onImp}}" aria-label="Importance for this day" style="position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px">
                 <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
               </select>
-            </label></sc-if>
+            </label>
           </div>
         </div>
 
@@ -1430,7 +1418,7 @@
               <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="5">
                 <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-top: 1px solid #3A3A3C">
                   <span><span style="font-weight: 600">{{r.name}}</span> <span style="color: #98989F">{{r.imp}}</span></span>
-                  <span style="font-weight: 700">{{r.score}} <span style="color: #98989F; font-weight: 500">exp {{r.exp}}</span></span>
+                  <span style="font-weight: 700">{{r.score}}</span>
                 </div>
               </sc-for>
               </sc-if>

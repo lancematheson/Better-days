@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, planDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, planDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -44,9 +44,10 @@ ok(hex(L.rgbOf(85)) === '#1FA34A' && hex(L.rgbOf(100)) === '#1FA34A', 'full gree
 // Deltas match the displayed numbers.
 ok(L.dR(75.4, 76.6) === 2, '75% -> 77% shows +2');
 ok(L.delta(5).txt === '▲ 5' && L.delta(-0.4).txt === '0', 'delta arrows');
-ok(L.expDelta(71.4, 69.6).txt === '▲ Better than expected', 'expected vs actual: better');
-ok(L.expDelta(73.3, 76.08).txt === '▼ Below expectations' && L.expDelta(70.4, 69.6).txt === 'Right on expectations', 'below, and same shown % counts as on target');
-ok(L.expDelta(null, 70).txt === '', 'no expectation -> no text');
+ok(L.prevLine(69.6, 71.4, 'the day before').txt === '▲ Better than the day before' && L.prevLine(76.08, 73.3, 'Nov 3').txt === '▼ Worse than Nov 3', 'day-before line: better / worse');
+ok(L.prevLine(69.6, 70.4, 'the day before').txt === 'Same as the day before' && L.prevLine(null, 70, 'x').txt === '', 'same shown % counts as same; no earlier day -> no text');
+ok(L.prevWord(80.4, 79.6).txt === 'Same' && L.prevWord(70, 75).txt === '▲ Up' && L.prevWord(75, 70).txt === '▼ Down', 'up / down / same from the shown %');
+ok(L.prevLogged({ '2026-11-01': 1, '2026-11-03': 1, '2026-11-05': 1 }, '2026-11-05') === '2026-11-03' && L.prevLogged({ '2026-11-05': 1 }, '2026-11-05') === null, 'previous check-in day');
 
 // Rings and charts.
 const r = L.rings({ pillars: { physical: 50, emotional: 100, financial: null } }, true);
@@ -207,18 +208,18 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(L.swipeDir(0, -90, 70) === 'good' && L.swipeDir(0, 90, 70) === 'bad' && L.swipeDir(90, 10, 70) === 'okay' && L.swipeDir(-90, 0, 70) === 'back' && L.swipeDir(30, -40, 70) === null, 'swipe directions');
   const T = new L.Component({}); T.state.days = {}; T.state.plans = {}; T.state.tasks = []; T.state.series = [];
   const d = L.getToday(); T.startInput(d);
-  let iv = T.renderVals().iv; ok(iv.isToday && iv.fnum === 1 && iv.impName === 'High', 'first card asks about today; importance from Settings');
-  iv.good(); iv = T.renderVals().iv; ok(iv.isTom && iv.todayAns === 'Good' && T.state.inp.a.score.sleep === 9, 'good = 9, then asks expected tomorrow');
-  iv.goBack(); ok(T.state.inp.act === 0 && T.state.inp.fi === 0, 'left/back returns to today');
-  T.renderVals().iv.okay(); T.renderVals().iv.bad(); ok(T.state.inp.fi === 1 && T.state.inp.a.score.sleep === 7 && T.state.inp.a.expTom.sleep === 4, 'okay = 7, bad = 4, moves to next factor');
-  T.renderVals().iv.goBack(); ok(T.state.inp.fi === 0 && T.state.inp.act === 1, 'back from next factor lands on its tomorrow');
-  T.renderVals().iv.bad();
-  T.renderVals().iv.na(); T.renderVals().iv.good(); ok(T.state.inp.a.score.exercise === 'NA', 'N/A skips');
-  for (let i = 2; i < 15; i++) { T.renderVals().iv.good(); T.renderVals().iv.okay(); }
-  ok(T.state.inp.phase === 'plan', 'after 15 cards, plan tomorrow');
+  let iv = T.renderVals().iv; ok(iv.askLabel === 'How was it today?' && iv.fnum === 1 && iv.impName === 'High' && iv.prog === 0, 'first card asks about today; importance from Settings');
+  iv.good(); iv = T.renderVals().iv; ok(T.state.inp.fi === 1 && T.state.inp.a.score.sleep === 9 && iv.backLabel === 'Sleep' && !('expTom' in T.state.inp.a), 'good = 9, one swipe moves to the next card (no tomorrow prediction)');
+  iv.goBack(); ok(T.state.inp.fi === 0, 'Back returns to the previous card');
+  T.renderVals().iv.okay(); ok(T.state.inp.fi === 1 && T.state.inp.a.score.sleep === 7, 'okay = 7');
+  T.renderVals().iv.na(); ok(T.state.inp.a.score.exercise === 'NA' && T.state.inp.fi === 2, 'N/A skips');
+  T.renderVals().iv.bad(); ok(T.state.inp.a.score.nutrition === 4, 'bad = 4');
+  for (let i = 3; i < 15; i++) T.renderVals().iv.good();
+  ok(T.state.inp.phase === 'plan', 'after 15 swipes, plan tomorrow’s to-dos');
+  T.back(); ok(T.state.inp.phase === 'q' && T.state.inp.fi === 14, 'Back from planning returns to the last card'); T.renderVals().iv.good();
   T.save(); const e = T.state.days[d];
   ok(e.score.sleep === 7 && e.score.exercise === null && e.score.mood === 9 && e.imp.sleep === 'H' && e.imp.hydration === 'L', 'saved with Settings importance');
-  ok(T.state.plans[L.addDays(d, 1)].exp.mood === 7, 'expected tomorrow saved');
+  ok(Object.keys(T.state.plans).length === 0 && L.FACTORS.every((f) => e.exp[f.id] == null), 'no predictions are saved');
   ok(e.scale === 9, 'swipe days are scored out of Good (9)');
   // Points earned ÷ points possible, weights kept: all Good = 100%, all Okay = 7/9, all Bad = 4/9.
   const all = (v, sc) => { const x = { date: d, score: {}, imp: {}, exp: {}, scale: sc }; L.FACTORS.forEach((f) => { x.score[f.id] = v; x.imp[f.id] = L.DEF_IMP[f.id]; }); return L.scoreDay(x, 'score').overall; };
@@ -242,26 +243,22 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   const d = L.getToday(); T.startInput(d);
   T.renderVals().iv.onImp({ target: { value: 'L' } }); let iv = T.renderVals().iv;
   ok(iv.impName === 'Low', 'picker shows the new value');
-  for (let i = 0; i < 15; i++) { T.renderVals().iv.good(); T.renderVals().iv.good(); }
+  for (let i = 0; i < 15; i++) T.renderVals().iv.good();
   T.save(); ok(T.state.days[d].imp.sleep === 'L' && L.DEF_IMP.sleep === 'H', 'saved for that day; Settings unchanged');
   T.startInput(L.addDays(d, 1)); ok(T.renderVals().iv.impName === 'High', 'next day back to Settings');
-  ok(T.renderVals().iv.expToday === 'Good', 'shows last night’s prediction: Expected today: Good');
-  T.state.plans[L.addDays(d, 2)] = { imp: {}, exp: { sleep: 4.5, mood: 7.5, saving: 8.5 } }; T.startInput(L.addDays(d, 2));
-  ok(T.renderVals().iv.expToday === 'Bad', 'older typed prediction 4.5 shows as Bad');
+  ok(!('expToday' in T.renderVals().iv), 'cards no longer show a prediction');
   ok(L.scoreWord(7.5) === 'Okay' && L.scoreWord(8.5) === 'Good' && L.scoreWord(5.5) === 'Okay' && L.scoreWord(5.4) === 'Bad', 'number-to-word midpoints');
 }
-// Card chart: last 7 days, actual (filled) vs expected (ring), like an earnings chart.
+// Card chart: this factor's last 7 days as colored dots (green Good, yellow Okay, red Bad), nothing for missed or N/A.
 {
   const T = new L.Component({}); T.state.tasks = []; T.state.series = []; T.state.plans = {};
-  const mk = (k, v, x) => { const e = { date: k, score: {}, imp: {}, exp: {}, scale: 9 }; L.FACTORS.forEach((f) => { e.score[f.id] = 7; e.exp[f.id] = 7; e.imp[f.id] = 'M'; }); e.score.sleep = v; e.exp.sleep = x; return e; };
-  T.state.days = { '2026-11-09': mk('2026-11-09', 9, 7), '2026-11-08': mk('2026-11-08', 4, 9), '2026-11-07': mk('2026-11-07', 7, 7), '2026-11-06': mk('2026-11-06', null, null), '2026-11-05': mk('2026-11-05', 8.5, null) };
-  T.startInput('2026-11-10'); const h = T.renderVals().iv.hist;
-  ok(h.length === 7 && h[6].ya === 9 && h[6].ye === 27 && h[6].fill === '#30D158', 'Good dot is green (above an Okay ring)');
-  ok(h[5].ya === 45 && h[5].ye === 9 && h[5].fill === '#FF6961', 'Bad dot is red (below a Good ring)');
-  ok(h[4].fill === '#FFD60A' && h[4].ya === h[4].ye, 'Okay dot is yellow, inside its ring when matched');
-  ok(h[3].aOp === 0 && h[3].eOp === 0 && h[2].aOp === 1 && h[2].eOp === 0 && h[2].ya === 9 && h[0].aOp === 0, 'N/A, older 8.5 = Good with no prediction, missed days empty');
-  ok(h[6].wd === 'M' && /Mon, Nov 9 Good, expected Okay/.test(T.renderVals().iv.histAria), 'weekday letters and spoken summary');
-  ok(h[6].slots[0].aOp === 1 && h[6].slots[1].eOp === 1 && h[6].slots[2].aOp + h[6].slots[2].eOp === 0, 'chart slots: dot on Good, ring on Okay');
+  const mk = (k, v) => { const e = { date: k, score: {}, imp: {}, exp: {}, scale: 9 }; L.FACTORS.forEach((f) => { e.score[f.id] = 7; e.imp[f.id] = 'M'; }); e.score.sleep = v; return e; };
+  T.state.days = { '2026-11-09': mk('2026-11-09', 9), '2026-11-08': mk('2026-11-08', 4), '2026-11-07': mk('2026-11-07', 7), '2026-11-06': mk('2026-11-06', null), '2026-11-05': mk('2026-11-05', 8.5) };
+  T.startInput('2026-11-10'); const h = T.renderVals().iv.hist; const on = (x) => x.slots.map((c) => c.aOp).join('');
+  ok(h.length === 7 && on(h[6]) === '100' && h[6].slots[0].fill === '#30D158', 'Good dot is green, in the top row');
+  ok(on(h[5]) === '001' && h[5].slots[2].fill === '#FF6961' && on(h[4]) === '010' && h[4].slots[1].fill === '#FFD60A', 'Bad red at the bottom, Okay yellow in the middle');
+  ok(on(h[3]) === '000' && on(h[2]) === '100' && on(h[0]) === '000', 'N/A empty, older 8.5 counts as Good, missed days empty');
+  ok(h[6].wd === 'M' && /Mon, Nov 9 Good$/.test(T.renderVals().iv.histAria) && !/expected/.test(T.renderVals().iv.histAria), 'weekday letters and spoken summary (no expected)');
 }
 // Needs Attention: only factors swiped Bad.
 {
@@ -557,17 +554,18 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(T.workForDay('2026-11-06').length === 1 && T.workForDay('2026-11-07').length === 0 && T.tasksForDay('2026-11-06', true).length === 0, 'work repeats stay on the Work tab');
   T.openAdd('personal'); T.patchAdd({ text: 'No pillar' }); T.submitAdd(); ok(T.state.series.length === 2 && T.state.add.open, 'personal repeat still needs a pillar');
 }
-// Today vs. expected: actual % with the change from the prediction, to one decimal.
+// Latest day vs. the check-in before it: overall and pillars up / down / same, then which factors were better or worse.
 {
-  const vd = v.vdb; const ks = Object.keys(C.state.days).sort(); const e = C.state.days[ks[ks.length - 1]];
-  const a = L.scoreDay(e, 'score'), x = L.scoreDay(e, 'exp');
-  ok(vd.show && vd.rows[0].b.pct === Math.round(a.overall) + '%' && vd.rows[0].exp === 'expected ' + Math.round(x.overall) + '%', 'vs expected: overall shown');
+  const vd = v.vdb; const ks = Object.keys(C.state.days).sort(); const e = C.state.days[ks[ks.length - 1]], pe = C.state.days[ks[ks.length - 2]];
+  const a = L.scoreDay(e, 'score'), x = L.scoreDay(pe, 'score');
+  ok(vd.show && vd.rows[0].b.pct === Math.round(a.overall) + '%' && ((vd.title === 'Yesterday vs. Day Before' && vd.rows[0].exp === 'Day before ' + Math.round(x.overall) + '%') || (vd.title === 'Today vs. Yesterday' && vd.rows[0].exp === 'Yesterday ' + Math.round(x.overall) + '%')), 'vs day before: overall shown (' + vd.title + ', ' + vd.rows[0].exp + ')');
   const dd = Math.round(a.overall) - Math.round(x.overall);
-  ok(vd.rows[0].d.txt === (dd > 0 ? '▲ Above' : dd < 0 ? '▼ Below' : 'On target'), 'vs expected: up/down word from shown %');
-  ok(vd.lines.every((l) => !/\d/.test(l.txt)), 'vs expected: factor lines have no numbers');
-  ok(vd.rows.length === 4 && vd.lines.length >= 1, 'vs expected: pillars and factor lines');
-  const T = new L.Component({}); T.state.days = { [L.getToday()]: Object.assign({}, e, { date: L.getToday(), exp: {} }) };
-  ok(!T.renderVals().vdb.show, 'hidden when no prediction was made');
+  ok(vd.rows[0].d.txt === (dd > 0 ? '▲ Up' : dd < 0 ? '▼ Down' : 'Same'), 'vs day before: up/down word from shown %');
+  ok(vd.lines.every((l) => !/\d/.test(l.txt)) && vd.rows.length === 4 && vd.lines.length >= 1, 'pillars and factor lines, no numbers');
+  const T = new L.Component({}); T.state.days = { [L.getToday()]: Object.assign({}, e, { date: L.getToday() }) };
+  ok(!T.renderVals().vdb.show, 'hidden on the very first check-in');
+  const T2 = new L.Component({}); const k1 = L.getToday(), k0 = L.addDays(k1, -3); T2.state.days = { [k1]: Object.assign({}, e, { date: k1 }), [k0]: Object.assign({}, pe, { date: k0 }) };
+  ok(T2.renderVals().vdb.title === 'Today vs. ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+k0.slice(5, 7) - 1] + ' ' + +k0.slice(8), 'a gap uses the earlier date: ' + T2.renderVals().vdb.title);
 }
 // History calendar: checked-in days use their grade color; days without a check-in are blank.
 {

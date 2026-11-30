@@ -7,8 +7,8 @@ Code: https://github.com/lancematheson/Better-days  (source in src/, built app i
 
 ## 1. Purpose
 Rate each day across three pillars: **Physical, Emotional, Financial**. Each pillar has five factors.
-Every night: score today, set its importance, predict tomorrow, and plan to-dos. The app shows grades,
-trends, what dragged the day down, and expected vs. actual. It also holds a personal and a work to-do list
+Every night: score today, set its importance, and plan to-dos. The app shows grades,
+trends, what dragged the day down, and how the day compares with the one before. It also holds a personal and a work to-do list
 and a daily journal.
 
 ## 2. Factors (15, editable in Settings)
@@ -39,14 +39,18 @@ name gets the new one; custom names are kept). Each factor also has an Okay mean
 - **Scores:** 0.0–10.0. New check-ins are swiped: **Good = 9, Okay = 7, Bad = 4** (no typing; days saved before the swipe check-in keep their exact one-decimal numbers). N/A is allowed and is left out of the math. Tips show only for factors rated Bad (see §6).
 - **Importance weights:** High = 3, Medium = 2, Low = 1. Set per factor in **Settings only** (not asked during check-in). A change applies from today on (today's saved check-in picks it up); earlier days keep the importance they were saved with.
 - **Focus ("Big Three"):** 3 factors for the week (Mon 12:01 AM – Sun midnight), **exactly one from each pillar**, picked in Settings or setup (factors are grouped by pillar; tapping another factor in a pillar swaps that pillar's pick; Save / Continue wait until all three pillars have one). Default for new users: Sleep, Mood, Money Goals. Past weeks keep whatever Focus they had. Focus factors get **×1.2** on top of that day's importance. *Planned, not built yet:* an automatic Sunday-night prompt with a weekly review of last week's Focus.
-- **Pillar %** = points earned ÷ points possible = Σ(score × weight) ÷ Σ(max × weight) × 100, where max is the top answer: **Good (9) for swipe check-ins**, so all Good = 100%, all Okay = 77.8%, all Bad = 44.4%. Days saved before the swipe check-in keep max = 10 (their percentages don't change). Each day stores its scale (`scale: 9`). Swipe days show scores as Good / Okay / Bad in History, Needs Attention and the vs. Expected lines.
+- **Pillar %** = points earned ÷ points possible = Σ(score × weight) ÷ Σ(max × weight) × 100, where max is the top answer: **Good (9) for swipe check-ins**, so all Good = 100%, all Okay = 77.8%, all Bad = 44.4%. Days saved before the swipe check-in keep max = 10 (their percentages don't change). Each day stores its scale (`scale: 9`). Swipe days show scores as Good / Okay / Bad in History and Needs Attention.
 - **Pillar weights:** percentages that total 100, set at setup (default 40/35/25), editable later with dated history; past days keep the weights in effect at the time. Same for Focus and factor edits.
 - **Overall %** = weighted average of the pillars (pillars with all N/A are skipped and the rest re-normalize).
 - **Display:** whole-number % plus "X% left on the table". The letter grade comes from the **displayed (rounded) %**, so "90%" is always an A.
 - **Grades:** straight US letters, no +/−: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F < 60.
 - **Change arrows** are computed from the displayed numbers so they always match what's on screen.
-- **Expected vs. actual:** tomorrow's predicted scores are scored with that day's final importance and compared to the actual. Shown as **a general direction, not a size**: "Expected 84% → actual 78%" then "▲ Better than expected" / "▼ Below expectations" / "Right on expectations" (decided from the shown whole-number %), with no letter grade on that line.
-- **Comparisons are up/down words, not score gaps** (swipe answers have no fine-grained numbers): vs. Expected pillar chips say ▲ Above / ▼ Below / On target; factor lines list "Better than expected: …" and "Worse than expected: …"; Highlights say "X is trending up/down from last week" (factor's 7-day average share of possible points vs. the week before, at least 3 points apart); Big Three shows "Mostly Good / Okay / Bad" (≥89% / ≥61% / below of possible points) with ▲ Up / ▼ Down / Steady. Whole-day and pillar % changes (e.g. "▲ 2 vs previous day", 7-/30-day cards) still show numbers.
+- **No predictions** (Nov 2026, Lance): the check-in no longer asks for tomorrow's expected scores. Days are compared
+  with the **previous check-in** instead ("the day before" when it's the calendar day before, otherwise its date), as a
+  general direction, not a size: "Day before: 76.0% → 75.0%" then "▲ Better than the day before" / "▼ Worse than …" /
+  "Same as …" (from the shown whole-number %). Expected scores saved before the change stay in storage and the CSV
+  export only; nothing shows them.
+- **Comparisons are up/down words, not score gaps** (swipe answers have no fine-grained numbers): vs. the day before, the chips say ▲ Up / ▼ Down / Same and factor lines list "Better: …" and "Worse: …" (each factor as a share of its possible points); Highlights say "X is trending up/down from last week" (factor's 7-day average share of possible points vs. the week before, at least 3 points apart); Big Three shows "Mostly Good / Okay / Bad" (≥89% / ≥61% / below of possible points) with ▲ Up / ▼ Down / Steady. Whole-day and pillar % changes (e.g. "▲ 2 vs previous day", 7-/30-day cards) still show numbers.
 
 ## 4. Colors (dark background)
 - 50% and below: full red (#E0201B)
@@ -65,35 +69,35 @@ from Summary) and Notes moved into Planner.
    - A big blue **Start Today's Check-in** button ("Edit Today's Check-in · Checked in today · N%" once saved). It opens
      the swipe cards directly. (Before any data, the Welcome card's button does the same.)
    - Latest day as three nested rings in grade colors (outer Physical, middle Emotional, inner Financial) with overall grade.
-   - **[Today/Yesterday] vs. Expected**: overall and each pillar as actual %, ▲ Above / ▼ Below / On target compared
-     with the prediction made the night before, and "expected N%"; then "Better than expected: …" and "Worse than
-     expected: …" listing factors. Hidden when that day had no prediction.
+   - **[Today/Yesterday] vs. [Yesterday/Day Before/date]**: overall and each pillar as %, ▲ Up / ▼ Down / Same compared
+     with the previous check-in, and "Yesterday N%" / "Day before N%" / "Nov 26 N%"; then "Better: …" and "Worse: …"
+     listing factors. Hidden until there are two check-ins.
    - Previous 7 days as mini rings (tap to open a day).
    - Needs Attention (expandable; tips).
-   - Highlights (streak, biggest improvement, biggest drop, expectation record).
+   - Highlights (streak, biggest improvement, biggest drop).
    - Expandable cards: 7-Day Score, 30-Day Score (graph with trend line, pillar filter), Big Three.
 2. **Check-in** (no tab of its own; started from Summary, Planner's day card, or History's Edit / Fill In This Day):
    - Opens straight on the first swipe card. Back on the first card leaves the check-in and returns to the page it was
      started from. (The old review screen with today's to-dos was removed; to-dos are checked off in Planner.)
-   - Rate: **swipe cards**, one per factor (15). Each card takes two swipes: first **today**, then **Expected
-     tomorrow** (the today swipe shows "Expected today: Good" from last night's prediction, when there is one; the tomorrow swipe shows "Today: Good"). On the swipe pages answers are always words; an older typed number uses midpoints between 9 / 7 / 4 (8+ Good, 5.5–7.9 Okay, below 5.5 Bad). Elsewhere, older typed days keep their numbers. The card fills most of the screen, framed by
+   - Rate: **swipe cards**, one per factor (15), **one swipe each**: how that factor went on the day being rated
+     ("How was it today?"). (The second "Expected tomorrow" swipe was removed, Nov 2026.) On the swipe pages answers are always words; an older typed number uses midpoints between 9 / 7 / 4 (8+ Good, 5.5–7.9 Okay, below 5.5 Bad). Elsewhere, older typed days keep their numbers. The card fills most of the screen, framed by
      big colored bars that show the directions and can be tapped: **green "↑ Good" across the top, yellow "Okay →" down
      the right side, red "↓ Bad" across the bottom**. Swipe up = Good, right = Okay, down = Bad; the card follows the
      finger, outlines in the matching color and flies off; short drags and left swipes snap back. A **‹ Back** button
-     (previous answer) sits at the top left next to "1 of 15"; an "N/A today / N/A tomorrow" button sits under the bars. The card shows the factor, pillar,
-     Focus badge, a **Last 7 days** chart for that factor, styled like an earnings (actual vs. estimate)
-     chart: three levels (Good / Okay / Bad), one column per day before the day being rated with its weekday letter, a
-     **hollow ring** at what was expected and a **filled dot** at what happened, colored by the answer (green Good, yellow
-     Okay, red Bad); beat / fell short shows as the dot sitting above / below the ring (older typed numbers use 8+ / 5.5+ / below),
+     (previous answer) sits at the top left next to "1 of 15"; an "N/A" button sits under the bars. The card shows the factor, pillar,
+     Focus badge, a **Last 7 days** chart for that factor: three levels (Good / Okay / Bad), one column per day before the
+     day being rated with its weekday letter, and a **dot** at that day's answer, colored by it (green Good, yellow Okay,
+     red Bad; nothing for missed days or N/A; older typed numbers use 8+ / 5.5+ / below),
      a one-line meaning for each answer (Good · …, Okay · …, Bad · …; each factor has `lo` / `mid` / `hi`
-     text), and on the today swipe an **Importance [High ▾]** button: a dropdown to change that factor's importance **for
+     text), and an **Importance [High ▾]** button: a dropdown to change that factor's importance **for
      that day only**; Settings and other days are unchanged. A one-line box above lists that
      pillar's to-dos (reminder only; to-dos never change scores). Tab bar hidden during the cards; they fit without scrolling or cut-off text on phones from 320 wide (small Androids) up,
-     including iPhone 13 and Android sizes. On short screens (under 700 tall) the chart legend is hidden and the bars are
+     including iPhone 13 and Android sizes. On short screens (under 700 tall) the bars are
      slimmer; on very short screens (under 600 tall, iPhone SE) the 7-day chart is left out. The chart keeps fixed-size text
      and is capped at 340 wide. The pillar to-do reminder above the card is one line.
    - Plan Tomorrow: add to-dos for tomorrow (pillar required).
-   - Optional free-text note, then Save Day → results (rings, expected vs. actual, Needs Attention, safety message).
+   - Optional free-text note, then Save Day → results (rings, vs. the previous check-in, Needs Attention, safety message;
+     the first ever check-in says "Tomorrow you'll see how it compares").
 3. **Planner** — a big **Personal | Work | Notes** switch at the top (Notes = the lists in item 5; Scan and + are hidden there,
    and tapping Notes again returns to the list of sections). Tapping the date opens a **pop-up month calendar** (dots on
    days with to-dos in the current list; Today button); picking a day jumps the list to it. This calendar only picks dates
@@ -125,8 +129,8 @@ from Summary) and Notes moved into Planner.
    color; days with no check-in are left blank; today has a blue outline. Under each date, a small count of to-dos **added for that specific
    date** in the chosen list (repeating and anytime-this-week to-dos are left out here): done/total up to today (e.g. 1/2), planned count for future days (e.g. 3). The arrows go back to the
    first day and up to 12 months ahead. Every day can be tapped, past or future: a day with no check-in shows its to-dos,
-   an **Add a To-Do** button (opens Planner's add sheet on that day, in the chosen list) and, up to today, Fill In This Day. Tap a day for its full detail: rings, grade and expected vs. actual on top, then
-   tappable sections (Physical, Emotional, Financial with each pillar's %, To-dos with count, and Note). Tap a section to open it (factor scores, importance, expected). The Note starts open; the rest start collapsed each time a day is opened.
+   an **Add a To-Do** button (opens Planner's add sheet on that day, in the chosen list) and, up to today, Fill In This Day. Tap a day for its full detail: rings, grade and how it compares with the check-in before it on top, then
+   tappable sections (Physical, Emotional, Financial with each pillar's %, To-dos with count, and Note). Tap a section to open it (factor scores, importance). The Note starts open; the rest start collapsed each time a day is opened.
    Below those, everything else done that day (Nov 2026), always open: the **other to-do list** (Work to-dos when
    viewing Personal, and vice versa), each **logged workout** ("[Area] workout · ≈ N min · n of 11 done", with each
    exercise checked off, sets × reps and the weight plus ▲/▼/same vs the previous time), and **Notes** changes that day
@@ -252,7 +256,7 @@ from Summary) and Notes moved into Planner.
 - First launch runs a 5-step setup: **Welcome to Better Days** (one-line pitch + a short tour of Check-in, Summary, Planner,
   History, Notes) → Pillar weights → Importance (High / Med / Low) → This week's Focus (one per pillar; no Sunday promise
   until that prompt exists) → **You're Set** (how to start tonight, the green ↑ Good / yellow → Okay / red ↓ Bad swipe
-  guide, and three tips: Back button, first night has no expectations, export a backup). "Run Setup Again" in Settings.
+  guide, and three tips: Back button, one swipe per card, export a backup). "Run Setup Again" in Settings.
 - Settings: pillar weights (must total 100), Focus (one per pillar), factor names + importance, tip sources, change history, Export CSV (share sheet), Delete All Data (tap twice; also clears to-dos and journal), About.
 - No reminders or alarms anywhere in the app (removed by decision; see §9).
 
@@ -263,7 +267,7 @@ from Summary) and Notes moved into Planner.
   each time it comes back on screen and reloads itself once when one takes over. Settings → About shows "Version [build
   date] · [code]" so you can tell which version is running.
 - Days follow the calendar (midnight to midnight). Missed days are left out of all averages and graphs.
-- CSV export: one row per day with overall/pillar %, every factor's score, importance and expected score, note, edited date, journal text (past daily-journal entries are still saved and exported, though the Journal tab is gone). Deleting the home-screen app deletes its data, so export now and then.
+- CSV export: one row per day with overall/pillar %, every factor's score, importance and expected score (empty from Nov 2026; kept for older days), note, edited date, journal text (past daily-journal entries are still saved and exported, though the Journal tab is gone). Deleting the home-screen app deletes its data, so export now and then.
 - Installed via Safari → Share → Add to Home Screen (iPhone) or Chrome → ⋮ → Add to Home screen / Install app (Android). Tested at
   Android phone sizes in Chrome's engine (no real Android device yet); the phone's own back button may close the app,
   so every screen with somewhere to go back to has an on-screen Back / Cancel / ✕. Anyone with the link can install it; each person's data is separate.
@@ -274,7 +278,8 @@ from Summary) and Notes moved into Planner.
 - Per-factor notes (one note per day only).
 - iCloud sync, passcode / Face ID, CSV import.
 - Reminders / alarms of any kind (setup step and Settings section removed).
-- Compare page (replaced by the Summary "vs. Expected" card).
+- Compare page (replaced by the Summary comparison card).
+- Predicting tomorrow / expected vs. actual (removed Nov 2026; replaced by comparing with the previous check-in).
 - Paste-a-list import (Lance wants Scan only).
 - Daily Journal tab (replaced by Notes; old entries kept in storage and the CSV export only).
 
