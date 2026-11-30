@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, generateWorkout, workoutMinutes, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, generateWorkout, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, expDelta, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -369,6 +369,23 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   T.renderVals().wv.blocks[1].rows[0].toggle(); ok(/1 of 14 done$/.test(T.renderVals().wv.sub), 'check off exercises');
   T.renderVals().wv.toToday(); ok(T.state.tasks.length === 1 && T.state.tasks[0].text === 'Legs workout' && T.state.tasks[0].pillar === 'physical' && T.state.tasks[0].date === L.getToday(), 'add to today as a Physical to-do');
   T.renderVals().wv.toToday(); ok(T.state.tasks.length === 1 && /Already/.test(T.state.wMsg), 'not added twice');
+  // Weights: saved per exercise name per day; next time it shows last weight and up/down/same.
+  ok(L.parseWeight('135') === 135 && L.parseWeight('52.5 lb') === 52.5 && L.parseWeight('47,5') === 47.5 && L.parseWeight('') === null && L.parseWeight('abc') === null && L.parseWeight('0') === null, 'weight reading');
+  let lf = L.logLift({}, 'Back squat', '2026-10-20', 185); lf = L.logLift(lf, 'Back squat', '2026-10-27', 195); lf = L.logLift(lf, 'Back squat', '2026-10-27', 200);
+  ok(lf['Back squat'].length === 2 && lf['Back squat'][1].w === 200 && L.lastLift(lf, 'Back squat', '2026-11-02').w === 200 && L.lastLift(lf, 'Back squat', '2026-10-27').w === 185 && !L.lastLift(lf, 'Back squat', '2026-10-20'), 'one entry per day; last time is before today');
+  ok(!L.logLift(lf, 'Back squat', '2026-10-27', null)['Back squat'].some((x) => x.date === '2026-10-27') && !('X' in L.logLift({ X: [{ date: '2026-10-27', w: 5 }] }, 'X', '2026-10-27', null)), 'clearing a weight removes that day');
+  {
+    const si = T.state.workout.items.findIndex((x) => x.block === 'strength'); const nm = T.state.workout.items[si].name;
+    T.state.lifts = { [nm]: [{ date: L.addDays(L.getToday(), -7), w: 100 }] };
+    const row = () => T.renderVals().wv.blocks[1].rows[0];
+    ok(row().hasLift && row().liftPh === '100' && /^Last time: 100 lb on /.test(row().lastTxt) && !row().hasCmp, 'shows last weight before typing');
+    row().onLift({ target: { value: '110' } }); ok(row().cmp === '▲ Up 10 lb from last time' && T.state.lifts[nm].length === 2 && T.state.lifts[nm][1].w === 110 && T.state.lifts[nm][1].date === L.getToday(), 'typing saves today and compares up');
+    row().onLift({ target: { value: '95' } }); ok(row().cmp === '▼ Down 5 lb from last time' && T.state.lifts[nm].length === 2, 'down, still one entry today');
+    row().onLift({ target: { value: '100' } }); ok(row().cmp === 'Same as last time', 'same');
+    row().onLift({ target: { value: '' } }); ok(T.state.lifts[nm].length === 1 && !row().hasCmp, 'clearing removes today');
+    const other = T.renderVals().wv.blocks[1].rows[1]; ok(other.hasLift && other.lastTxt === 'First time logging this one', 'new exercise has no history');
+    ok(!T.renderVals().wv.blocks[0].rows.some((r) => r.hasLift) && !T.renderVals().wv.blocks[2].rows.some((r) => r.hasLift) && !T.renderVals().wv.blocks[1].rows[4].hasLift, 'no weight box on warm-up, stretches or the bag finisher');
+  }
   const old = { sections: [{ id: 1, name: 'Gift Ideas', kind: 'gift' }, { id: 5, name: 'Workout', kind: 'workout' }, { id: 2, name: 'General', kind: 'list' }], items: [], nextId: 9, workout: { area: 'Back' } };
   const m = L.migrateNotes(old); ok(m.sections.map((x) => x.name).join() === 'Gift Ideas,General' && m.nextId === 9 && !('workout' in m) && L.migrateNotes(m) === m, 'old preview Workout section is removed');
   const U = new L.Component({}); ok(!U.state.notes.sections.some((x) => x.kind === 'workout'), 'fresh start has no Workout note section');

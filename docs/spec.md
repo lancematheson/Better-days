@@ -149,7 +149,13 @@ Tabs, in order: Summary · Check-in · Planner · History · Notes · Workout.
    (2.5 min big, 1.5 min other); cardio 5, mobility drill 1.25, stretch 2.5, finisher 8 min. Every generated workout
    lands about 50–65 min. No exercise repeats within a workout. ↻ swaps one exercise (same slot, same block); cardio and
    the finisher can't be swapped. Exercises can be checked off; the current workout is saved and stays until a new one
-   is generated. **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
+   is generated. **Weights:** each strength exercise (not warm-up, stretches or the bag finisher) has a weight box in
+   **lb** (one working weight, optional). Typing saves it for today under the exercise's name (one entry per day, kept in
+   `lifts` as { name: [{ date, w }] }; shared across areas, e.g. Kettlebell swing). Next time that exercise comes up,
+   the box shows last weight as a faint hint plus "Last time: N lb on [date]"; once you type, it adds "▲ Up N lb",
+   "▼ Down N lb" or "Same as last time" (vs the latest entry before today). A weight typed on an earlier day is not
+   carried into today's box. Clearing the box removes today's entry. Delete All Data clears weights too.
+   **Add to Today's To-Dos** adds "[Area] workout" as a Physical to-do for today (only once).
    **Sources card** (built-in library, decided Nov 2026; nothing is fetched): ACSM resistance training position stand
    (2009, PubMed 19204579), ACSM exercise quantity and quality position stand incl. flexibility (2011, PubMed 21694556),
    ACE Exercise Library (how to do each move) and NSCA, plus "not medical advice". The links were written from memory and

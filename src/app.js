@@ -536,6 +536,16 @@ const WORKOUT_PLAN = {
 };
 const CARDIO = ['Easy cardio', '5 min: bike, rower, jump rope or light heavy-bag work'];
 const FINISHER = ['Heavy bag finisher', '3 × 2 min rounds, 1 min rest'];
+// Weight log: { 'Exercise name': [{ date, w }] }, one entry per day (newest last). Shared by name across areas.
+function parseWeight(v) { const m = String(v || '').replace(',', '.').match(/\d+(\.\d+)?/); const n = m ? +m[0] : NaN; return n > 0 && n < 2000 ? Math.round(n * 10) / 10 : null; }
+function logLift(lifts, name, date, w) {
+  const list = (lifts[name] || []).filter(function (x) { return x.date !== date; });
+  if (w != null) { list.push({ date: date, w: w }); list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); }
+  const out = Object.assign({}, lifts); if (list.length) out[name] = list; else delete out[name]; return out;
+}
+// The last weight logged for this exercise before the given day.
+function lastLift(lifts, name, date) { const l = (lifts[name] || []).filter(function (x) { return x.date < date; }); return l.length ? l[l.length - 1] : null; }
+function fmtLb(n) { return (Math.round(n * 10) / 10) + ' lb'; }
 // Pick one exercise for a slot, never repeating one already in the workout.
 function pickExercise(group, taken, R, block) {
   const pool = EXERCISES[group].filter(function (x) { return taken.indexOf(x[0]) < 0; }); const pick = pool[Math.floor(R() * pool.length)];
@@ -563,6 +573,12 @@ function generateWorkout(area, finisher, R) {
 // "$45", "45.50", "45" -> 45.5; anything else -> null
 function parsePrice(t) { const m = String(t || '').replace(/[, ]/g, '').match(/^\$?(\d+(?:\.\d{1,2})?)$/); return m ? +m[1] : null; }
 function fmtMoney(v) { return v == null ? '' : '$' + (Math.round(v * 100) % 100 ? v.toFixed(2) : String(Math.round(v))); }
+// Sample weights from about a week ago for the demo Back workout, so the comparison shows.
+function makeLifts() {
+  const w = generateWorkout('Back', false, rng(7)); let L = {}; const base = [185, 135, 100, 90, 70];
+  w.items.filter(function (x) { return x.block === 'strength'; }).forEach(function (x, i) { L = logLift(L, x.name, addDays(TODAY, -7), base[i]); L = logLift(L, x.name, addDays(TODAY, -14), base[i] - 10); });
+  return L;
+}
 function makeNotes() {
   const n = defaultNotes(); let id = 10;
   const add = (sid, text, extra) => n.items.push(Object.assign({ id: id++, sid: sid, text: text, detail: '', done: false, who: '', price: null }, extra || {}));
@@ -690,12 +706,12 @@ class Component extends DCLogic {
     // Preview builds (window.BD_DEMO) start with sample data so every screen has something to show.
     if (!SAVED && typeof window !== 'undefined' && window.BD_DEMO) {
       START = addDays(TODAY, -60); // sample data runs up to yesterday
-      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
+      S = { days: makeData(), plans: makePlans(), tasks: makeTasks(), work: makeWork(), notes: makeNotes(), workout: generateWorkout('Back', false, rng(7)), lifts: makeLifts(), series: makeSeries(), seriesNextId: 100, nextId: 100, workNextId: 100, setupDone: true };
     }
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items[0].block) ? S.workout : null, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: false, nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items[0].block) ? S.workout : null, lifts: S.lifts || {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: false, nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -704,7 +720,7 @@ class Component extends DCLogic {
   }
   persist() {
     const s = this.state; const names = {}; FACTORS.forEach(function (f) { names[f.id] = f.name; });
-    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
+    const data = { v: 1, start: START, days: s.days, plans: s.plans, tasks: s.tasks, nextId: s.nextId, work: s.work, workNextId: s.workNextId, notes: s.notes, workout: s.workout, lifts: s.lifts, series: s.series, seriesNextId: s.seriesNextId, journal: s.journal, hist: s.hist, tipPos: s.tipPos,
       setupDone: s.setupDone, whist: WHIST, fhist: FHIST, names: names, defImp: DEF_IMP, focus0: FOCUS };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
   }
@@ -1019,6 +1035,25 @@ class Component extends DCLogic {
     const items = w.items.slice(); const taken = items.map(function (x) { return x.name; });
     if (EXERCISES[items[i].group].filter(function (x) { return taken.indexOf(x[0]) < 0; }).length === 0) return; // nothing left to swap in
     items[i] = pickExercise(items[i].group, taken, Math.random, items[i].block); this.setWorkout(Object.assign({}, w, { items: items }));
+  }
+  liftRow(x, i) {
+    if (x.block !== 'strength' || x.group === 'finisher') return { hasLift: false };
+    const typed = x.wDate === TODAY ? x.weight || '' : ''; // a weight typed on an earlier day becomes "last time"
+    const last = lastLift(this.state.lifts, x.name, TODAY); const now = parseWeight(typed); let cmp = '', col = '#98989F';
+    if (last && now != null) {
+      const d = Math.round((now - last.w) * 10) / 10;
+      if (d > 0) { cmp = '▲ Up ' + fmtLb(d) + ' from last time'; col = '#30D158'; } else if (d < 0) { cmp = '▼ Down ' + fmtLb(-d) + ' from last time'; col = '#FF9F0A'; } else cmp = 'Same as last time';
+    }
+    return { hasLift: true, weight: typed, liftId: 'lift' + i, liftAria: 'Weight for ' + x.name + ' in pounds',
+      onLift: (ev) => this.setLift(i, ev.target.value), liftPh: last ? String(last.w) : 'Weight',
+      lastTxt: last ? 'Last time: ' + fmtLb(last.w) + ' on ' + fmtShort(last.date) : 'First time logging this one',
+      cmp: cmp, hasCmp: !!cmp, cmpStyle: 'color: ' + col };
+  }
+  // Typing a weight saves it for today under that exercise's name, so the next time it comes up it can compare.
+  setLift(i, v) {
+    const w = this.state.workout; if (!w) return; const it = w.items[i]; const n = parseWeight(v);
+    const items = w.items.map(function (x, j) { return j === i ? Object.assign({}, x, { weight: v, wDate: TODAY }) : x; });
+    this.setState({ workout: Object.assign({}, w, { items: items }), lifts: logLift(this.state.lifts, it.name, TODAY, n) });
   }
   toggleExercise(i) { const w = this.state.workout; const items = w.items.map(function (x, j) { return j === i ? Object.assign({}, x, { done: !x.done }) : x; }); this.setWorkout(Object.assign({}, w, { items: items })); }
   workoutToToday() {
@@ -1340,7 +1375,7 @@ class Component extends DCLogic {
       delLabel: s.delStep === 0 ? 'Delete All Data' : 'Tap again to permanently delete everything',
       del: () => {
         if (this.state.delStep === 0) { this.setState({ delStep: 1 }); return; }
-        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
+        START = TODAY; this.setState({ delStep: 0, days: {}, plans: {}, tasks: [], work: [], series: [], journal: {}, notes: defaultNotes(), workout: null, lifts: {}, nSel: null, inp: null, tipPos: {}, csv: '', sel: null, hist: [{ date: fmtShort(TODAY), txt: 'All check-ins, plans, to-dos and notes deleted' }] });
       }
     };
     // setup flow
@@ -1522,7 +1557,8 @@ class Component extends DCLogic {
       blocks: W ? BLK.map((b) => {
         const rows = []; W.items.forEach((x, i) => { if (x.block !== b[0]) return; rows.push({ name: x.name, scheme: x.scheme + (x.rest ? ' · ' + x.rest : ''), done: x.done, notDone: !x.done, doneStr: x.done ? 'true' : 'false',
           aria: (x.done ? 'Mark not done: ' : 'Mark done: ') + x.name, textStyle: x.done ? 'color: #8E8E93; text-decoration: line-through' : 'color: #FFFFFF',
-          canSwap: x.group !== 'finisher' && x.group !== 'cardio', swap: () => this.swapExercise(i), toggle: () => this.toggleExercise(i), swapAria: 'Swap ' + x.name }); });
+          canSwap: x.group !== 'finisher' && x.group !== 'cardio', swap: () => this.swapExercise(i),
+          ...this.liftRow(x, i), toggle: () => this.toggleExercise(i), swapAria: 'Swap ' + x.name }); });
         const mins = Math.round(W.items.filter((x) => x.block === b[0]).reduce((t, x) => t + (x.block === 'strength' ? (x.group === 'finisher' ? 8 : strengthMinutes(x)) : x.group === 'cardio' ? 5 : x.block === 'warm' ? 1.25 : 2.5), 0));
         return { title: b[1], mins: '≈ ' + mins + ' min', rows: rows };
       }) : [],

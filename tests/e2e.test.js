@@ -118,6 +118,10 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.screenshot({ path: SHOTS + '/11c0-workout-empty.png' });
   await p.getByRole('button', { name: 'Chest', exact: true }).click(); await p.getByRole('button', { name: /Generate Chest Workout/ }).click(); await p.waitForTimeout(150);
   await p.getByRole('button', { name: /^Swap / }).first().click(); await p.waitForTimeout(100);
+  await p.getByLabel(/^Weight for /).first().fill('135'); await p.waitForTimeout(150);
+  await p.getByLabel(/^Weight for /).first().scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOTS + '/11c1-workout-weight.png' });
+  log('weight saved:', JSON.stringify(await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('dayscore.v1')).lifts || {}).map((l) => l.map((x) => x.w)))));
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.locator('main, body').first().evaluate((el) => { document.querySelectorAll('*').forEach((n) => { if (n.scrollTop) n.scrollTop = 0; }); });
   await p.screenshot({ path: SHOTS + '/11c-workout.png' });
   await p.getByRole('button', { name: 'Add to Today’s To-Dos' }).click(); await p.waitForTimeout(400);
   log('workout:', await p.getByText('Chest workout').first().isVisible(), (await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).tasks.map((t) => t.text))).includes('Chest workout'));

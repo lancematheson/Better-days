@@ -948,6 +948,15 @@
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 0">
               <span style="font-size: 16px; font-weight: 600; {{t.textStyle}}">{{t.name}}</span>
               <span style="font-size: 13px; color: #98989F">{{t.scheme}}</span>
+              <sc-if value="{{t.hasLift}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px">
+                  <label for="{{t.liftId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.liftAria}}</label>
+                  <input id="{{t.liftId}}" type="text" inputmode="decimal" autocomplete="off" value="{{t.weight}}" onChange="{{t.onLift}}" placeholder="{{t.liftPh}}" style="width: 76px; min-height: 40px; border-radius: 10px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 10px; font-size: 16px; font-variant-numeric: tabular-nums; box-sizing: border-box">
+                  <span style="font-size: 15px; color: #C7C7CC">lb</span>
+                </div>
+                <span style="font-size: 13px; color: #98989F; margin-top: 4px">{{t.lastTxt}}</span>
+                <sc-if value="{{t.hasCmp}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; font-weight: 600; {{t.cmpStyle}}">{{t.cmp}}</span></sc-if>
+              </sc-if>
             </div>
             <sc-if value="{{t.canSwap}}" hint-placeholder-val="{{true}}"><button onClick="{{t.swap}}" aria-label="{{t.swapAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg></button></sc-if>
           </div>
@@ -956,7 +965,7 @@
     </sc-for>
     <button onClick="{{wv.toToday}}" style="min-height: 50px; border-radius: 14px; border: none; background: #1C1C1E; color: #409CFF; font-size: 17px; font-weight: 600">Add to Today’s To-Dos</button>
     <sc-if value="{{wv.hasMsg}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; text-align: center">{{wv.msg}}</span></sc-if>
-    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap one exercise. Pick weights you can finish every set with good form. Stretch to mild tension, never pain.</span>
+    <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Tap ↻ to swap one exercise. Type the weight you used and it’s saved for next time. Pick weights you can finish every set with good form. Stretch to mild tension, never pain.</span>
   </sc-if>
   <div style="background: #1C1C1E; border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px">
     <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Sources</span>
