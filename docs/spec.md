@@ -288,7 +288,8 @@ from Summary) and Notes moved into Planner.
      open other sites, so for a website Lance pastes the link and copies the ingredient list into Paste ingredients).
    - **Editing every ingredient** (Lance, Dec 2026: "edit the recipes' quantities… so they are all correct"): the
      sheet's **Ingredients** list has one row per ingredient: name, amount (1/2, 1 1/2, ½, 0.5 all work), unit (oz, lb,
-     cup, Tbsp, tsp, g, ml, each, clove, slice, can, bunch, packet, box, bag, stalk, sprig, to taste) and aisle, with ✕
+     cup, Tbsp, tsp, g, ml, each, clove, slice, can, bunch, packet, box, bag, stalk, sprig, to taste) and aisle (the
+     menus' choices are written out in the template: Safari drops template loops inside a select), with ✕
      to delete and **＋ Add ingredient** (a new row's aisle is guessed from its name until Lance picks one). Amounts are
      for the whole recipe. **Paste ingredients** takes a website's list (one per line); **Add N ingredients to the list**
      turns the lines into rows (anything left in the box is added on Save). Rows show stored amounts in friendly units

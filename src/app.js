@@ -1105,8 +1105,6 @@ function syncEdits(edits) {
     const e = edits[B[i].id]; if (e) { BOOK_ORIG[B[i].id] = B[i]; B[i] = Object.assign({}, B[i], e, { edited: true }); } } });
 }
 // Ingredient rows in the recipe sheet: one editable line per ingredient (amount, unit, name, aisle).
-const ROW_UNITS = [['oz', 'oz'], ['lb', 'lb'], ['cup', 'cup'], ['tbsp', 'Tbsp'], ['tsp', 'tsp'], ['g', 'g'], ['ml', 'ml'], ['each', 'each'], ['clove', 'clove'], ['slice', 'slice'], ['can', 'can'],
-  ['bunch', 'bunch'], ['packet', 'packet'], ['box', 'box'], ['bag', 'bag'], ['stalk', 'stalk'], ['sprig', 'sprig'], ['', 'to taste']];
 function fmtNum(x) {
   if (!(x > 0)) return ''; const w = Math.floor(x + 1e-6); const f = x - w;
   const F = [[0.125, '1/8'], [0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']].filter(function (p) { return Math.abs(p[0] - f) < 0.01; })[0];
@@ -2495,7 +2493,7 @@ class Component extends DCLogic {
         rows: R.rows.map((x) => ({ k: x.k, name: x.name, amt: x.amt, unit: x.unit, aisle: x.aisle, idN: 'rn' + x.k, idA: 'ra' + x.k, idU: 'ru' + x.k, idI: 'ri' + x.k,
           nameAria: 'Ingredient name', amtAria: 'Amount of ' + (x.name || 'ingredient'), unitAria: 'Unit for ' + (x.name || 'ingredient'), aisleAria: 'Aisle for ' + (x.name || 'ingredient'), delAria: 'Delete ' + (x.name || 'ingredient'),
           onName: (ev) => this.setRow(x.k, 'name', ev.target.value), onAmt: (ev) => this.setRow(x.k, 'amt', ev.target.value), onUnit: (ev) => this.setRow(x.k, 'unit', ev.target.value), onAisle: (ev) => this.setRow(x.k, 'aisle', ev.target.value),
-          del: () => this.delRow(x.k), units: ROW_UNITS.map((u) => ({ v: u[0], label: u[1], sel: u[0] === x.unit })), aisles: AISLES.map((a) => ({ v: a, label: a, sel: a === x.aisle })),
+          del: () => this.delRow(x.k),
           amtStyle: x.check ? 'box-shadow: inset 0 0 0 2px #FF9F0A' : x.unit ? '' : 'opacity: 0.4', amtPh: x.check ? 'Amt?' : 'Amt', boxStyle: x.check ? 'box-shadow: inset 0 0 0 1px #FF9F0A' : '' })),
         hasRows: R.rows.length > 0, addRow: () => this.addRow(),
         save: () => this.saveRecipe(), cancel: () => this.setState({ rAdd: null }),

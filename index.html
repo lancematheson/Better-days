@@ -1461,11 +1461,35 @@ input,select,textarea{font-size:16px!important}
               <input id="{{r.idA}}" type="text" inputmode="text" value="{{r.amt}}" onChange="{{r.onAmt}}" placeholder="{{r.amtPh}}" autocomplete="off" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px; {{r.amtStyle}}">
               <label for="{{r.idU}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.unitAria}}</label>
               <select id="{{r.idU}}" value="{{r.unit}}" onChange="{{r.onUnit}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 6px; font-size: 16px">
-                <sc-for list="{{r.units}}" as="u" hint-placeholder-count="3"><option value="{{u.v}}" selected="{{u.sel}}">{{u.label}}</option></sc-for>
+                <!-- options written out: Safari drops loops inside a select -->
+                <option value="oz">oz</option>
+                <option value="lb">lb</option>
+                <option value="cup">cup</option>
+                <option value="tbsp">Tbsp</option>
+                <option value="tsp">tsp</option>
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+                <option value="each">each</option>
+                <option value="clove">clove</option>
+                <option value="slice">slice</option>
+                <option value="can">can</option>
+                <option value="bunch">bunch</option>
+                <option value="packet">packet</option>
+                <option value="box">box</option>
+                <option value="bag">bag</option>
+                <option value="stalk">stalk</option>
+                <option value="sprig">sprig</option>
+                <option value="">to taste</option>
               </select>
               <label for="{{r.idI}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.aisleAria}}</label>
               <select id="{{r.idI}}" value="{{r.aisle}}" onChange="{{r.onAisle}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #C7C7CC; padding: 0 6px; font-size: 16px">
-                <sc-for list="{{r.aisles}}" as="a" hint-placeholder-count="3"><option value="{{a.v}}" selected="{{a.sel}}">{{a.label}}</option></sc-for>
+                <option value="Produce">Produce</option>
+                <option value="Meat &amp; seafood">Meat &amp; seafood</option>
+                <option value="Dairy &amp; eggs">Dairy &amp; eggs</option>
+                <option value="Bread &amp; grains">Bread &amp; grains</option>
+                <option value="Canned &amp; dry">Canned &amp; dry</option>
+                <option value="Frozen">Frozen</option>
+                <option value="Pantry">Pantry</option>
               </select>
             </div>
           </div>
@@ -1967,7 +1991,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Dec 1, 2026 · 055270a'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Dec 1, 2026 · cd48fd8'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -3069,8 +3093,6 @@ function syncEdits(edits) {
     const e = edits[B[i].id]; if (e) { BOOK_ORIG[B[i].id] = B[i]; B[i] = Object.assign({}, B[i], e, { edited: true }); } } });
 }
 // Ingredient rows in the recipe sheet: one editable line per ingredient (amount, unit, name, aisle).
-const ROW_UNITS = [['oz', 'oz'], ['lb', 'lb'], ['cup', 'cup'], ['tbsp', 'Tbsp'], ['tsp', 'tsp'], ['g', 'g'], ['ml', 'ml'], ['each', 'each'], ['clove', 'clove'], ['slice', 'slice'], ['can', 'can'],
-  ['bunch', 'bunch'], ['packet', 'packet'], ['box', 'box'], ['bag', 'bag'], ['stalk', 'stalk'], ['sprig', 'sprig'], ['', 'to taste']];
 function fmtNum(x) {
   if (!(x > 0)) return ''; const w = Math.floor(x + 1e-6); const f = x - w;
   const F = [[0.125, '1/8'], [0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']].filter(function (p) { return Math.abs(p[0] - f) < 0.01; })[0];
@@ -4459,7 +4481,7 @@ class Component extends DCLogic {
         rows: R.rows.map((x) => ({ k: x.k, name: x.name, amt: x.amt, unit: x.unit, aisle: x.aisle, idN: 'rn' + x.k, idA: 'ra' + x.k, idU: 'ru' + x.k, idI: 'ri' + x.k,
           nameAria: 'Ingredient name', amtAria: 'Amount of ' + (x.name || 'ingredient'), unitAria: 'Unit for ' + (x.name || 'ingredient'), aisleAria: 'Aisle for ' + (x.name || 'ingredient'), delAria: 'Delete ' + (x.name || 'ingredient'),
           onName: (ev) => this.setRow(x.k, 'name', ev.target.value), onAmt: (ev) => this.setRow(x.k, 'amt', ev.target.value), onUnit: (ev) => this.setRow(x.k, 'unit', ev.target.value), onAisle: (ev) => this.setRow(x.k, 'aisle', ev.target.value),
-          del: () => this.delRow(x.k), units: ROW_UNITS.map((u) => ({ v: u[0], label: u[1], sel: u[0] === x.unit })), aisles: AISLES.map((a) => ({ v: a, label: a, sel: a === x.aisle })),
+          del: () => this.delRow(x.k),
           amtStyle: x.check ? 'box-shadow: inset 0 0 0 2px #FF9F0A' : x.unit ? '' : 'opacity: 0.4', amtPh: x.check ? 'Amt?' : 'Amt', boxStyle: x.check ? 'box-shadow: inset 0 0 0 1px #FF9F0A' : '' })),
         hasRows: R.rows.length > 0, addRow: () => this.addRow(),
         save: () => this.saveRecipe(), cancel: () => this.setState({ rAdd: null }),

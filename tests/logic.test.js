@@ -516,7 +516,10 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     C.addRow(); R = C.state.rAdd; const nk = R.rows[3].k; C.setRow(nk, 'name', 'Heavy cream'); C.setRow(nk, 'amt', '200'); C.setRow(nk, 'unit', 'ml');
     ok(C.state.rAdd.rows[3].aisle === 'Dairy & eggs', 'a new ingredient’s aisle is guessed from its name');
     C.addRow(); C.delRow(C.state.rAdd.rows[4].k); ok(C.state.rAdd.rows.length === 4, 'delete an ingredient');
-    const vr = C.renderVals().ra; ok(vr.rows.length === 4 && vr.rows[0].units.some((u) => u.v === 'lb' && u.sel) && vr.rows[3].aisles.some((a) => a.sel && a.v === 'Dairy & eggs'), 'rows show their unit and aisle');
+    const vr = C.renderVals().ra; ok(vr.rows.length === 4 && vr.rows[0].unit === 'lb' && vr.rows[3].aisle === 'Dairy & eggs', 'rows show their unit and aisle');
+    { const tpl = fs.readFileSync(path.join(__dirname, '..', 'src', 'template.html'), 'utf8'); const bad = (tpl.match(/<(select|table|tbody|tr)\b[^>]*>[\s\S]*?<\/\1>/g) || []).filter((x) => /<sc-/.test(x));
+      const sel = tpl.match(/<select id="\{\{r\.idU\}\}"[\s\S]*?<\/select>/)[0]; const opts = (sel.match(/<option value="([^"]*)"/g) || []).map((x) => x.slice(15, -1));
+      ok(!bad.length && ['oz', 'lb', 'cup', 'tbsp', 'tsp', 'each', 'clove', 'can', 'bunch', 'packet', ''].every((u) => opts.indexOf(u) >= 0), 'no template loops inside a select or table (Safari drops them); unit menu has every unit'); }
     C.patchR({ name: 'Creamy thighs' }); C.saveRecipe(); const r = C.state.food.mine[0]; const gi = (nm) => r.ing.find((g) => g[0] === nm);
     ok(gi('Chicken thighs (boneless, skinless)')[1] === 24 && gi('Rice')[1] === 0.75 && gi('Cumin')[1] === 0.333 && gi('Cumin')[2] === 'tbsp' && Math.abs(gi('Heavy cream')[1] - 0.833) < 0.001 && gi('Heavy cream')[2] === 'cup', 'saved in shopping units: 1½ lb -> 24 oz, ¾ cup, 1 tsp -> ⅓ Tbsp, 200 ml -> 0.83 cup');
     C.editRecipe(r.id); ok(C.state.rAdd.rows.length === 4 && C.state.rAdd.rows.find((x) => x.name === 'Cumin').unit === 'tsp', 'editing my recipe loads its rows');

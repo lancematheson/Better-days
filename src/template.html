@@ -1411,11 +1411,35 @@
               <input id="{{r.idA}}" type="text" inputmode="text" value="{{r.amt}}" onChange="{{r.onAmt}}" placeholder="{{r.amtPh}}" autocomplete="off" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px; {{r.amtStyle}}">
               <label for="{{r.idU}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.unitAria}}</label>
               <select id="{{r.idU}}" value="{{r.unit}}" onChange="{{r.onUnit}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 6px; font-size: 16px">
-                <sc-for list="{{r.units}}" as="u" hint-placeholder-count="3"><option value="{{u.v}}" selected="{{u.sel}}">{{u.label}}</option></sc-for>
+                <!-- options written out: Safari drops loops inside a select -->
+                <option value="oz">oz</option>
+                <option value="lb">lb</option>
+                <option value="cup">cup</option>
+                <option value="tbsp">Tbsp</option>
+                <option value="tsp">tsp</option>
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+                <option value="each">each</option>
+                <option value="clove">clove</option>
+                <option value="slice">slice</option>
+                <option value="can">can</option>
+                <option value="bunch">bunch</option>
+                <option value="packet">packet</option>
+                <option value="box">box</option>
+                <option value="bag">bag</option>
+                <option value="stalk">stalk</option>
+                <option value="sprig">sprig</option>
+                <option value="">to taste</option>
               </select>
               <label for="{{r.idI}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.aisleAria}}</label>
               <select id="{{r.idI}}" value="{{r.aisle}}" onChange="{{r.onAisle}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #C7C7CC; padding: 0 6px; font-size: 16px">
-                <sc-for list="{{r.aisles}}" as="a" hint-placeholder-count="3"><option value="{{a.v}}" selected="{{a.sel}}">{{a.label}}</option></sc-for>
+                <option value="Produce">Produce</option>
+                <option value="Meat &amp; seafood">Meat &amp; seafood</option>
+                <option value="Dairy &amp; eggs">Dairy &amp; eggs</option>
+                <option value="Bread &amp; grains">Bread &amp; grains</option>
+                <option value="Canned &amp; dry">Canned &amp; dry</option>
+                <option value="Frozen">Frozen</option>
+                <option value="Pantry">Pantry</option>
               </select>
             </div>
           </div>
