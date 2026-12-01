@@ -888,7 +888,7 @@ function planDinners(R, have, prep) {
 }
 // have: items you said you have, remembered as { 'Ingredient name': 'YYYY-MM-DD' }. haveOk: the ones you've confirmed
 // for the current plan. A remembered item that shows up in a new plan asks "Still have this?" before leaving the list.
-function recipeSub(r) { return [r.mine ? 'My recipe' : '', r.page ? 'p. ' + r.page : '', r.cal ? r.cal + ' cal, ' + r.protein + 'g protein' : '', r.rating ? r.rating + '★' : '', 'makes ' + r.serves].filter(Boolean).join(' · '); }
+function recipeSub(r) { return [r.mine ? 'My recipe' : '', r.edited ? 'Edited' : '', r.page ? 'p. ' + r.page : '', r.cal ? r.cal + ' cal, ' + r.protein + 'g protein' : '', r.rating ? r.rating + '★' : '', 'makes ' + r.serves].filter(Boolean).join(' · '); }
 // Directory groups, by the main meat (the one with the most ounces): Chicken, Beef, Pork, Turkey, Seafood, Meatless.
 const MEAT_GROUPS = [['Chicken', /chicken/i], ['Beef', /beef|steak|brisket|chuck/i], ['Pork', /pork|bacon(?!.*turkey)|ham\b|chorizo|prosciutto/i], ['Turkey', /turkey/i], ['Seafood', /tuna|shrimp|salmon|cod|fish/i]];
 const RECIPE_GROUP = new WeakMap(); // a recipe's group never changes (edited recipes are new objects)
@@ -916,15 +916,16 @@ function suggestDinners(food, n, gl) {
     return { m: m, shared: shared, uses: uses, sc: bonus + items.reduce(function (t, x) { return t + (haveMatch(x, have) ? 2 : bought.indexOf(x) >= 0 ? 1.5 : -1); }, 0) };
   }).sort(function (a, b) { return b.sc - a.sc || (a.m.name < b.m.name ? -1 : 1); }).slice(0, n || 5);
 }
-function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {}, hidden: {}, mine: [] }; }
+function freshFood() { return { week: weekKey(TODAY), people: 1, dinner: null, prep: [], got: {}, have: {}, haveOk: {}, fav: {}, hidden: {}, mine: [], edits: {} }; }
 function haveNames(f) { return Object.keys(f.have || {}); }
 // Older saves (lunch + dinner plan) keep their dinners; lunches now come from meal prep.
 function migrateFood(f) {
   syncMine(f && Array.isArray(f.mine) ? f.mine : []); // my recipes join the books before picks are checked
+  syncEdits(f && f.edits && typeof f.edits === 'object' ? f.edits : {});
   if (!f) return freshFood();
   if (f.plan) return Object.assign(freshFood(), { people: f.people || 1 }); // the old written-in-app meals were removed
   const din = f.dinner && f.dinner.every(function (id) { return mealById(id); }) ? f.dinner : null;
-  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, hidden: f.hidden || {}, mine: Array.isArray(f.mine) ? f.mine : [], have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
+  return Object.assign(freshFood(), f, { dinner: din, prep: (f.prep || []).filter(function (x) { return prepById(x.id); }).slice(0, 1), fav: f.fav || {}, hidden: f.hidden || {}, mine: Array.isArray(f.mine) ? f.mine : [], edits: f.edits && typeof f.edits === 'object' ? f.edits : {}, have: f.have && !Array.isArray(f.have) ? f.have : {}, haveOk: f.haveOk || {} });
 }
 // Shopping amounts: add up every meal x people, then round UP to what you'd buy (quarter cups, whole items).
 // ---- My recipes: Lance adds his own from a photo, screenshot or a website's ingredient list (Nov 2026) ----
@@ -1049,6 +1050,41 @@ function syncMine(mine) {
   [PREP_BOOK, DINNER_BOOK].forEach(function (B) { for (let i = B.length - 1; i >= 0; i--) if (B[i].mine) B.splice(i, 1); });
   (mine || []).forEach(function (r) { (r.kind === 'prep' ? PREP_BOOK : DINNER_BOOK).push(Object.assign({}, r, { mine: true, source: 'My recipe' })); });
 }
+// Lance's changes to cookbook recipes (food.edits = { id: { name, serves, cal, protein, link, steps, ing } }) replace the
+// book's entry; the original is kept so "Reset to book" can bring it back.
+const BOOK_ORIG = {};
+function syncEdits(edits) {
+  edits = edits || {};
+  [PREP_BOOK, DINNER_BOOK].forEach(function (B) { for (let i = 0; i < B.length; i++) { const r = B[i]; if (r.mine) continue;
+    if (BOOK_ORIG[r.id] && B[i] !== BOOK_ORIG[r.id]) B[i] = BOOK_ORIG[r.id];
+    const e = edits[B[i].id]; if (e) { BOOK_ORIG[B[i].id] = B[i]; B[i] = Object.assign({}, B[i], e, { edited: true }); } } });
+}
+// Ingredient rows in the recipe sheet: one editable line per ingredient (amount, unit, name, aisle).
+const ROW_UNITS = [['oz', 'oz'], ['lb', 'lb'], ['cup', 'cup'], ['tbsp', 'Tbsp'], ['tsp', 'tsp'], ['g', 'g'], ['ml', 'ml'], ['each', 'each'], ['clove', 'clove'], ['slice', 'slice'], ['can', 'can'],
+  ['bunch', 'bunch'], ['packet', 'packet'], ['box', 'box'], ['bag', 'bag'], ['stalk', 'stalk'], ['sprig', 'sprig'], ['', 'to taste']];
+function fmtNum(x) {
+  if (!(x > 0)) return ''; const w = Math.floor(x + 1e-6); const f = x - w;
+  const F = [[0.125, '1/8'], [0.25, '1/4'], [1 / 3, '1/3'], [0.5, '1/2'], [2 / 3, '2/3'], [0.75, '3/4']].filter(function (p) { return Math.abs(p[0] - f) < 0.01; })[0];
+  if (f < 0.01) return String(w); if (F) return (w ? w + ' ' : '') + F[1]; return String(Math.round(x * 100) / 100);
+}
+// a stored ingredient -> an editable row (small spoon amounts as tsp, big ones as cups)
+function toRow(g, k) {
+  let q = g[1], u = g[2];
+  if (u === 'tbsp' && q > 0 && q < 1 - 1e-6) { q = q * 3; u = 'tsp'; } else if (u === 'tbsp' && q >= 4 && Math.abs(q / 4 - Math.round(q / 4)) < 0.01) { q = q / 16; u = 'cup'; }
+  return { k: k, name: g[0], amt: u ? fmtNum(q) : '', unit: u, aisle: g[3], aisleSet: true };
+}
+function parseAmt(t) { const s = String(t || '').trim(); if (!s) return 0; const r = recipeQty(s); return r && !r.rest.trim() ? r.q : (r ? r.q : 0); }
+// an edited row -> the stored shopping units (lb -> oz, tsp -> tbsp, g -> oz or tbsp for pantry, ml -> cups)
+function rowToIng(row) {
+  const name = String(row.name || '').trim(); if (!name) return null; const aisle = row.aisle || 'Produce'; const q = parseAmt(row.amt); const u = row.unit;
+  const r3 = function (x) { return Math.round(x * 1000) / 1000; };
+  if (!u || !(q > 0)) return [name, 0, '', aisle];
+  if (u === 'lb') return [name, r3(q * 16), 'oz', aisle]; if (u === 'tsp') return [name, r3(q / 3), 'tbsp', aisle];
+  if (u === 'g') return aisle === 'Pantry' ? [name, r3(q / 15), 'tbsp', aisle] : [name, r3(q / 28.35), 'oz', aisle];
+  if (u === 'ml') return aisle === 'Pantry' ? [name, r3(q / 15), 'tbsp', aisle] : [name, r3(q / 240), 'cup', aisle];
+  return [name, r3(q), u, aisle];
+}
+function guessAisle(name) { const k = matchItem(name, knownItems()); if (k) return k.aisle; const n = cleanName(name); return PANTRY_RE.test(n) && !/\b(chicken|beef|pork|turkey)\b/i.test(n) ? 'Pantry' : (AISLE_GUESS.filter(function (a) { return a[0].test(n); })[0] || [0, 'Canned & dry'])[1]; }
 // Usual store package for an item (US grocery sizes), in the item's own unit: [name pattern, unit, size, label].
 // The list rounds what the recipes need up to whole packages and says what's left over (Lance, Nov 2026: "I'm never
 // gonna be able to find 3 ounces of ground beef"). Items not listed (produce counts, pantry spoons) are bought as needed.
@@ -1692,14 +1728,29 @@ class Component extends DCLogic {
     if (on && f.dinner && f.dinner.indexOf(id) >= 0) { const d = f.dinner.filter((x) => x !== id); p.dinner = d.length ? d : null; }
     this.patchFood(p, !(p.prep || p.dinner)); this.setState({ fOpen: null });
   }
-  // ---- My recipes: add / edit / delete (food.mine) ----
-  openRecipe(kind) { this.setState({ rAdd: { id: null, kind: kind, name: '', serves: kind === 'prep' ? 5 : 2, cal: '', protein: '', link: '', text: '', steps: '', reading: false, status: '', pct: 0, err: '', delAsk: false } }); }
-  editRecipe(id) { const r = (this.state.food.mine || []).filter((x) => x.id === id)[0]; if (!r) return;
-    this.setState({ rAdd: { id: r.id, kind: r.kind, name: r.name, serves: r.serves, servesSet: true, calSet: true, protSet: true, cal: r.cal ? String(r.cal) : '', protein: r.protein ? String(r.protein) : '', link: r.link || '', text: r.text || '', steps: r.steps || '', reading: false, status: '', pct: 0, err: '', delAsk: false } }); }
-  // pasted text: servings, calories and protein found in it fill in the boxes Lance hasn't set himself
-  onRecipeText(v) { const R = this.state.rAdd; if (!R) return; const m = parseRecipeText(v).meta; const p = { text: v, err: '' };
-    if (!R.servesSet && m.serves) p.serves = Math.min(20, m.serves); if (!R.calSet && m.cal) p.cal = String(m.cal); if (!R.protSet && m.protein) p.protein = String(m.protein); this.patchR(p); }
+  // ---- Recipes: add my own, or edit any recipe (mine in food.mine; changes to cookbook ones in food.edits) ----
+  openRecipe(kind) { this.setState({ rAdd: { id: null, book: false, kind: kind, name: '', serves: kind === 'prep' ? 5 : 2, cal: '', protein: '', link: '', steps: '', paste: '', rows: [], nk: 1, reading: false, status: '', pct: 0, err: '', delAsk: false } }); }
+  editRecipe(id) {
+    const r = PREP_BOOK.concat(DINNER_BOOK).filter((x) => x.id === id)[0]; if (!r) return; const book = !r.mine;
+    this.setState({ rAdd: { id: r.id, book: book, edited: !!r.edited, kind: PREP_BOOK.indexOf(r) >= 0 ? 'prep' : 'dinner', name: r.name, serves: r.serves, servesSet: true, calSet: true, protSet: true,
+      cal: r.cal ? String(r.cal) : '', protein: r.protein ? String(r.protein) : '', link: r.link || '', steps: r.steps || '', paste: '', rows: r.ing.map((g, i) => toRow(g, i + 1)), nk: r.ing.length + 1,
+      page: r.page || 0, reading: false, status: '', pct: 0, err: '', delAsk: false } }); }
   patchR(p) { if (this.state.rAdd) this.setState({ rAdd: Object.assign({}, this.state.rAdd, p) }); }
+  // pasted text: servings, calories and protein found in it fill in the boxes Lance hasn't set himself
+  onRecipeText(v) { const R = this.state.rAdd; if (!R) return; const m = parseRecipeText(v).meta; const p = { paste: v, err: '' };
+    if (!R.servesSet && m.serves) p.serves = Math.min(20, m.serves); if (!R.calSet && m.cal) p.cal = String(m.cal); if (!R.protSet && m.protein) p.protein = String(m.protein); if (!R.name && m.title) p.nameGuess = m.title; this.patchR(p); }
+  // read lines into editable rows (from the paste box or a photo)
+  addLines(text, extra) {
+    const R = this.state.rAdd; if (!R) return 0; const P = parseRecipeText(text); let nk = R.nk || 1;
+    const rows = R.rows.concat(P.rows.filter((x) => x.ing).map((x) => toRow(x.ing, nk++)));
+    const n = rows.length - R.rows.length; const meta = P.meta;
+    this.patchR(Object.assign({ rows: rows, nk: nk, paste: '', name: R.name || meta.title || R.nameGuess || '', err: n ? '' : 'No ingredients found. Write one per line with the amount first, like “1 lb ground beef”.' }, extra || {}));
+    return n;
+  }
+  setRow(k, field, v) { const R = this.state.rAdd; if (!R) return;
+    this.patchR({ rows: R.rows.map((x) => { if (x.k !== k) return x; const y = Object.assign({}, x); y[field] = v; if (field === 'aisle') y.aisleSet = true; if (field === 'name' && !x.aisleSet) y.aisle = guessAisle(v); return y; }) }); }
+  delRow(k) { const R = this.state.rAdd; if (R) this.patchR({ rows: R.rows.filter((x) => x.k !== k) }); }
+  addRow() { const R = this.state.rAdd; if (!R) return; const nk = R.nk || 1; this.patchR({ rows: R.rows.concat([{ k: nk, name: '', amt: '', unit: 'each', aisle: 'Produce', aisleSet: false }]), nk: nk + 1, focusRow: nk }); }
   onRecipePhoto(ev) {
     const files = ev && ev.target && ev.target.files ? Array.prototype.slice.call(ev.target.files) : []; if (!files.length) return;
     try { ev.target.value = ''; } catch (e) {}
@@ -1715,32 +1766,41 @@ class Component extends DCLogic {
     };
     next();
   }
-  // Text read from photos: ingredients go in the list box, the method (after "Instructions") in the steps box.
+  // Text read from photos: ingredients become rows, the method (after "Instructions") goes in the steps box.
   addRecipeText(t) {
     const R = this.state.rAdd; if (!R) return;
     const m = String(t || '').match(/^\s*(instructions|directions|method|steps|preparation|how to make)\b.*$/im);
-    let ingTxt = m ? t.slice(0, m.index) : t; const steps = m ? t.slice(m.index + m[0].length).replace(/\n\s*\n/g, '\n').trim() : '';
-    const h = ingTxt.match(/^\W*ingredients\b.*$/im); if (h) ingTxt = ingTxt.slice(h.index + h[0].length); // title, servings and nutrition are filled in above
-    ingTxt = ingTxt.replace(/\n\s*\n/g, '\n');
-    const meta = parseRecipeText(t).meta; const text = (R.text ? R.text.replace(/\s+$/, '') + '\n' : '') + ingTxt.trim();
-    this.patchR({ reading: false, text: text, steps: R.steps || steps, name: R.name || meta.title, serves: meta.serves && !R.servesSet ? Math.min(20, meta.serves) : R.serves, cal: R.cal || (meta.cal ? String(meta.cal) : ''), protein: R.protein || (meta.protein ? String(meta.protein) : ''),
-      err: parseRecipeText(text).rows.some((x) => x.ing) ? '' : 'No ingredients found in that photo. Check the text below, or type them in, one per line.' });
+    const steps = m ? t.slice(m.index + m[0].length).replace(/\n\s*\n/g, '\n').trim() : '';
+    const meta = parseRecipeText(t).meta;
+    this.addLines(m ? t.slice(0, m.index) : t, { reading: false, steps: R.steps || steps, serves: meta.serves && !R.servesSet ? Math.min(20, meta.serves) : R.serves,
+      cal: R.cal || (meta.cal ? String(meta.cal) : ''), protein: R.protein || (meta.protein ? String(meta.protein) : '') });
   }
   saveRecipe() {
-    const R = this.state.rAdd; if (!R) return; const P = parseRecipeText(R.text); const ing = P.rows.filter((x) => x.ing).map((x) => x.ing);
-    const name = (R.name || P.meta.title || '').trim(); if (!name || !ing.length) { this.patchR({ err: !name ? 'Give the recipe a name.' : 'Add at least one ingredient (one per line, like “1 lb ground beef”).' }); return; }
+    let R = this.state.rAdd; if (!R) return;
+    if ((R.paste || '').trim()) { this.addLines(R.paste); R = this.state.rAdd; } // lines still in the paste box are added too
+    const ing = R.rows.map(rowToIng).filter(Boolean); const seen = {}; const dup = ing.filter((g) => { const k = g[0].toLowerCase() + '|' + g[2]; if (seen[k]) return true; seen[k] = 1; return false; });
+    const name = (R.name || R.nameGuess || '').trim();
+    if (!name || !ing.length) { this.patchR({ err: !name ? 'Give the recipe a name.' : 'Add at least one ingredient.' }); return; }
+    if (dup.length) { this.patchR({ err: dup[0][0] + ' is listed twice. Add the amounts together on one line, or delete one.' }); return; }
     const num = (v) => { const n = parseInt(String(v || '').replace(/[^\d]/g, ''), 10); return n > 0 && n < 5000 ? n : null; };
-    const F = this.state.food; const id = R.id || 'my' + Date.now().toString(36);
-    const rec = { id: id, kind: R.kind, name: name.slice(0, 80), serves: R.serves, cal: num(R.cal), protein: num(R.protein), link: /^https?:\/\//i.test(R.link.trim()) ? R.link.trim() : (R.link.trim() ? 'https://' + R.link.trim() : ''), steps: R.steps, text: R.text, ing: ing };
+    const link = /^https?:\/\//i.test(R.link.trim()) ? R.link.trim() : (R.link.trim() ? 'https://' + R.link.trim() : '');
+    const F = this.state.food; const g = Object.assign({}, this.state.fGroups);
+    if (R.book) { // a cookbook recipe: keep the change on the phone, over the book's amounts
+      const edits = Object.assign({}, F.edits); edits[R.id] = { name: name.slice(0, 80), serves: R.serves, cal: num(R.cal), protein: num(R.protein), link: link, steps: R.steps, ing: ing };
+      syncEdits(edits); this.patchFood({ edits: edits }, true); this.setState({ rAdd: null, fOpen: R.id }); return;
+    }
+    const id = R.id || 'my' + Date.now().toString(36);
+    const rec = { id: id, kind: R.kind, name: name.slice(0, 80), serves: R.serves, cal: num(R.cal), protein: num(R.protein), link: link, steps: R.steps, ing: ing };
     const old = (F.mine || []).filter((x) => x.id === id)[0]; const mine = (F.mine || []).filter((x) => x.id !== id).concat([rec]);
     const p = { mine: mine };
     if (old && old.kind !== rec.kind) { if (old.kind === 'prep') p.prep = F.prep.filter((x) => x.id !== id); else { const d = (F.dinner || []).filter((x) => x !== id); p.dinner = d.length ? d : null; } }
-    syncMine(mine);
-    const g = Object.assign({}, this.state.fGroups); g[(rec.kind === 'prep' ? 'p:' : 'd:') + 'My recipes'] = true;
+    syncMine(mine); g[(rec.kind === 'prep' ? 'p:' : 'd:') + 'My recipes'] = true;
     this.patchFood(p, true); this.setState({ rAdd: null, fView: rec.kind === 'prep' ? 'prep' : 'dinners', fOpen: id, fGroups: g, fSearch: '' });
   }
+  resetRecipe() { const R = this.state.rAdd; if (!R || !R.book) return; if (!R.delAsk) { this.patchR({ delAsk: true }); return; }
+    const edits = Object.assign({}, this.state.food.edits); delete edits[R.id]; syncEdits(edits); this.patchFood({ edits: edits }, true); this.setState({ rAdd: null, fOpen: R.id }); }
   deleteRecipe() {
-    const R = this.state.rAdd; if (!R || !R.id) return; if (!R.delAsk) { this.patchR({ delAsk: true }); return; }
+    const R = this.state.rAdd; if (!R || !R.id || R.book) return; if (!R.delAsk) { this.patchR({ delAsk: true }); return; }
     const F = this.state.food; const id = R.id; const mine = (F.mine || []).filter((x) => x.id !== id); syncMine(mine);
     const fav = Object.assign({}, F.fav); delete fav[id]; const d = (F.dinner || []).filter((x) => x !== id);
     this.patchFood({ mine: mine, fav: fav, prep: F.prep.filter((x) => x.id !== id), dinner: d.length ? d : null }, true); this.setState({ rAdd: null, fOpen: null });
@@ -2352,7 +2412,7 @@ class Component extends DCLogic {
         fav: fav, favStr: fav ? 'true' : 'false', favIcon: fav ? '★' : '☆', favStyle: fav ? 'color: #FFD60A' : 'color: #8E8E93', toggleFav: () => this.toggleFav(r.id), favAria: (fav ? 'Unfavorite ' : 'Favorite ') + r.name,
         open: op, openStr: op ? 'true' : 'false', info: () => this.setState({ fOpen: this.state.fOpen === r.id ? null : r.id }), infoAria: (op ? 'Hide details: ' : 'Show ingredients: ') + r.name,
         how: r.mine ? '' : 'Cook from the book: ' + (isD ? 'The Original Stealth Health Cookbook' : 'Stealth Health Slow Cooker Cookbook') + ', p. ' + r.page + '.', hasHow: !r.mine,
-        mine: !!r.mine, steps: r.steps || '', hasSteps: !!(r.mine && r.steps), link: r.link || '', hasLink: !!r.link, edit: () => this.editRecipe(r.id), editAria: 'Edit ' + r.name,
+        canEdit: true, steps: r.steps || '', hasSteps: !!r.steps, link: r.link || '', hasLink: !!r.link, edit: () => this.editRecipe(r.id), editAria: 'Edit ' + r.name,
         scaleTxt: isD ? 'Amounts for ' + (F.people === 1 ? '1 person' : F.people + ' people') + ' (recipe serves ' + r.serves + ')' : 'Amounts for ' + prepN + ' portions (recipe makes ' + r.serves + ')',
         // scaled like the grocery list: dinners by people ÷ serves, prep by portions ÷ what the recipe makes
         hidden: !!F.hidden[r.id], notHidden: !F.hidden[r.id] && !r.mine, hide: () => this.hideRecipe(r.id, true), unhide: () => this.hideRecipe(r.id, false), hideAria: 'Remove ' + r.name + ' from my list', unhideAria: 'Bring back ' + r.name,
@@ -2371,19 +2431,30 @@ class Component extends DCLogic {
     fv.listHead = toBuy + ' to buy · ' + got + ' in the cart' + (fv.haveRows.length ? ' · ' + fv.haveRows.length + ' you have' : '');
 
     fv.addRecipe = () => this.openRecipe(isD ? 'dinner' : 'prep');
-    // Add / edit my recipe sheet
+    // Add / edit recipe sheet: editable ingredient rows, a paste box and photo reading
     const R = s.rAdd; let ra = { open: false };
-    if (R) { const P = parseRecipeText(R.text); const segR = (k) => ({ str: R.kind === k ? 'true' : 'false', style: R.kind === k ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.patchR({ kind: k }) });
-      const items = P.rows.filter((x) => x.ing); const skipped = P.rows.filter((x) => !x.ing && x.note === 'skipped (no amount)');
-      ra = { open: true, title: R.id ? 'Edit Recipe' : 'Add a Recipe', isEdit: !!R.id, name: R.name, onName: (ev) => this.patchR({ name: ev.target.value }), namePh: P.meta.title || 'Recipe name',
+    if (R) { const segR = (k) => ({ str: R.kind === k ? 'true' : 'false', style: R.kind === k ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.patchR({ kind: k }) });
+      const pasteN = (R.paste || '').trim() ? parseRecipeText(R.paste).rows.filter((x) => x.ing).length : 0;
+      ra = { open: true, title: R.book ? 'Edit Recipe' : R.id ? 'Edit My Recipe' : 'Add a Recipe', isEdit: !!R.id, isMine: !R.book, isBook: R.book, canKind: !R.book,
+        bookNote: R.book ? 'From the cookbook (p. ' + R.page + '). Your changes are saved on your phone' + (R.edited ? '; Reset brings back the book’s amounts.' : '.') : '',
+        name: R.name, onName: (ev) => this.patchR({ name: ev.target.value }), namePh: R.nameGuess || 'Recipe name',
         segPrep: segR('prep'), segDin: segR('dinner'), serves: R.serves + (R.serves === 1 ? ' serving' : ' servings'), servesLbl: R.kind === 'prep' ? 'Recipe makes' : 'Recipe serves',
         less: () => this.patchR({ serves: Math.max(1, R.serves - 1), servesSet: true }), more: () => this.patchR({ serves: Math.min(20, R.serves + 1), servesSet: true }),
         cal: R.cal, onCal: (ev) => this.patchR({ cal: ev.target.value, calSet: true }), protein: R.protein, onProtein: (ev) => this.patchR({ protein: ev.target.value, protSet: true }),
-        link: R.link, onLink: (ev) => this.patchR({ link: ev.target.value }), text: R.text, onText: (ev) => this.onRecipeText(ev.target.value), steps: R.steps, onSteps: (ev) => this.patchR({ steps: ev.target.value }),
+        link: R.link, onLink: (ev) => this.patchR({ link: ev.target.value }), steps: R.steps, onSteps: (ev) => this.patchR({ steps: ev.target.value }),
+        paste: R.paste || '', onPaste: (ev) => this.onRecipeText(ev.target.value), pasteBtn: pasteN ? 'Add ' + pasteN + (pasteN === 1 ? ' ingredient' : ' ingredients') + ' to the list' : 'Add to the list', canPaste: pasteN > 0,
+        addPaste: () => this.addLines(this.state.rAdd.paste),
         onPhoto: (ev) => this.onRecipePhoto(ev), reading: !!R.reading, notReading: !R.reading, status: R.status, pct: R.pct, err: R.err, hasErr: !!R.err,
-        rows: items.map((x) => ({ name: x.ing[0], amt: x.ing[2] ? fmtAmt(x.ing[1], x.ing[2]) : 'to taste', aisle: x.ing[3] })), hasRows: items.length > 0, noRows: items.length === 0,
-        rowHead: items.length + (items.length === 1 ? ' ingredient' : ' ingredients') + ' for the whole recipe', skipTxt: skipped.length ? 'Not counted (no amount): ' + skipped.map((x) => x.raw.trim()).slice(0, 4).join(' · ') + (skipped.length > 4 ? '…' : '') : '', hasSkip: skipped.length > 0,
-        save: () => this.saveRecipe(), cancel: () => this.setState({ rAdd: null }), del: () => this.deleteRecipe(), delLabel: R.delAsk ? 'Tap again to delete' : 'Delete recipe' }; }
+        rowHead: R.rows.length ? R.rows.length + (R.rows.length === 1 ? ' ingredient' : ' ingredients') + ' · amounts for the whole recipe' : 'No ingredients yet',
+        rows: R.rows.map((x) => ({ k: x.k, name: x.name, amt: x.amt, unit: x.unit, aisle: x.aisle, idN: 'rn' + x.k, idA: 'ra' + x.k, idU: 'ru' + x.k, idI: 'ri' + x.k,
+          nameAria: 'Ingredient name', amtAria: 'Amount of ' + (x.name || 'ingredient'), unitAria: 'Unit for ' + (x.name || 'ingredient'), aisleAria: 'Aisle for ' + (x.name || 'ingredient'), delAria: 'Delete ' + (x.name || 'ingredient'),
+          onName: (ev) => this.setRow(x.k, 'name', ev.target.value), onAmt: (ev) => this.setRow(x.k, 'amt', ev.target.value), onUnit: (ev) => this.setRow(x.k, 'unit', ev.target.value), onAisle: (ev) => this.setRow(x.k, 'aisle', ev.target.value),
+          del: () => this.delRow(x.k), units: ROW_UNITS.map((u) => ({ v: u[0], label: u[1], sel: u[0] === x.unit })), aisles: AISLES.map((a) => ({ v: a, label: a, sel: a === x.aisle })),
+          amtStyle: x.unit ? '' : 'opacity: 0.4' })),
+        hasRows: R.rows.length > 0, addRow: () => this.addRow(),
+        save: () => this.saveRecipe(), cancel: () => this.setState({ rAdd: null }),
+        del: () => this.deleteRecipe(), delLabel: R.delAsk ? 'Tap again to delete' : 'Delete recipe', canDel: !!R.id && !R.book,
+        reset: () => this.resetRecipe(), resetLabel: R.delAsk ? 'Tap again to reset' : 'Reset to the book’s amounts', canReset: !!R.book && !!R.edited }; }
     const on = '#409CFF', off2 = '#8E8E93';
     return {
       show: { summary: s.tab === 'summary', input: s.tab === 'input', planner: s.tab === 'planner', workout: s.tab === 'workout', food: s.tab === 'food', history: s.tab === 'history', settings: s.tab === 'settings' },

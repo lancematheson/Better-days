@@ -1022,7 +1022,7 @@
                   <sc-if value="{{b.hasHow}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span></sc-if>
                   <sc-if value="{{b.hasSteps}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #98989F; padding-top: 8px">How to make it</span><span style="font-size: 14px; color: #E5E5EA; line-height: 1.45; white-space: pre-wrap">{{b.steps}}</span></sc-if>
                   <sc-if value="{{b.hasLink}}" hint-placeholder-val="{{false}}"><a href="{{b.link}}" target="_blank" rel="noopener" style="font-size: 14px; font-weight: 600; color: #409CFF; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center">Open recipe website ›</a></sc-if>
-                  <sc-if value="{{b.mine}}" hint-placeholder-val="{{false}}"><button onClick="{{b.edit}}" aria-label="{{b.editAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Edit recipe</button></sc-if>
+                  <sc-if value="{{b.canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{b.edit}}" aria-label="{{b.editAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Edit recipe</button></sc-if>
                   <sc-if value="{{b.notHidden}}" hint-placeholder-val="{{true}}"><button onClick="{{b.hide}}" aria-label="{{b.hideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #FF6961; font-size: 14px; font-weight: 600">Remove from my list</button></sc-if>
                   <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unhide}}" aria-label="{{b.unhideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Bring back to my list</button></sc-if>
                 </div>
@@ -1111,7 +1111,7 @@
                   <sc-if value="{{b.hasHow}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: #FFD60A; padding-top: 4px; line-height: 1.4">{{b.how}}</span></sc-if>
                   <sc-if value="{{b.hasSteps}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #98989F; padding-top: 8px">How to make it</span><span style="font-size: 14px; color: #E5E5EA; line-height: 1.45; white-space: pre-wrap">{{b.steps}}</span></sc-if>
                   <sc-if value="{{b.hasLink}}" hint-placeholder-val="{{false}}"><a href="{{b.link}}" target="_blank" rel="noopener" style="font-size: 14px; font-weight: 600; color: #409CFF; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center">Open recipe website ›</a></sc-if>
-                  <sc-if value="{{b.mine}}" hint-placeholder-val="{{false}}"><button onClick="{{b.edit}}" aria-label="{{b.editAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Edit recipe</button></sc-if>
+                  <sc-if value="{{b.canEdit}}" hint-placeholder-val="{{true}}"><button onClick="{{b.edit}}" aria-label="{{b.editAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Edit recipe</button></sc-if>
                   <sc-if value="{{b.notHidden}}" hint-placeholder-val="{{true}}"><button onClick="{{b.hide}}" aria-label="{{b.hideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #FF6961; font-size: 14px; font-weight: 600">Remove from my list</button></sc-if>
                   <sc-if value="{{b.hidden}}" hint-placeholder-val="{{false}}"><button onClick="{{b.unhide}}" aria-label="{{b.unhideAria}}" style="align-self: flex-start; min-height: 40px; padding: 0; background: transparent; border: none; color: #409CFF; font-size: 14px; font-weight: 600">Bring back to my list</button></sc-if>
                 </div>
@@ -1366,6 +1366,7 @@
       </div>
       <div style="flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; padding: 4px 0 calc(20px + env(safe-area-inset-bottom))">
         <sc-if value="{{ra.hasErr}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size: 14px; color: #FF6961; line-height: 1.4">{{ra.err}}</span></sc-if>
+        <sc-if value="{{ra.isBook}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #FFD60A; line-height: 1.4">{{ra.bookNote}}</span></sc-if>
         <sc-if value="{{ra.notReading}}" hint-placeholder-val="{{true}}">
           <label for="recipephoto" style="min-height: 50px; border-radius: 14px; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Read from photo or screenshot</label>
         </sc-if>
@@ -1377,13 +1378,13 @@
             <span style="font-size: 12px; color: #98989F; text-align: center">Reading happens on your phone. The photo isn't saved or sent anywhere.</span>
           </div>
         </sc-if>
-        <span style="font-size: 13px; color: #98989F; line-height: 1.4">From a website: paste the link below, then copy the ingredient list from the page and paste it in Ingredients. You can pick several screenshots at once for a long recipe.</span>
+        <span style="font-size: 13px; color: #98989F; line-height: 1.4">From a website: paste the link below, then copy the ingredient list from the page into Paste ingredients. You can pick several screenshots at once for a long recipe. Then check each amount.</span>
         <label for="rname" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Name</label>
         <input id="rname" type="text" value="{{ra.name}}" onChange="{{ra.onName}}" placeholder="{{ra.namePh}}" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #2C2C2E; border-radius: 12px; padding: 3px" role="group" aria-label="Meal prep or dinner">
+        <sc-if value="{{ra.canKind}}" hint-placeholder-val="{{true}}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #2C2C2E; border-radius: 12px; padding: 3px" role="group" aria-label="Meal prep or dinner">
           <button onClick="{{ra.segPrep.go}}" aria-pressed="{{ra.segPrep.str}}" style="min-height: 40px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; {{ra.segPrep.style}}">Meal prep (lunch)</button>
           <button onClick="{{ra.segDin.go}}" aria-pressed="{{ra.segDin.str}}" style="min-height: 40px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; {{ra.segDin.style}}">Dinner</button>
-        </div>
+        </div></sc-if>
         <div style="display: flex; align-items: center; gap: 10px">
           <span style="flex: 1; font-size: 16px">{{ra.servesLbl}}</span>
           <button onClick="{{ra.less}}" aria-label="Fewer servings" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #2C2C2E; color: #409CFF; font-size: 22px; font-weight: 700">−</button>
@@ -1396,22 +1397,38 @@
         </div>
         <label for="rlink" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Website (optional)</label>
         <input id="rlink" type="url" value="{{ra.link}}" onChange="{{ra.onLink}}" placeholder="https://…" autocomplete="off" autocapitalize="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
-        <label for="rtext" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Ingredients, one per line</label>
-        <textarea id="rtext" value="{{ra.text}}" onChange="{{ra.onText}}" placeholder="1 lb ground beef&#10;2 tbsp olive oil&#10;1 onion, diced&#10;Salt and pepper to taste" style="min-height: 160px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 10px 12px; font-size: 16px; resize: none"></textarea>
-        <div style="background: #2C2C2E; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px">
-          <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #30D158">How the grocery list reads it</span>
-          <sc-if value="{{ra.noRows}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #98989F">Ingredients show here as you add them.</span></sc-if>
-          <sc-if value="{{ra.hasRows}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; color: #98989F">{{ra.rowHead}}</span></sc-if>
-          <sc-for list="{{ra.rows}}" as="i" hint-placeholder-count="4">
-            <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="color: #E5E5EA; min-width: 0">{{i.name}} <span style="color: #8E8E93; font-size: 12px">· {{i.aisle}}</span></span><span style="color: #98989F; text-align: right; flex: none">{{i.amt}}</span></div>
-          </sc-for>
-          <sc-if value="{{ra.hasSkip}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #FF9F0A; line-height: 1.4">{{ra.skipTxt}}</span></sc-if>
-          <span style="font-size: 12px; color: #8E8E93; line-height: 1.4">Wrong? Fix the line above. Write amounts first, like “2 cups rice” or “8 oz cheddar”.</span>
-        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Ingredients</span><span style="font-size: 12px; color: #98989F; text-align: right">{{ra.rowHead}}</span></div>
+        <sc-for list="{{ra.rows}}" as="r" hint-placeholder-count="3">
+          <div style="background: #2C2C2E; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; gap: 6px; align-items: center">
+              <label for="{{r.idN}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.nameAria}}</label>
+              <input id="{{r.idN}}" type="text" value="{{r.name}}" onChange="{{r.onName}}" placeholder="Ingredient" autocomplete="off" style="flex: 1; min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px">
+              <button onClick="{{r.del}}" aria-label="{{r.delAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: transparent; color: #FF6961; font-size: 20px; flex: none">✕</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 0.75fr 0.95fr 1.6fr; gap: 6px">
+              <label for="{{r.idA}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.amtAria}}</label>
+              <input id="{{r.idA}}" type="text" inputmode="text" value="{{r.amt}}" onChange="{{r.onAmt}}" placeholder="Amt" autocomplete="off" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px; {{r.amtStyle}}">
+              <label for="{{r.idU}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.unitAria}}</label>
+              <select id="{{r.idU}}" value="{{r.unit}}" onChange="{{r.onUnit}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 6px; font-size: 16px">
+                <sc-for list="{{r.units}}" as="u" hint-placeholder-count="3"><option value="{{u.v}}" selected="{{u.sel}}">{{u.label}}</option></sc-for>
+              </select>
+              <label for="{{r.idI}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.aisleAria}}</label>
+              <select id="{{r.idI}}" value="{{r.aisle}}" onChange="{{r.onAisle}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #C7C7CC; padding: 0 6px; font-size: 16px">
+                <sc-for list="{{r.aisles}}" as="a" hint-placeholder-count="3"><option value="{{a.v}}" selected="{{a.sel}}">{{a.label}}</option></sc-for>
+              </select>
+            </div>
+          </div>
+        </sc-for>
+        <button onClick="{{ra.addRow}}" style="min-height: 44px; border-radius: 12px; border: 1px dashed #48484A; background: transparent; color: #409CFF; font-size: 16px; font-weight: 700">＋ Add ingredient</button>
+        <span style="font-size: 12px; color: #8E8E93; line-height: 1.4">Amounts are for the whole recipe. Amounts like 1/2, 1 1/2 or 0.5 all work. Pick “to taste” for things the recipe doesn’t measure.</span>
+        <label for="rtext" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F; padding-top: 6px">Paste ingredients</label>
+        <textarea id="rtext" value="{{ra.paste}}" onChange="{{ra.onPaste}}" placeholder="Paste a list from a website, one per line:&#10;1 lb ground beef&#10;2 tbsp olive oil&#10;Salt and pepper to taste" style="min-height: 110px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 10px 12px; font-size: 16px; resize: none"></textarea>
+        <sc-if value="{{ra.canPaste}}" hint-placeholder-val="{{false}}"><button onClick="{{ra.addPaste}}" style="min-height: 44px; border-radius: 12px; border: none; background: #30D158; color: #000000; font-size: 16px; font-weight: 700">{{ra.pasteBtn}}</button></sc-if>
         <label for="rsteps" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">How to make it (optional)</label>
         <textarea id="rsteps" value="{{ra.steps}}" onChange="{{ra.onSteps}}" placeholder="Steps, kept only on your phone" style="min-height: 120px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 10px 12px; font-size: 16px; resize: none"></textarea>
         <button onClick="{{ra.save}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">Save Recipe</button>
-        <sc-if value="{{ra.isEdit}}" hint-placeholder-val="{{false}}"><button onClick="{{ra.del}}" style="min-height: 44px; border-radius: 14px; border: none; background: transparent; color: #FF6961; font-size: 16px; font-weight: 600">{{ra.delLabel}}</button></sc-if>
+        <sc-if value="{{ra.canDel}}" hint-placeholder-val="{{false}}"><button onClick="{{ra.del}}" style="min-height: 44px; border-radius: 14px; border: none; background: transparent; color: #FF6961; font-size: 16px; font-weight: 600">{{ra.delLabel}}</button></sc-if>
+        <sc-if value="{{ra.canReset}}" hint-placeholder-val="{{false}}"><button onClick="{{ra.reset}}" style="min-height: 44px; border-radius: 14px; border: none; background: transparent; color: #FF9F0A; font-size: 16px; font-weight: 600">{{ra.resetLabel}}</button></sc-if>
       </div>
     </div>
   </div>

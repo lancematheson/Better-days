@@ -275,25 +275,33 @@ from Summary) and Notes moved into Planner.
      tests and the preview's sample week.), green "Uses what you have: …" (from remembered I-have-it items), and "Open recipe ›" when there's a link.
    - **My recipes** (Lance, Nov 2026: "in the future I would continue to add other recipes… screenshots or websites
      or a picture"): **＋ Add a recipe** (above the search on Prep and Dinners) opens a sheet: **Read from photo or
-     screenshot** (one or several images; read on the phone by the same text reader as Scan; the text before an
-     "Ingredients" line fills the name, servings, calories and protein, the lines after "Instructions/Directions/Method"
-     go to the steps box), Name, Meal prep (lunch) | Dinner (Lance chooses each time), Recipe serves/makes − N + (1–20),
-     calories and protein per serving (optional), Website (optional; the app can't open other sites itself, so for a
-     website Lance pastes the link and copies the ingredient list into Ingredients), **Ingredients, one per line**, a
-     live **How the grocery list reads it** list (name · aisle · amount for the whole recipe; lines with no amount that
-     aren't "to taste" are listed as not counted), and **How to make it** (optional steps, kept only on the phone).
-     Pasted text also fills servings, calories and protein unless Lance set them. Reading (`parseRecipeText`):
-     amounts first ("1 1/2", "½", "2-3" = 3, "112g (4 oz)" uses the bracket), units (cups, Tbsp, tsp, oz, lb incl. the
-     photo misread "Ib", g, kg, ml, cans, cloves, slices, packets, bunches, pinch/dash = to taste), "1 tsp each: a, b",
-     "Salt and pepper to taste", "Juice of 1 lemon"; each line is matched to the cookbooks' item names (its last word
-     must match, then most words in common, ignoring words like boneless/low-sodium/shredded) so it joins the same
-     grocery line and store pack, and converted to that item's unit (lb/g → oz; cups → oz for cheese ~4 oz, yogurt or
-     cottage cheese 8 oz, greens 1 oz; 1 cup dry rice for every 3 cups cooked; green onions → 1 bunch). Unknown items
-     get a guessed aisle. Saved in `food.mine` (in `dayscore.v1`) and added to the books at load (`syncMine`); they show
-     in a **My recipes** group at the top of the directory (newest first; not in the meat groups), "My recipe" in the
-     sub-line, and work like book recipes (scaled details, grocery list, packs, suggestions, favorites). Their details
-     show How to make it, **Open recipe website ›** and **Edit recipe** (same sheet; switching Dinner ↔ Meal prep
-     unpicks it; **Delete recipe** asks for a second tap).
+     screenshot** (one or several images; read on the phone by the same text reader as Scan; text before an
+     "Ingredients" line fills the name, servings, calories and protein; lines after "Instructions/Directions/Method" go
+     to the steps box; the ingredient lines become rows), Name, Meal prep (lunch) | Dinner (Lance chooses each time),
+     Recipe serves/makes − N + (1–20), calories and protein per serving (optional), Website (optional; the app can't
+     open other sites, so for a website Lance pastes the link and copies the ingredient list into Paste ingredients).
+   - **Editing every ingredient** (Lance, Dec 2026: "edit the recipes' quantities… so they are all correct"): the
+     sheet's **Ingredients** list has one row per ingredient: name, amount (1/2, 1 1/2, ½, 0.5 all work), unit (oz, lb,
+     cup, Tbsp, tsp, g, ml, each, clove, slice, can, bunch, packet, box, bag, stalk, sprig, to taste) and aisle, with ✕
+     to delete and **＋ Add ingredient** (a new row's aisle is guessed from its name until Lance picks one). Amounts are
+     for the whole recipe. **Paste ingredients** takes a website's list (one per line); **Add N ingredients to the list**
+     turns the lines into rows (anything left in the box is added on Save). Rows show stored amounts in friendly units
+     (under 1 Tbsp as tsp, whole quarter-cups of spoons as cups) and are saved in shopping units (lb → oz, tsp → ⅓ Tbsp,
+     g → oz or Tbsp for pantry, ml → cups or Tbsp for pantry). The same ingredient twice is caught ("listed twice").
+     Reading lines (`parseRecipeText`): amounts first ("1 1/2", "½", "2-3" = 3, "112g (4 oz)" uses the bracket), units
+     incl. the photo misread "Ib", "1 tsp each: a, b", "Salt and pepper to taste", "Juice of 1 lemon"; each line is
+     matched to the cookbooks' item names (last word must match, then most words in common, ignoring words like
+     boneless/low-sodium/shredded) so it joins the same grocery line and store pack, and converted to that item's unit
+     (cups → oz for cheese ~4 oz, yogurt or cottage cheese 8 oz, greens 1 oz; 3 cups cooked rice = 1 cup dry; green
+     onions → 1 bunch). How to make it (optional steps, kept only on the phone).
+   - Saved in `food.mine` (in `dayscore.v1`) and added to the books at load (`syncMine`); they show in a **My recipes**
+     group at the top of the directory (newest first; not in the meat groups), "My recipe" in the sub-line, and work like
+     book recipes. Their details show How to make it, **Open recipe website ›** and **Edit recipe** (switching Dinner ↔
+     Meal prep unpicks it; **Delete recipe** asks for a second tap).
+   - **Cookbook recipes can be edited too** (Dec 2026): every recipe's details have **Edit recipe** (same sheet; no type
+     switch or delete). Changes (name, servings, calories, protein, website, steps, ingredients) are saved on the phone
+     in `food.edits` = { id: {…} } and replace the book's entry at load (`syncEdits`, which keeps the original); the
+     recipe shows "Edited" and its steps. **Reset to the book's amounts** (two taps) removes the change.
    - **Grocery List:** dinners × people ÷ serves + prep × portions ÷ serves, rounded up to what you'd buy (cups to the next
      ¼, whole items/cans etc. up to whole, oz to the nearest oz plus lb at 16 oz+; spoon amounts as tsp under 1 Tbsp (¼ tsp steps under 1 tsp, then ½), Tbsp
      in ½ steps under ¼ cup, then cups; cup amounts under ¼ cup also show in Tbsp; unmeasured "to taste" items "check you

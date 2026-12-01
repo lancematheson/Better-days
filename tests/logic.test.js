@@ -479,12 +479,36 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     const C = new L.Component({}); C.state.food = L.freshFood(); C.state.tab = 'food'; C.state.fView = 'dinners'; C.openRecipe('dinner');
     C.onRecipeText(T); ok(C.state.rAdd.serves === 4 && C.state.rAdd.cal === '520', 'pasted text fills servings and calories'); C.saveRecipe(); const mine = C.state.food.mine;
     ok(mine.length === 1 && mine[0].name === 'Garlic Chicken Pasta' && mine[0].kind === 'dinner' && DB.some((r) => r.id === mine[0].id && r.mine), 'saved recipe takes the title from the text and joins the dinners');
-    const vv = C.renderVals().fv; ok(vv.dir[0].name === 'My recipes' && vv.dir[0].rows[0].mine && C.state.fOpen === mine[0].id, 'shows first in "My recipes", opened');
+    const vv = C.renderVals().fv; ok(vv.dir[0].name === 'My recipes' && vv.dir[0].rows[0].canEdit && /My recipe/.test(vv.dir[0].rows[0].sub) && C.state.fOpen === mine[0].id, 'shows first in "My recipes", opened');
     C.toggleDinner(mine[0].id); ok(L.groceryList(C.state.food).some((x) => x.name === 'Penne' && x.qty === 3), 'its ingredients reach the grocery list (12 oz ÷ 4 for 1 person)');
     const back = L.migrateFood(JSON.parse(JSON.stringify(C.state.food))); ok(back.dinner && back.dinner[0] === mine[0].id && back.mine.length === 1, 'reload keeps my recipe and the pick');
     C.editRecipe(mine[0].id); C.patchR({ kind: 'prep' }); C.saveRecipe(); ok(!C.state.food.dinner && PB.some((r) => r.id === mine[0].id) && !DB.some((r) => r.id === mine[0].id), 'switching it to meal prep moves it and unpicks the dinner');
     C.editRecipe(mine[0].id); C.deleteRecipe(); ok(C.state.food.mine.length === 1, 'delete asks first'); C.deleteRecipe(); ok(C.state.food.mine.length === 0 && !PB.some((r) => r.mine), 'second tap deletes');
     C.openRecipe('dinner'); C.saveRecipe(); ok(/name/.test(C.state.rAdd.err), 'needs a name and ingredients'); L.syncMine([]); }
+  // editing each ingredient: rows, units, add / delete, and editing cookbook recipes with reset
+  { const C = new L.Component({}); C.state.food = L.freshFood(); C.state.tab = 'food'; C.state.fView = 'dinners'; C.openRecipe('dinner');
+    C.onRecipeText('2 lb chicken thighs\n1 cup rice\n1 tsp cumin'); const n = C.addLines(C.state.rAdd.paste); let R = C.state.rAdd;
+    ok(n === 3 && R.rows.length === 3 && !R.paste && R.rows[0].amt === '32' && R.rows[0].unit === 'oz' && R.rows[2].amt === '1' && R.rows[2].unit === 'tsp', 'pasted lines become editable rows (2 lb shown as 32 oz, 1 tsp as tsp)');
+    C.setRow(R.rows[0].k, 'amt', '1 1/2'); C.setRow(R.rows[0].k, 'unit', 'lb'); C.setRow(R.rows[1].k, 'amt', '3/4');
+    C.addRow(); R = C.state.rAdd; const nk = R.rows[3].k; C.setRow(nk, 'name', 'Heavy cream'); C.setRow(nk, 'amt', '200'); C.setRow(nk, 'unit', 'ml');
+    ok(C.state.rAdd.rows[3].aisle === 'Dairy & eggs', 'a new ingredient’s aisle is guessed from its name');
+    C.addRow(); C.delRow(C.state.rAdd.rows[4].k); ok(C.state.rAdd.rows.length === 4, 'delete an ingredient');
+    const vr = C.renderVals().ra; ok(vr.rows.length === 4 && vr.rows[0].units.some((u) => u.v === 'lb' && u.sel) && vr.rows[3].aisles.some((a) => a.sel && a.v === 'Dairy & eggs'), 'rows show their unit and aisle');
+    C.patchR({ name: 'Creamy thighs' }); C.saveRecipe(); const r = C.state.food.mine[0]; const gi = (nm) => r.ing.find((g) => g[0] === nm);
+    ok(gi('Chicken thighs (boneless, skinless)')[1] === 24 && gi('Rice')[1] === 0.75 && gi('Cumin')[1] === 0.333 && gi('Cumin')[2] === 'tbsp' && Math.abs(gi('Heavy cream')[1] - 0.833) < 0.001 && gi('Heavy cream')[2] === 'cup', 'saved in shopping units: 1½ lb -> 24 oz, ¾ cup, 1 tsp -> ⅓ Tbsp, 200 ml -> 0.83 cup');
+    C.editRecipe(r.id); ok(C.state.rAdd.rows.length === 4 && C.state.rAdd.rows.find((x) => x.name === 'Cumin').unit === 'tsp', 'editing my recipe loads its rows');
+    C.addRow(); const k2 = C.state.rAdd.rows[4].k; C.setRow(k2, 'name', 'Rice'); C.setRow(k2, 'amt', '1'); C.setRow(k2, 'unit', 'cup'); C.saveRecipe(); ok(/twice/.test(C.state.rAdd.err), 'the same ingredient twice is caught');
+    C.setState({ rAdd: null }); L.syncMine([]);
+    // a cookbook recipe: edit amounts, they reach the list, Reset brings the book back
+    const og = DB.find((x) => x.id === 'og65'); const before = og.ing.find((g) => g[0] === 'Red wine vinegar')[1];
+    C.editRecipe('og65'); R = C.state.rAdd; ok(R.book && !C.renderVals().ra.canKind && !C.renderVals().ra.canDel && R.rows.find((x) => x.name === 'Red wine vinegar').amt === '3' && R.rows.find((x) => x.name === 'Red wine vinegar').unit === 'tbsp', 'cookbook recipe opens with its amounts (no delete or type switch)');
+    C.setRow(R.rows.find((x) => x.name === 'Red wine vinegar').k, 'amt', '2'); C.patchR({ steps: 'Blend the chimichurri.' }); C.saveRecipe();
+    const e65 = DB.find((x) => x.id === 'og65'); ok(e65.edited && e65.ing.find((g) => g[0] === 'Red wine vinegar')[1] === 2 && e65.steps === 'Blend the chimichurri.' && C.state.food.edits.og65, 'edited amounts replace the book’s, saved in food.edits');
+    C.toggleDinner('og65'); ok(L.groceryList(C.state.food).find((x) => x.name === 'Red wine vinegar').qty === 1, 'the grocery list uses the edited amount (2 Tbsp ÷ 2 servings)');
+    ok(/Edited/.test(C.renderVals().fv.picked[0].sub), 'edited recipes are marked');
+    const back = L.migrateFood(JSON.parse(JSON.stringify(C.state.food))); ok(DB.find((x) => x.id === 'og65').ing.find((g) => g[0] === 'Red wine vinegar')[1] === 2 && back.edits.og65, 'edits survive a reload');
+    C.editRecipe('og65'); ok(C.renderVals().ra.canReset, 'Reset shows on an edited cookbook recipe'); C.resetRecipe(); C.resetRecipe();
+    ok(!C.state.food.edits.og65 && DB.find((x) => x.id === 'og65').ing.find((g) => g[0] === 'Red wine vinegar')[1] === before && !DB.find((x) => x.id === 'og65').edited, 'Reset (two taps) brings back the book’s amounts'); }
   // workouts: edit today's workout and my exercise list
   { const W = new L.Component({}); W.state.tab = 'workout'; W.state.wArea = 'Back'; W.state.wFinisher = 'bag';
     // remove Deadlift and Rack pull from future workouts: only Romanian deadlift is left for the hinge spot

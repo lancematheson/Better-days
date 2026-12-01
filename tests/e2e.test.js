@@ -104,7 +104,7 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.screenshot({ path: SHOTS + '/10c-work.png' });
   await p.getByRole('button', { name: /Pick a date/ }).click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/10e-datepick.png' });
-  await p.getByRole('button', { name: 'Next month' }).click(); await p.getByRole('button', { name: /, December 10|Thu, Dec 10/ }).first().click(); await p.waitForTimeout(150);
+  await p.getByRole('button', { name: 'Next month' }).click(); { const nm = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 10); const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; await p.getByRole('button', { name: new RegExp(MS[nm.getMonth()] + '[a-z]* 10\\b') }).first().click(); } // day 10 of next month (works in any month) await p.waitForTimeout(150);
   log('jumped to:', await p.getByRole('button', { name: /Pick a date/ }).getAttribute('aria-label'));
   await btn('History').click(); await p.waitForTimeout(150);
   await btn('Planner').click(); await p.getByRole('button', { name: 'Notes', exact: true }).first().click(); await p.waitForTimeout(150);
@@ -148,10 +148,13 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   // add my own recipe by pasting a website's ingredient list
   await p.getByRole('button', { name: /Add a recipe/ }).first().click(); await p.waitForTimeout(100);
   await p.fill('#rname', 'Test Turkey Skillet'); await p.fill('#rtext', '1 lb ground turkey\n1 cup salsa\n8 oz shredded cheddar\nSalt to taste');
-  await p.fill('#rsteps', 'Brown, stir, serve.'); await p.screenshot({ path: SHOTS + '/11e2-food-add-recipe.png' });
+  await p.getByRole('button', { name: /^Add 4 ingredients to the list/ }).click(); await p.waitForTimeout(100);
+  await p.getByLabel('Amount of Ground turkey').fill('1 1/2'); await p.getByLabel('Unit for Ground turkey').selectOption('lb'); await p.waitForTimeout(100);
+  await p.getByLabel('Amount of Ground turkey').scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOTS + '/11e2-food-add-recipe.png' });
+  await p.fill('#rsteps', 'Brown, stir, serve.');
   await p.getByRole('button', { name: 'Save Recipe' }).click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11e3-food-my-recipe.png' });
-  log('my recipe saved:', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).food.mine.map((r) => [r.name, r.kind, r.ing.length, r.steps]))), await p.getByText('How to make it').first().isVisible());
+  log('my recipe saved:', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).food.mine.map((r) => [r.name, r.kind, r.ing.length, r.steps, r.ing[0]]))), await p.getByText('How to make it').first().isVisible());
   await p.getByRole('button', { name: 'Grocery List', exact: true }).click(); await p.waitForTimeout(100);
   await p.screenshot({ path: SHOTS + '/11f-food-list.png' });
   log('food:', JSON.stringify(await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('dayscore.v1')).food; return [f.dinner, f.have, f.prep.length, document.querySelectorAll('[aria-label="Meal prep, dinners or grocery list"] button').length]; })));
