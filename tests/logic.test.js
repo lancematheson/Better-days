@@ -496,6 +496,13 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     const P = L.parseRecipeText(OCR); const got = P.rows.filter((x) => x.ing).map((x) => x.ing[0] + ' ' + x.ing[1] + ' ' + x.ing[2]);
     ok(JSON.stringify(got) === JSON.stringify(['Lean ground beef (93–96%) 16 oz', 'Garlic 3 clove', 'Brown sugar 4 tbsp', 'Soy sauce 4 tbsp', 'Sesame oil 1 tbsp', 'Fresh ginger 1 each', 'Red pepper flakes 0.333 tbsp', 'Salt 0 ', 'Black pepper 0 ', 'Green onions 1 bunch']), 'phone screenshot of a recipe site reads every amount: ' + got.join('; '));
     ok(!P.rows.some((x) => x.check), 'nothing flagged on a clean read');
+    // a second site (Dec 2026): checkboxes read as "[J", "[]", "(1"; "1 ½" as "11%", "1 lb" as "11b"; a wrapped line;
+    // a "flavor enhancers: A, or B" choice; water left off the list
+    const OCR2 = 'A. TIEN 76\n\nINGREDIENTS\n\n[1 3-4 Ib chuck roast, not recommended\nto use another cut\n\n[J 5-6 garlic cloves, minced\n\n[] 11% Ib petite potatoes\n\n(1 11b baby carrots, thick, not petite\n\n[1 1 yellow onion, sliced\n\n[] 1-1% cup beef broth\n\n[] 1 Tbsp Worcestershire sauce\n\n[J 1 Tbsp Italian seasoning\n\n[J ¥2 tsp pepper\n\n[] 1 tsp sea salt (more or less to taste)\n\n[] 2 Tbsp corn starch (optional)\n\n[J] 2 Tbsp water (optional)\n\n[1 flavor enhancers: 1/3 cup red wine, or 2\nTbsp balsamic vinegar, we like to pick\none of these each time\n\n° o';
+    const got2 = L.parseRecipeText(OCR2).rows.filter((x) => x.ing).map((x) => x.ing[0] + ' ' + x.ing[1] + ' ' + x.ing[2]);
+    ok(JSON.stringify(got2) === JSON.stringify(['Flat-cut brisket or chuck roast 64 oz', 'Garlic 6 clove', 'Petite potatoes 24 oz', 'Baby carrots 16 oz', 'Onions 1 each', 'Beef bone broth 1.5 cup', 'Worcestershire 1 tbsp', 'Italian seasoning 1 tbsp', 'Black pepper 0.167 tbsp', 'Salt 0.333 tbsp', 'Cornstarch 2 tbsp', 'Red wine 0.333 cup']),
+      'second site screenshot reads every amount: ' + got2.join('; '));
+    const big = L.parseRecipeText('4 cup soy sauce').rows[0]; ok(big.check, 'an amount that is surely misread (4 cups of soy sauce) is flagged');
     // common misreads of fractions and checkboxes
     const one = (t) => { const r = L.parseRecipeText(t).rows.find((x) => x.ing); return r ? r.ing[0] + ' ' + r.ing[1] + ' ' + r.ing[2] + (r.check ? ' CHECK' : '') : ''; };
     ok(one('Y2 cup salsa') === 'Salsa 0.5 cup' && one('% cup salsa') === 'Salsa 0.5 cup' && one('1% 1b ground beef') === 'Lean ground beef (93–96%) 24 oz' && one('34 cup salsa') === 'Salsa 0.75 cup' && one('[12 tablespoons olive oil') === 'Olive oil 2 tbsp' && one('» 1 1/2 tsp smoked paprika') === 'Smoked paprika 0.5 tbsp',

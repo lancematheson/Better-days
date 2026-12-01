@@ -308,7 +308,16 @@ from Summary) and Notes moved into Planner.
      "Scale" lines). "Crushed red pepper" / chili flakes = Red pepper flakes. A line that should have an amount but none
      was found is flagged: its row is outlined in orange ("N ingredients need an amount… Leave blank for to taste");
      typing an amount or unit clears it. Ads, prices and the "Scale ½ 1x 2x" bar are ignored, and the name is only
-     filled from a real-looking title line (not ads, menus or nutrition lines). Lance's screenshot is kept as a test.
+     filled from a real-looking title line (not ads, menus or nutrition lines). Lance's screenshots are kept as tests.
+     Second round (Dec 2026, lemonsandzest.com screenshot): checkboxes read as "[J", "[]", "[J]" or "(1 " (when no ")"
+     closes it) are dropped; "11%" / "1%" → 1½, "11b" → 1 lb, "¥2" → ½; when 3+ lines start with a bullet or checkbox, a
+     following line without one is a wrapped line (lowercase, or after a line ending in a number, comma, "or"/"and");
+     "label: 1/3 cup red wine, or 2 Tbsp balsamic…" keeps the first choice; "Scale" lines are skipped; water is never
+     listed; notes after a comma ("not recommended…", "thick, not petite", "we like…") are dropped from names; matching
+     uses the cleaned name and either side of a book name with "or" ("chuck roast" → Flat-cut brisket or chuck roast);
+     "sea salt" → Salt, "corn starch" → Cornstarch; a weight of something the books count ("1 lb baby carrots") keeps
+     its own name by weight. Amounts that are surely misread (2+ cups of a spice or sauce, 10+ cups of anything) are
+     flagged orange too.
    - Saved in `food.mine` (in `dayscore.v1`) and added to the books at load (`syncMine`); they show in a **My recipes**
      group at the top of the directory (newest first; not in the meat groups), "My recipe" in the sub-line, and work like
      book recipes. Their details show How to make it, **Open recipe website ›** and **Edit recipe** (switching Dinner ↔

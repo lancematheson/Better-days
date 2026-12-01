@@ -936,7 +936,7 @@ const RUNIT = [[/^(cups?|c\.?)$/i, 'cup'], [/^(tablespoons?|tbsps?|tbs|tbl)$/i, 
   [/^(ounces?|oz)$/i, 'oz'], [/^(pounds?|lbs?|ibs?|1bs?)$/i, 'lb'], [/^(grams?|g|gr)$/i, 'g'], [/^(kilograms?|kgs?)$/i, 'kg'], [/^(ml|milliliters?|millilitres?)$/i, 'ml'], [/^(l|liters?|litres?)$/i, 'l'],
   [/^cans?$/i, 'can'], [/^cloves?$/i, 'clove'], [/^slices?$/i, 'slice'], [/^(packets?|packages?|pkgs?|envelopes?)$/i, 'packet'], [/^(bunch|bunches)$/i, 'bunch'], [/^(heads?)$/i, 'each'],
   [/^(sprigs?)$/i, 'sprig'], [/^(stalks?|ribs?)$/i, 'stalk'], [/^(pinch|pinches|dash|dashes|splash|drizzle)$/i, 'pinch'], [/^(large|medium|small|whole|pieces?|jars?|bottles?)$/i, 'each'], [/^(bags?)$/i, 'bag'], [/^(box|boxes)$/i, 'box']];
-const PREP_WORDS = /^(chopped|diced|minced|sliced|grated|shredded|melted|softened|divided|to taste|optional|peeled|drained|rinsed|cubed|cut|for|at room|room temperature|beaten|crushed|halved|quartered|trimmed|thinly|finely|roughly|packed|cooked|uncooked|fresh|plus|or more|seeded|deveined|patted|torn|julienned|zested|juiced|warmed|cold|frozen and thawed|thawed)\b/i;
+const PREP_WORDS = /^(not |or |thick|thin |we |such as|preferably|see |about |if |use |more or less|chopped|diced|minced|sliced|grated|shredded|melted|softened|divided|to taste|optional|peeled|drained|rinsed|cubed|cut|for|at room|room temperature|beaten|crushed|halved|quartered|trimmed|thinly|finely|roughly|packed|cooked|uncooked|fresh|plus|or more|seeded|deveined|patted|torn|julienned|zested|juiced|warmed|cold|frozen and thawed|thawed)\b/i;
 const PANTRY_RE = /\b(salt|pepper(corns)?|paprika|cumin|oregano|basil leaves dried|dried|powder|seasoning|spice|flakes|cinnamon|nutmeg|thyme|rosemary|bay lea|turmeric|coriander|cayenne|curry|garam|sugar|sweetener|honey|syrup|oil|vinegar|soy sauce|tamari|aminos|worcestershire|sriracha|hot sauce|ketchup|mustard|mayo|mayonnaise|tomato paste|miso|gochujang|harissa|extract|vanilla|baking (soda|powder)|corn ?starch|flour|yeast|bouillon|stock cube|sesame seeds|fish sauce|oyster sauce|hoisin|ponzu|mirin|relish|ranch|dressing|cooking spray|red pepper flakes|chili crisp|everything bagel)\b/i;
 const AISLE_GUESS = [[/\b(broth|stock|bouillon)\b/i, 'Canned & dry'], [/\b(chicken|beef|steak|pork|turkey|bacon|sausage|ham|shrimp|salmon|tuna|cod|tilapia|fish|lamb|chorizo|prosciutto|pepperoni|meatball|brisket|ribs?)\b/i, 'Meat & seafood'],
   [/\b(milk|cheese|cheddar|mozzarella|parmesan|parmigiano|yogurt|skyr|cream|butter|eggs?|egg whites|feta|ricotta|cottage|sour cream|half and half|kefir)\b/i, 'Dairy & eggs'],
@@ -959,26 +959,28 @@ function recipeUnit(s) {
 // Every item the cookbooks already use (so a new recipe's "boneless chicken thighs" joins the same grocery line).
 const FILLER = ['low', 'sodium', 'reduced', 'fat', 'free', 'lean', 'plain', 'light', 'fresh', 'freshly', 'organic', 'large', 'small', 'medium', 'extra', 'boneless', 'skinless', 'grated', 'shredded', 'package', 'raw', 'natural', 'sharp', 'store', 'bought', 'homemade', 'good', 'quality', 'your', 'favorite', 'choice', 'cooked', 'uncooked', 'of', 'the', 'an', 'to', 'for', 'with', 'and', 'in', 'into', 'about'];
 function itemWords(n) { return foodWords(String(n).split(/ or /i)[0]).filter(function (w) { return FILLER.indexOf(w) < 0; }); }
+function itemAlts(n) { return String(n).replace(/\(.*?\)/g, ' ').split(/ or /i).map(function (p) { return foodWords(p).filter(function (w) { return FILLER.indexOf(w) < 0; }); }).filter(function (w) { return w.length; }); }
 let KNOWN = null, KNOWN_N = -1; // built once (the cookbooks don't change; my recipes aren't used for matching)
 function knownItems() {
   const n = PREP_BOOK.length + DINNER_BOOK.length - PREP_BOOK.concat(DINNER_BOOK).filter(function (r) { return r.mine; }).length;
   if (KNOWN && n === KNOWN_N) return KNOWN; KNOWN_N = n; KNOWN = buildKnown(); return KNOWN;
 }
 function buildKnown() {
-  const k = {}; PREP_BOOK.concat(DINNER_BOOK).forEach(function (r) { if (r.mine) return; r.ing.forEach(function (g) { const x = k[g[0]]; if (!x || (!x.unit && g[2])) k[g[0]] = { name: g[0], unit: g[2], aisle: g[3], w: itemWords(g[0]) }; }); });
+  const k = {}; PREP_BOOK.concat(DINNER_BOOK).forEach(function (r) { if (r.mine) return; r.ing.forEach(function (g) { const x = k[g[0]]; if (!x || (!x.unit && g[2])) k[g[0]] = { name: g[0], unit: g[2], aisle: g[3], w: itemWords(g[0]), alts: itemAlts(g[0]) }; }); });
   return Object.keys(k).map(function (n) { return k[n]; });
 }
 // The book item a line means: its last word (the thing itself: "cheese", "thighs") must be there; then the most words
 // in common, minus book words that are missing and a little for extra words on the line.
 function matchItem(name, known) {
-  const t = name.trim();
+  const t = name.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^corn ?starch$/i.test(t)) return known.filter(function (x) { return x.name === 'Cornstarch'; })[0] || null;
   if (/^(freshly )?(ground )?(black )?pepper$/i.test(t)) return known.filter(function (x) { return x.name === 'Black pepper'; })[0] || null;
   if (/crushed red pepper|red (chili|chile) flakes|chil[ie] flakes/i.test(t)) return known.filter(function (x) { return x.name === 'Red pepper flakes'; })[0] || null;
-  if (/^(kosher |sea |coarse |fine |table )?salt$/i.test(t)) return known.filter(function (x) { return x.name === 'Salt'; })[0] || null;
+  if (/^(kosher |sea |coarse |fine |table |pink himalayan )?salt\b/i.test(t) && !/salted|pepper/i.test(t)) return known.filter(function (x) { return x.name === 'Salt'; })[0] || null;
   const uw = itemWords(name); if (!uw.length) return null;
   let best = null, bs = 1.5;
-  known.forEach(function (x) { const bw = x.w; if (!bw.length || uw.indexOf(bw[bw.length - 1]) < 0) return; const hit = bw.filter(function (w) { return uw.indexOf(w) >= 0; }).length;
-    const sc = 2 * hit - (bw.length - hit) - 0.25 * (uw.length - hit); if (sc > bs + 1e-9 || (best && Math.abs(sc - bs) < 1e-9 && x.name.length < best.name.length)) { bs = sc; best = x; } });
+  known.forEach(function (x) { (x.alts || [x.w]).forEach(function (bw) { if (!bw.length || uw.indexOf(bw[bw.length - 1]) < 0) return; const hit = bw.filter(function (w) { return uw.indexOf(w) >= 0; }).length;
+    const sc = 2 * hit - (bw.length - hit) - 0.25 * (uw.length - hit); if (sc > bs + 1e-9 || (best && Math.abs(sc - bs) < 1e-9 && x.name.length < best.name.length)) { bs = sc; best = x; } }); });
   return best;
 }
 // rough cup weights for items the books buy by the ounce
@@ -993,7 +995,10 @@ function cleanName(n) {
 }
 // One ingredient -> [name, amount, unit, aisle] in the books' shopping units (unit '' with 0 = to taste).
 function recipeItem(name, q, u, known) {
-  const k = matchItem(name, known); const nm = k ? k.name : cleanName(name); if (!nm) return null;
+  if (/^(cold |warm |hot |boiling )?water\b/i.test(cleanName(name))) return null;
+  let k = matchItem(cleanName(name), known) || matchItem(name, known);
+  if (k && k.unit === 'each' && TO_OZ[u]) k = null; // "1 lb baby carrots": keep it by weight
+  const nm = k ? k.name : cleanName(name); if (!nm) return null;
   const pantry = k ? k.aisle === 'Pantry' : PANTRY_RE.test(nm) && !/\b(chicken|beef|pork|turkey)\b/i.test(nm);
   const aisle = k ? k.aisle : pantry ? 'Pantry' : (AISLE_GUESS.filter(function (a) { return a[0].test(nm); })[0] || [0, 'Canned & dry'])[1];
   const cu = k ? (k.unit || (pantry ? 'tbsp' : '')) : '';
@@ -1012,12 +1017,16 @@ function recipeItem(name, q, u, known) {
 }
 // Reads pasted or photographed recipe text: ingredient lines become items; headers, steps and notes are skipped.
 // Photo text fix-ups: bullets read as "¢", "e", "*" or "[1" (checkboxes), and fractions read as "Y2", "%", "34".
-function cleanRecipeLine(raw, letterBullets) {
-  let L = String(raw || '').replace(/[\u2044\u2215]/g, '/').replace(/\s+/g, ' ').trim();
-  L = L.replace(/^\[\s*[\]1lI|]?\s*/, ''); // a checkbox
+function cleanRecipeLine(raw, letterBullets, info) {
+  let L = String(raw || '').replace(/[\u2044\u2215]/g, '/').replace(/\s+/g, ' ').trim(); const L0 = L;
+  L = L.replace(/^\[\s*[\]1lIJj|]?\]?\s*/, ''); // a checkbox: "[]", "[1", "[J", "[J]"
+  if (/^\(\s*[1lIJj|]?\]?\s+/.test(L) && L.indexOf(')') < 0) L = L.replace(/^\(\s*[1lIJj|]?\]?\s+/, ''); // "(1 " is a checkbox too, unless it's a bracket that closes
+  L = L.replace(/^[J\]]\]?\s+(?=[\d½⅓⅔¼¾⅛¥])/, '');
   L = L.replace(/^[•●○◦▪▫■□▢☐☑✓✔*·>¢©®°«»"'|~_\-–—]+\s*/, '');
   if (/^[eoc]\s+(?=[\d½⅓⅔¼¾⅛])/.test(L) || (letterBullets && /^[eoc]\s+(?=[a-z])/.test(L))) L = L.slice(2);
-  L = L.replace(/(^|\s)[YV]2(?=\s)/g, '$1½').replace(/(^|\s)[YV][4a](?=\s)/g, '$1¼').replace(/(\d)\s?%(?=\s)/g, '$1½').replace(/(^|\s)%(?=\s)/g, '$1½')
+  if (info) info.marked = L !== L0;
+  L = L.replace(/(^|\s)11%(?=\s)/g, '$11½').replace(/(^|\s|-)1%(?=\s)/g, '$11½').replace(/(^|\s)11[bB](?=\s)/g, '$11 lb').replace(/¥2/g, '½')
+    .replace(/(^|\s)[YV]2(?=\s)/g, '$1½').replace(/(^|\s)[YV][4a](?=\s)/g, '$1¼').replace(/(\d)\s?%(?=\s)/g, '$1½').replace(/(^|\s)%(?=\s)/g, '$1½')
     .replace(/(\d|½|¼|¾)\s*[1I]b(s?)\b/g, '$1 lb$2');
   // "34 cup" / "14 tsp" are ¾ and ¼ read without the slash
   L = L.replace(/^(12|14|34|13|23)(?=\s*(cups?|tbsps?|tablespoons?|tsps?|teaspoons?)\b)/i, function (m) { return { '12': '½', '14': '¼', '34': '¾', '13': '⅓', '23': '⅔' }[m]; });
@@ -1025,13 +1034,15 @@ function cleanRecipeLine(raw, letterBullets) {
 }
 function joinRecipeLines(lines) {
   const letter = lines.filter(function (l) { return /^\s*[eoc¢•*]\s+[\d½⅓⅔¼¾⅛]/.test(l); }).length >= 2; const out = [];
+  const marks = lines.filter(function (l) { const i = {}; cleanRecipeLine(l, letter, i); return i.marked; }).length;
   lines.forEach(function (raw) {
-    const L = cleanRecipeLine(raw, letter); if (!L) { out.push({ raw: raw, L: '' }); return; }
+    const info = {}; const L = cleanRecipeLine(raw, letter, info); if (!L) { out.push({ raw: raw, L: '' }); return; }
     const prev = out.length ? out[out.length - 1] : null; const P = prev && prev.L;
     const open = P && (P.match(/\(/g) || []).length > (P.match(/\)/g) || []).length;
     // a long line the website wrapped onto the next line: join it back
     const qtyFirst = /^[\d½⅓⅔¼¾⅛]/.test(L);
-    if (P && !/:$|^\W*(ingredients|scale)\b/i.test(P) && P.length < 200 && ((open && !qtyFirst) || /^\(/.test(L) || (/(\b(if|or|and|of|for|with|to|the|a|plus|into|use)|[,\-–])$/i.test(P) && !qtyFirst))) { prev.L = P + ' ' + L; prev.raw += ' ' + raw.trim(); return; }
+    const bulletless = marks >= 3 && !info.marked && !qtyFirst && (/^[a-z]/.test(L) || /(\d|,|\bor|\band)$/i.test(P || '')); // the list marks each ingredient, this line has no mark
+    if (P && !/:$|^\W*(ingredients|scale)\b/i.test(P) && P.length < 200 && ((open && !qtyFirst) || /^\(/.test(L) || bulletless || (/(\b(if|or|and|of|for|with|to|the|a|plus|into|use)|[,\-–])$/i.test(P) && !qtyFirst))) { prev.L = P + ' ' + L; prev.raw += ' ' + raw.trim(); return; }
     out.push({ raw: raw, L: L });
   });
   return out;
@@ -1058,6 +1069,8 @@ function parseRecipeText(text) {
       if (!meta.title && !out.length && hdr < 0 && titleLike(L) && !/^ingredients\b/i.test(L)) meta.title = L;
       return;
     }
+    if (/^\W*scale\b/i.test(L)) return;
+    L = L.replace(/^[a-z][a-z ]{2,30}:\s+(?=[\d½⅓⅔¼¾⅛])/i, ''); // "flavor enhancers: 1/3 cup red wine…" -> the first choice
     // "112g (4 oz) chicken" -> use the amount in brackets
     let q = null, u = null, rest = L;
     const gp = L.match(/^~?(\d+(?:\.\d+)?)\s*(g|ml)\s*\(([^)]*)\)\s*(.*)$/i);
@@ -1072,7 +1085,9 @@ function parseRecipeText(text) {
       if (!meta.title && !out.length && hdr < 0 && titleLike(L)) meta.title = L; else out.push({ raw: raw, ing: null, note: 'skipped (no amount)' }); return; }
     const tasteish = /\b(to taste|season|garnish|optional|as needed|for serving|for topping|pinch|dash|splash|drizzle|sprinkle)\b/i.test(rest);
     const it = recipeItem(rest, q, u, known); if (it && /\bcooked\b/i.test(rest) && /rice$/i.test(it[0]) && it[2] === 'cup') it[1] = Math.round(it[1] / 3 * 1000) / 1000; // the books buy rice dry: 1 cup dry makes about 3 cooked
-    add(raw, it, q == null && !tasteish && it && !it[1]); // no amount found on a line that should have one: Lance checks it
+    // no amount found on a line that should have one, or an amount that's surely misread (2+ cups of a spice or sauce,
+    // 10+ cups of anything): Lance checks it
+    add(raw, it, (q == null && !tasteish && it && !it[1]) || (it && ((it[3] === 'Pantry' && it[2] === 'tbsp' && it[1] >= 32) || (it[2] === 'cup' && it[1] >= 10))));
   });
   return { rows: out, meta: meta };
 }
