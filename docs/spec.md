@@ -253,7 +253,9 @@ from Summary) and Notes moved into Planner.
      amount (stored in tbsp: tsp ÷ 3, cups × 16, grams-only ÷ 15; "1 tsp each: a, b" gives each one 1 tsp; packets, bay
      leaves and sprigs as counts), salt and pepper included when measured; only "to taste" items have no amount; water
      left out. Amounts in ml are converted to cups (p. 77's "240ml (1 cup) 1% milk" was missed until Dec
-     2026). A "splash" or "as needed" of milk (pp. 25, 38, 87) is bought as 2 Tbsp. Similar names are merged (e.g. any 0% Greek yogurt or skyr,
+     2026). A "splash" or "as needed" of milk (pp. 25, 38, 87) is bought as 2 Tbsp. A "dash" of soy sauce (meal prep p. 83, dinner p. 42) = ½ tsp;
+     a "splash" of Worcestershire (dinners pp. 30, 48, 103) = 1 tsp; cornstarch for the p. 94 tenders' dipping station = 5 Tbsp
+     (the book's note: about 3 g sticks to each of ~12 tenders, plus extra on the plate). Similar names are merged (e.g. any 0% Greek yogurt or skyr,
      any Parmigiano). (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
    - **Dinners:** from **The Original Stealth Health Cookbook** (Tom Walsh), sent by Lance (Nov 2026; the 14 dinners

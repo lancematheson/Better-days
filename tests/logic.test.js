@@ -454,6 +454,8 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   { const mk = (B, pg, n) => (B.find((r) => r.page === pg).ing.find((g) => g[0] === n) || []);
     ok(mk(PB, 77, 'Milk (1% or fat-free)')[1] === 1 && mk(PB, 77, 'Milk (1% or fat-free)')[2] === 'cup', 'p. 77 meal prep: 240 ml milk = 1 cup');
     ok([25, 38, 87].every((pg) => mk(PB, pg, 'Milk (1% or fat-free)')[1] === 0.125) && [9, 20, 31].every((pg) => mk(DB, pg, 'Egg whites (carton)')[1] === 0.25) && mk(DB, 94, 'Egg whites (carton)')[1] === 0.5, 'a splash of milk = 2 Tbsp; egg whites for dipping: ¼ cup (½ cup for 24 oz of tenders)'); }
+  { const mk = (B, pg, n) => (B.find((r) => r.page === pg).ing.find((g) => g[0] === n) || []);
+    ok([30, 48, 103].every((pg) => mk(DB, pg, 'Worcestershire')[1] === 0.333) && mk(DB, 42, 'Soy sauce')[1] === 0.167 && mk(PB, 83, 'Soy sauce')[1] === 0.167 && mk(DB, 94, 'Cornstarch')[1] === 5, 'splash of Worcestershire = 1 tsp, dash of soy = ½ tsp, tenders cornstarch 5 Tbsp'); }
   const qp = PB.find((r) => r.page === 23).ing.find((x) => x[0] === 'Salt'); ok(qp && qp[1] === 1 && qp[2] === 'tbsp', 'p. 23 meal prep: 1 Tbsp salt is counted');
   { const sp = { people: 2, dinner: ['og65', 'og74'], prep: [], have: {} }; const gl = L.groceryList(sp); const salt = gl.filter((x) => x.name === 'Salt');
     // 65: 1 tsp salt for 2; 74: ¾ Tbsp for 2 (serves 2) -> 1 tsp + 2¼ tsp = 3¼ tsp -> rounds up to 1½ Tbsp
