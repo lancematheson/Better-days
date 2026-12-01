@@ -451,6 +451,9 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
   ok(L.fmtAmt(0.17, 'tbsp') === '½ tsp' && L.fmtAmt(0.33, 'tbsp') === '1 tsp' && L.fmtAmt(0.67, 'tbsp') === '2 tsp' && L.fmtAmt(1.33, 'tbsp') === '1½ Tbsp' && L.fmtAmt(3, 'tbsp') === '3 Tbsp' && L.fmtAmt(6, 'tbsp') === '½ cup' && L.fmtAmt(0.04, 'tbsp') === '¼ tsp' && L.fmtAmt(0.0625, 'cup') === '1 Tbsp' && L.fmtAmt(0.125, 'cup') === '2 Tbsp' && L.fmtAmt(0.063, 'cup') === '1 Tbsp', 'spoon amounts: tsp under 1 Tbsp, Tbsp under ¼ cup (small cup amounts too), then cups');
   { let bad = ''; for (let i = 1; i < 2000; i++) { for (const u of ['tbsp', 'cup']) { const q = i / 400; try { const t = L.fmtAmt(q, u); if (!/\d|[¼½¾]/.test(t)) bad = u + q; } catch (e) { bad = u + q + ' ' + e.message; } } }
     ok(!bad, 'every spoon/cup amount from ¼ tsp to 5 cups formats without error ' + bad); }
+  { const mk = (B, pg, n) => (B.find((r) => r.page === pg).ing.find((g) => g[0] === n) || []);
+    ok(mk(PB, 77, 'Milk (1% or fat-free)')[1] === 1 && mk(PB, 77, 'Milk (1% or fat-free)')[2] === 'cup', 'p. 77 meal prep: 240 ml milk = 1 cup');
+    ok([25, 38, 87].every((pg) => mk(PB, pg, 'Milk (1% or fat-free)')[1] === 0.125) && [9, 20, 31].every((pg) => mk(DB, pg, 'Egg whites (carton)')[1] === 0.25) && mk(DB, 94, 'Egg whites (carton)')[1] === 0.5, 'a splash of milk = 2 Tbsp; egg whites for dipping: ¼ cup (½ cup for 24 oz of tenders)'); }
   const qp = PB.find((r) => r.page === 23).ing.find((x) => x[0] === 'Salt'); ok(qp && qp[1] === 1 && qp[2] === 'tbsp', 'p. 23 meal prep: 1 Tbsp salt is counted');
   { const sp = { people: 2, dinner: ['og65', 'og74'], prep: [], have: {} }; const gl = L.groceryList(sp); const salt = gl.filter((x) => x.name === 'Salt');
     // 65: 1 tsp salt for 2; 74: ¾ Tbsp for 2 (serves 2) -> 1 tsp + 2¼ tsp = 3¼ tsp -> rounds up to 1½ Tbsp

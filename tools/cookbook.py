@@ -66,7 +66,7 @@ def parse(argv):
             else: tot+=float(part)
             ok=True
         return tot if ok else None
-    UNITS=r'(oz|lb|lbs|cups?|tbsp|tsp|packets?|cans?|slices?|cloves?|stalks?|bunch(?:es)?|bundles?|heads?|pieces?|large|medium|small|whole|sprigs?)'
+    UNITS=r'(oz|lb|lbs|ml|cups?|tbsp|tsp|packets?|cans?|slices?|cloves?|stalks?|bunch(?:es)?|bundles?|heads?|pieces?|large|medium|small|whole|sprigs?)'
     # ---- canonical grocery items: (regex on lowercased raw name, name, aisle, unit, grams per that unit (None = count), cup grams for cup->unit)
     C=[
      # pantry staples (just check you have)
@@ -324,6 +324,7 @@ def parse(argv):
                 else: q=None; u=None
             u={'lbs':'lb','cups':'cup','packets':'packet','cans':'can','slices':'slice','cloves':'clove','stalks':'stalk','bunches':'bunch','bundles':'bundle','heads':'each','pieces':'each','large':'each','medium':'each','small':'each','whole':'each','sprigs':'each','sprig':'each'}.get(u,u)
             if u=='lb': q*=16; u='oz'
+            if u=='ml': q/=240; u='cup'  # '240ml (1 cup) 1% milk' (p. 77)
             if re.search(r'\bcan of\b|\bcans? (crushed|fire|of)\b',name,re.I) and u in ('oz','each',None): u='can'; q=q if u=='each' and q else 1
             row=canon(name)
             if not row: unknown.add(('??',L,'')); continue

@@ -252,7 +252,8 @@ from Summary) and Notes moved into Planner.
      per-sandwich/per-bowl items × servings; "OR" alternatives left out; spices, sauces and oils keep the book's spoon
      amount (stored in tbsp: tsp ÷ 3, cups × 16, grams-only ÷ 15; "1 tsp each: a, b" gives each one 1 tsp; packets, bay
      leaves and sprigs as counts), salt and pepper included when measured; only "to taste" items have no amount; water
-     left out. Similar names are merged (e.g. any 0% Greek yogurt or skyr,
+     left out. Amounts in ml are converted to cups (p. 77's "240ml (1 cup) 1% milk" was missed until Dec
+     2026). A "splash" or "as needed" of milk (pp. 25, 38, 87) is bought as 2 Tbsp. Similar names are merged (e.g. any 0% Greek yogurt or skyr,
      any Parmigiano). (`PREP_BOOK` in app.js; whole-recipe amounts, scaled by portions ÷ serves); the method stays in the book (the app's
      code is public). Until recipes are added the section says they'll appear here. Preview builds (BD_DEMO) add clearly labeled sample recipes so the screens have something to show; the real app has none.
    - **Dinners:** from **The Original Stealth Health Cookbook** (Tom Walsh), sent by Lance (Nov 2026; the 14 dinners
@@ -263,7 +264,10 @@ from Summary) and Notes moved into Planner.
      ingredient lists were read from the pages (the app's own text reader plus checking each page) and written into
      `DINNER_BOOK` in shopping units for the whole recipe. Every sauce, oil, vinegar, spice and seasoning the page
      measures has its amount, including sub-recipes like the chimichurri on p. 65 (Lance, Nov 2026: "make sure all
-     ingredients are being counted"); only "to taste" / "season with" items have none. `serves` = dinners it makes (the book's count; for small
+     ingredients are being counted"); only "to taste" / "season with" items have none.
+     Egg whites for a dipping station aren't measured in the book ("I don't measure the amount… added to each station"),
+     so the app buys ¼ cup per recipe (½ cup for the 24 oz tenders, p. 94) (Lance, Dec 2026: milk and egg whites
+     "to taste" didn't make sense). `serves` = dinners it makes (the book's count; for small
      pieces, how many people the batch feeds: 6 tacos → 3, mini pizzas → 1, 12 tenders → 2, 3 tostadas → 1), with
      calories and protein per dinner. Jars (pickles, roasted peppers, pickled jalapeños, pepperoncini) and the corn
      flakes box count once per week on the list; amounts under 1 oz show as 1 oz. Entries can also take a website
