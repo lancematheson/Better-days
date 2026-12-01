@@ -300,6 +300,15 @@ from Summary) and Notes moved into Planner.
      boneless/low-sodium/shredded) so it joins the same grocery line and store pack, and converted to that item's unit
      (cups → oz for cheese ~4 oz, yogurt or cottage cheese 8 oz, greens 1 oz; 3 cups cooked rice = 1 cup dry; green
      onions → 1 bunch). How to make it (optional steps, kept only on the phone).
+     **Photo fix-ups** (Lance, Dec 2026: a website screenshot "mostly just said to taste"): before reading, each line is
+     cleaned (`cleanRecipeLine`): bullets the reader turns into "¢", "e", "o", "*", "»" or a checkbox "[1" are dropped;
+     "Y2"/"V2"/"%" → ½, "Ya"/"V4" → ¼, "1%" → 1½, "1b"/"Ib" → lb, and "34/14/12/13/23 cup|tsp|tbsp" → ¾ ¼ ½ ⅓ ⅔.
+     Lines a website wrapped are joined back (`joinRecipeLines`: an unclosed "(", a line starting "(", or a line ending
+     in "if/or/and/of/for/with/to/…" or a comma, unless the next line starts with an amount; never onto "Ingredients" or
+     "Scale" lines). "Crushed red pepper" / chili flakes = Red pepper flakes. A line that should have an amount but none
+     was found is flagged: its row is outlined in orange ("N ingredients need an amount… Leave blank for to taste");
+     typing an amount or unit clears it. Ads, prices and the "Scale ½ 1x 2x" bar are ignored, and the name is only
+     filled from a real-looking title line (not ads, menus or nutrition lines). Lance's screenshot is kept as a test.
    - Saved in `food.mine` (in `dayscore.v1`) and added to the books at load (`syncMine`); they show in a **My recipes**
      group at the top of the directory (newest first; not in the meat groups), "My recipe" in the sub-line, and work like
      book recipes. Their details show How to make it, **Open recipe website ›** and **Edit recipe** (switching Dinner ↔

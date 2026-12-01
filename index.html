@@ -1448,8 +1448,9 @@ input,select,textarea{font-size:16px!important}
         <label for="rlink" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Website (optional)</label>
         <input id="rlink" type="url" value="{{ra.link}}" onChange="{{ra.onLink}}" placeholder="https://…" autocomplete="off" autocapitalize="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Ingredients</span><span style="font-size: 12px; color: #98989F; text-align: right">{{ra.rowHead}}</span></div>
+        <sc-if value="{{ra.hasCheck}}" hint-placeholder-val="{{false}}"><span role="status" style="font-size: 14px; color: #FF9F0A; line-height: 1.4">{{ra.checkTxt}}</span></sc-if>
         <sc-for list="{{ra.rows}}" as="r" hint-placeholder-count="3">
-          <div style="background: #2C2C2E; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+          <div style="background: #2C2C2E; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; {{r.boxStyle}}">
             <div style="display: flex; gap: 6px; align-items: center">
               <label for="{{r.idN}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.nameAria}}</label>
               <input id="{{r.idN}}" type="text" value="{{r.name}}" onChange="{{r.onName}}" placeholder="Ingredient" autocomplete="off" style="flex: 1; min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px">
@@ -1457,7 +1458,7 @@ input,select,textarea{font-size:16px!important}
             </div>
             <div style="display: grid; grid-template-columns: 0.75fr 0.95fr 1.6fr; gap: 6px">
               <label for="{{r.idA}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.amtAria}}</label>
-              <input id="{{r.idA}}" type="text" inputmode="text" value="{{r.amt}}" onChange="{{r.onAmt}}" placeholder="Amt" autocomplete="off" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px; {{r.amtStyle}}">
+              <input id="{{r.idA}}" type="text" inputmode="text" value="{{r.amt}}" onChange="{{r.onAmt}}" placeholder="{{r.amtPh}}" autocomplete="off" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 10px; font-size: 16px; {{r.amtStyle}}">
               <label for="{{r.idU}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{r.unitAria}}</label>
               <select id="{{r.idU}}" value="{{r.unit}}" onChange="{{r.onUnit}}" style="min-width: 0; min-height: 44px; border-radius: 10px; border: none; background: #3A3A3C; color: #FFFFFF; padding: 0 6px; font-size: 16px">
                 <sc-for list="{{r.units}}" as="u" hint-placeholder-count="3"><option value="{{u.v}}" selected="{{u.sel}}">{{u.label}}</option></sc-for>
@@ -1966,7 +1967,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Dec 1, 2026 · 7efe5ed'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Dec 1, 2026 · 495fc78'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;
@@ -2920,7 +2921,7 @@ function recipeUnit(s) {
   return null;
 }
 // Every item the cookbooks already use (so a new recipe's "boneless chicken thighs" joins the same grocery line).
-const FILLER = ['low', 'sodium', 'reduced', 'fat', 'free', 'lean', 'plain', 'light', 'fresh', 'freshly', 'organic', 'large', 'small', 'medium', 'extra', 'boneless', 'skinless', 'grated', 'shredded', 'package', 'raw', 'natural', 'sharp', 'store', 'bought', 'homemade', 'good', 'quality', 'your', 'favorite', 'choice', 'of', 'the', 'an', 'to', 'for', 'with', 'and', 'in', 'into', 'about'];
+const FILLER = ['low', 'sodium', 'reduced', 'fat', 'free', 'lean', 'plain', 'light', 'fresh', 'freshly', 'organic', 'large', 'small', 'medium', 'extra', 'boneless', 'skinless', 'grated', 'shredded', 'package', 'raw', 'natural', 'sharp', 'store', 'bought', 'homemade', 'good', 'quality', 'your', 'favorite', 'choice', 'cooked', 'uncooked', 'of', 'the', 'an', 'to', 'for', 'with', 'and', 'in', 'into', 'about'];
 function itemWords(n) { return foodWords(String(n).split(/ or /i)[0]).filter(function (w) { return FILLER.indexOf(w) < 0; }); }
 let KNOWN = null, KNOWN_N = -1; // built once (the cookbooks don't change; my recipes aren't used for matching)
 function knownItems() {
@@ -2936,6 +2937,7 @@ function buildKnown() {
 function matchItem(name, known) {
   const t = name.trim();
   if (/^(freshly )?(ground )?(black )?pepper$/i.test(t)) return known.filter(function (x) { return x.name === 'Black pepper'; })[0] || null;
+  if (/crushed red pepper|red (chili|chile) flakes|chil[ie] flakes/i.test(t)) return known.filter(function (x) { return x.name === 'Red pepper flakes'; })[0] || null;
   if (/^(kosher |sea |coarse |fine |table )?salt$/i.test(t)) return known.filter(function (x) { return x.name === 'Salt'; })[0] || null;
   const uw = itemWords(name); if (!uw.length) return null;
   let best = null, bs = 1.5;
@@ -2973,6 +2975,31 @@ function recipeItem(name, q, u, known) {
   return [nm, r3(q), COUNTS.indexOf(u) >= 0 ? u : 'each', aisle];
 }
 // Reads pasted or photographed recipe text: ingredient lines become items; headers, steps and notes are skipped.
+// Photo text fix-ups: bullets read as "¢", "e", "*" or "[1" (checkboxes), and fractions read as "Y2", "%", "34".
+function cleanRecipeLine(raw, letterBullets) {
+  let L = String(raw || '').replace(/[\u2044\u2215]/g, '/').replace(/\s+/g, ' ').trim();
+  L = L.replace(/^\[\s*[\]1lI|]?\s*/, ''); // a checkbox
+  L = L.replace(/^[•●○◦▪▫■□▢☐☑✓✔*·>¢©®°«»"'|~_\-–—]+\s*/, '');
+  if (/^[eoc]\s+(?=[\d½⅓⅔¼¾⅛])/.test(L) || (letterBullets && /^[eoc]\s+(?=[a-z])/.test(L))) L = L.slice(2);
+  L = L.replace(/(^|\s)[YV]2(?=\s)/g, '$1½').replace(/(^|\s)[YV][4a](?=\s)/g, '$1¼').replace(/(\d)\s?%(?=\s)/g, '$1½').replace(/(^|\s)%(?=\s)/g, '$1½')
+    .replace(/(\d|½|¼|¾)\s*[1I]b(s?)\b/g, '$1 lb$2');
+  // "34 cup" / "14 tsp" are ¾ and ¼ read without the slash
+  L = L.replace(/^(12|14|34|13|23)(?=\s*(cups?|tbsps?|tablespoons?|tsps?|teaspoons?)\b)/i, function (m) { return { '12': '½', '14': '¼', '34': '¾', '13': '⅓', '23': '⅔' }[m]; });
+  return L.trim();
+}
+function joinRecipeLines(lines) {
+  const letter = lines.filter(function (l) { return /^\s*[eoc¢•*]\s+[\d½⅓⅔¼¾⅛]/.test(l); }).length >= 2; const out = [];
+  lines.forEach(function (raw) {
+    const L = cleanRecipeLine(raw, letter); if (!L) { out.push({ raw: raw, L: '' }); return; }
+    const prev = out.length ? out[out.length - 1] : null; const P = prev && prev.L;
+    const open = P && (P.match(/\(/g) || []).length > (P.match(/\)/g) || []).length;
+    // a long line the website wrapped onto the next line: join it back
+    const qtyFirst = /^[\d½⅓⅔¼¾⅛]/.test(L);
+    if (P && !/:$|^\W*(ingredients|scale)\b/i.test(P) && P.length < 200 && ((open && !qtyFirst) || /^\(/.test(L) || (/(\b(if|or|and|of|for|with|to|the|a|plus|into|use)|[,\-–])$/i.test(P) && !qtyFirst))) { prev.L = P + ' ' + L; prev.raw += ' ' + raw.trim(); return; }
+    out.push({ raw: raw, L: L });
+  });
+  return out;
+}
 function parseRecipeText(text) {
   const known = knownItems(); const lines = String(text || '').split(/\r?\n/); const out = []; let stop = false; const seen = {};
   const meta = { serves: 0, cal: 0, protein: 0, title: '' };
@@ -2980,16 +3007,19 @@ function parseRecipeText(text) {
   const sv = all.match(/\b(?:serves|servings|makes|yield|yields)\s*:?\s*(\d{1,2})\b/i) || all.match(/\b(\d{1,2})\s*(?:servings|portions)\b/i); if (sv) meta.serves = +sv[1];
   const cl = all.match(/\b(\d{2,4})\s*(?:k?cal|calories)\b/i) || all.match(/\bcalories\s*:?\s*(\d{2,4})\b/i); if (cl) meta.cal = +cl[1];
   const pr = all.match(/\b(\d{1,3})\s*g\s*(?:of\s*)?protein\b/i) || all.match(/\bprotein\s*:?\s*(\d{1,3})\s*g?\b/i); if (pr) meta.protein = +pr[1];
-  const add = function (raw, it) { if (!it) return; const key = it[0] + '|' + it[2]; if (seen[key] != null) { const g = out[seen[key]].ing; g[1] = Math.round((g[1] + it[1]) * 1000) / 1000; out.push({ raw: raw, ing: null, note: 'added to ' + it[0] + ' above' }); return; } seen[key] = out.length; out.push({ raw: raw, ing: it }); };
+  const add = function (raw, it, check) { if (!it) return; const key = it[0] + '|' + it[2]; if (seen[key] != null) { const g = out[seen[key]].ing; g[1] = Math.round((g[1] + it[1]) * 1000) / 1000; out.push({ raw: raw, ing: null, note: 'added to ' + it[0] + ' above' }); return; } seen[key] = out.length; out.push({ raw: raw, ing: it, check: !!check }); };
   const hdr = lines.findIndex(function (l) { return /^\W*ingredients\b/i.test(l.trim()); });
-  lines.forEach(function (raw, li) {
-    if (hdr >= 0 && li < hdr) { const t = raw.trim(); if (!meta.title && /[a-z]/i.test(t) && t.length <= 60 && !/\b(calories|protein|serves|servings|time|cal)\b/i.test(t)) meta.title = t; return; }
-    let L = raw.replace(/^[\s•●○◦▪▫■□▢☐☑✓✔*·>-]+/, '').replace(/\s+/g, ' ').trim();
+  // a title is a short line of words above "Ingredients" (not an ad, a price, a menu or the nutrition line)
+  const titleLike = function (t) { return t.length >= 4 && t.length <= 60 && t.split(/\s+/).length >= 2 && /^[A-Z0-9"“'(]/.test(t) && !/[:$>|©®]|[,;]$/.test(t) && (t.match(/[A-Za-z]/g) || []).length / t.length > 0.7 &&
+    !/\b(calories|protein|serves|servings|time|cal|ad|ads|sponsored|members?|shop|buy|sale|subscribe|print|pin|jump to|rate)\b/i.test(t); };
+  lines.slice(0, Math.max(0, hdr)).forEach(function (raw) { const t = raw.trim(); if (!meta.title && titleLike(t)) meta.title = t; });
+  joinRecipeLines(hdr >= 0 ? lines.slice(hdr) : lines).forEach(function (o) {
+    const raw = o.raw; let L = o.L;
     if (!L) return;
     if (/^(instructions|directions|method|steps|preparation|how to make|notes?)\b/i.test(L)) { stop = true; return; }
     if (stop) return;
-    if (!/[a-z]/i.test(L) || /:$/.test(L) || /^ingredients\b/i.test(L) || /^(\d+\.|step \d)/i.test(L) || L.length > 90 || /\b(calories|protein|carbs|fat|serves|servings|prep time|cook time|total time)\b/i.test(L) && !/^\d/.test(L.replace(/^~/, ''))) {
-      if (!meta.title && !out.length && /[a-z]/i.test(L) && L.length <= 60 && !/:$/.test(L) && !/^ingredients\b/i.test(L) && !/\b(calories|protein|serves|servings|time)\b/i.test(L)) meta.title = L;
+    if (!/[a-z]/i.test(L) || /:$/.test(L) || /^ingredients\b/i.test(L) || /^(\d+\.|step \d)/i.test(L) || L.length > 160 || /\b(calories|protein|carbs|fat|serves|servings|prep time|cook time|total time)\b/i.test(L) && !/^\d/.test(L.replace(/^~/, ''))) {
+      if (!meta.title && !out.length && hdr < 0 && titleLike(L) && !/^ingredients\b/i.test(L)) meta.title = L;
       return;
     }
     // "112g (4 oz) chicken" -> use the amount in brackets
@@ -3003,9 +3033,10 @@ function parseRecipeText(text) {
     const multi = (each || (q == null && /\b(to taste|season)\b/i.test(rest))) ? (each ? each[1] : rest).replace(/\bto taste\b/ig, '').split(/\s*(?:,|&|\band\b|\+|\/)\s*/).filter(function (x) { return /[a-z]/i.test(x); }) : null;
     if (multi && multi.length > 1 || each) { (multi || []).forEach(function (n) { add(raw, recipeItem(n, each && q != null && !/^(season|to taste|pinch|dash|splash|drizzle|garnish|sprinkle)/i.test(rest) ? q : 0, u, known)); }); return; }
     if (q == null && !/\b(to taste|season|garnish|optional)\b/i.test(rest) && !matchItem(rest, known)) {
-      if (!meta.title && !out.length && rest.length <= 60) meta.title = L; else out.push({ raw: raw, ing: null, note: 'skipped (no amount)' }); return; }
+      if (!meta.title && !out.length && hdr < 0 && titleLike(L)) meta.title = L; else out.push({ raw: raw, ing: null, note: 'skipped (no amount)' }); return; }
+    const tasteish = /\b(to taste|season|garnish|optional|as needed|for serving|for topping|pinch|dash|splash|drizzle|sprinkle)\b/i.test(rest);
     const it = recipeItem(rest, q, u, known); if (it && /\bcooked\b/i.test(rest) && /rice$/i.test(it[0]) && it[2] === 'cup') it[1] = Math.round(it[1] / 3 * 1000) / 1000; // the books buy rice dry: 1 cup dry makes about 3 cooked
-    add(raw, it);
+    add(raw, it, q == null && !tasteish && it && !it[1]); // no amount found on a line that should have one: Lance checks it
   });
   return { rows: out, meta: meta };
 }
@@ -3031,10 +3062,10 @@ function fmtNum(x) {
   if (f < 0.01) return String(w); if (F) return (w ? w + ' ' : '') + F[1]; return String(Math.round(x * 100) / 100);
 }
 // a stored ingredient -> an editable row (small spoon amounts as tsp, big ones as cups)
-function toRow(g, k) {
+function toRow(g, k, check) {
   let q = g[1], u = g[2];
   if (u === 'tbsp' && q > 0 && q < 1 - 1e-6) { q = q * 3; u = 'tsp'; } else if (u === 'tbsp' && q >= 4 && Math.abs(q / 4 - Math.round(q / 4)) < 0.01) { q = q / 16; u = 'cup'; }
-  return { k: k, name: g[0], amt: u ? fmtNum(q) : '', unit: u, aisle: g[3], aisleSet: true };
+  return { k: k, name: g[0], amt: u ? fmtNum(q) : '', unit: u, aisle: g[3], aisleSet: true, check: !!check };
 }
 function parseAmt(t) { const s = String(t || '').trim(); if (!s) return 0; const r = recipeQty(s); return r && !r.rest.trim() ? r.q : (r ? r.q : 0); }
 // an edited row -> the stored shopping units (lb -> oz, tsp -> tbsp, g -> oz or tbsp for pantry, ml -> cups)
@@ -3705,13 +3736,13 @@ class Component extends DCLogic {
   // read lines into editable rows (from the paste box or a photo)
   addLines(text, extra) {
     const R = this.state.rAdd; if (!R) return 0; const P = parseRecipeText(text); let nk = R.nk || 1;
-    const rows = R.rows.concat(P.rows.filter((x) => x.ing).map((x) => toRow(x.ing, nk++)));
+    const rows = R.rows.concat(P.rows.filter((x) => x.ing).map((x) => toRow(x.ing, nk++, x.check)));
     const n = rows.length - R.rows.length; const meta = P.meta;
     this.patchR(Object.assign({ rows: rows, nk: nk, paste: '', name: R.name || meta.title || R.nameGuess || '', err: n ? '' : 'No ingredients found. Write one per line with the amount first, like “1 lb ground beef”.' }, extra || {}));
     return n;
   }
   setRow(k, field, v) { const R = this.state.rAdd; if (!R) return;
-    this.patchR({ rows: R.rows.map((x) => { if (x.k !== k) return x; const y = Object.assign({}, x); y[field] = v; if (field === 'aisle') y.aisleSet = true; if (field === 'name' && !x.aisleSet) y.aisle = guessAisle(v); return y; }) }); }
+    this.patchR({ rows: R.rows.map((x) => { if (x.k !== k) return x; const y = Object.assign({}, x); y[field] = v; if (field === 'aisle') y.aisleSet = true; if (field === 'amt' || field === 'unit') y.check = false; if (field === 'name' && !x.aisleSet) y.aisle = guessAisle(v); return y; }) }); }
   delRow(k) { const R = this.state.rAdd; if (R) this.patchR({ rows: R.rows.filter((x) => x.k !== k) }); }
   addRow() { const R = this.state.rAdd; if (!R) return; const nk = R.nk || 1; this.patchR({ rows: R.rows.concat([{ k: nk, name: '', amt: '', unit: 'each', aisle: 'Produce', aisleSet: false }]), nk: nk + 1, focusRow: nk }); }
   onRecipePhoto(ev) {
@@ -4409,11 +4440,12 @@ class Component extends DCLogic {
         addPaste: () => this.addLines(this.state.rAdd.paste),
         onPhoto: (ev) => this.onRecipePhoto(ev), reading: !!R.reading, notReading: !R.reading, status: R.status, pct: R.pct, err: R.err, hasErr: !!R.err,
         rowHead: R.rows.length ? R.rows.length + (R.rows.length === 1 ? ' ingredient' : ' ingredients') + ' · amounts for the whole recipe' : 'No ingredients yet',
+        checkN: R.rows.filter((x) => x.check).length, hasCheck: R.rows.some((x) => x.check), checkTxt: (() => { const n = R.rows.filter((x) => x.check).length; return n === 1 ? '1 ingredient needs an amount (in orange). Leave it blank for “to taste”.' : n + ' ingredients need an amount (in orange). Leave them blank for “to taste”.'; })(),
         rows: R.rows.map((x) => ({ k: x.k, name: x.name, amt: x.amt, unit: x.unit, aisle: x.aisle, idN: 'rn' + x.k, idA: 'ra' + x.k, idU: 'ru' + x.k, idI: 'ri' + x.k,
           nameAria: 'Ingredient name', amtAria: 'Amount of ' + (x.name || 'ingredient'), unitAria: 'Unit for ' + (x.name || 'ingredient'), aisleAria: 'Aisle for ' + (x.name || 'ingredient'), delAria: 'Delete ' + (x.name || 'ingredient'),
           onName: (ev) => this.setRow(x.k, 'name', ev.target.value), onAmt: (ev) => this.setRow(x.k, 'amt', ev.target.value), onUnit: (ev) => this.setRow(x.k, 'unit', ev.target.value), onAisle: (ev) => this.setRow(x.k, 'aisle', ev.target.value),
           del: () => this.delRow(x.k), units: ROW_UNITS.map((u) => ({ v: u[0], label: u[1], sel: u[0] === x.unit })), aisles: AISLES.map((a) => ({ v: a, label: a, sel: a === x.aisle })),
-          amtStyle: x.unit ? '' : 'opacity: 0.4' })),
+          amtStyle: x.check ? 'box-shadow: inset 0 0 0 2px #FF9F0A' : x.unit ? '' : 'opacity: 0.4', amtPh: x.check ? 'Amt?' : 'Amt', boxStyle: x.check ? 'box-shadow: inset 0 0 0 1px #FF9F0A' : '' })),
         hasRows: R.rows.length > 0, addRow: () => this.addRow(),
         save: () => this.saveRecipe(), cancel: () => this.setState({ rAdd: null }),
         del: () => this.deleteRecipe(), delLabel: R.delAsk ? 'Tap again to delete' : 'Delete recipe', canDel: !!R.id && !R.book,

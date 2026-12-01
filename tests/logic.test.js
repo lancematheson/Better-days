@@ -490,6 +490,17 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     C.editRecipe(mine[0].id); C.patchR({ kind: 'prep' }); C.saveRecipe(); ok(!C.state.food.dinner && PB.some((r) => r.id === mine[0].id) && !DB.some((r) => r.id === mine[0].id), 'switching it to meal prep moves it and unpicks the dinner');
     C.editRecipe(mine[0].id); C.deleteRecipe(); ok(C.state.food.mine.length === 1, 'delete asks first'); C.deleteRecipe(); ok(C.state.food.mine.length === 0 && !PB.some((r) => r.mine), 'second tap deletes');
     C.openRecipe('dinner'); C.saveRecipe(); ok(/name/.test(C.state.rAdd.err), 'needs a name and ingredients'); L.syncMine([]); }
+  // a real phone screenshot of a recipe website (Lance, Dec 2026), as the on-phone reader returned it: bullets read
+  // as "¢"/"e"/"*", lines wrapped, a "Scale" bar and ads around it
+  { const OCR = '(OB Ad ends in 15 se B\nPrime members: Get a new car,\nget $1,500.\n| EN\nINGREDIENTS\nSCALE: 1% (+ ] 2x\n¢ 1 pound ground beef\n¢ 3 cloves garlic, minced\n* 1/4 cup brown sugar, (add more if\nyou like it sweeter; use Monkfruit for\nKeto version)\n¢ 1/4 cup low-sodium soy sauce , (use\ncoconut aminos or gluten-free soy\nsauce for a gluten-free option)\n¢ 1 Tablespoon sesame oil, (see note)\ne 1/2 teaspoon fresh ginger, minced\n(see note)\ne 1/2 -1 teaspoon crushed red pepper,\n(1/2 for mild and 1 teaspoon for spicy)\n¢ salt and pepper to taste\ne 1/2 cup sliced green onions\nCoconut Oil >\nneh $24.37 |\n_ Virgin Coconut Oil >\nNoth pha ©\no ®';
+    const P = L.parseRecipeText(OCR); const got = P.rows.filter((x) => x.ing).map((x) => x.ing[0] + ' ' + x.ing[1] + ' ' + x.ing[2]);
+    ok(JSON.stringify(got) === JSON.stringify(['Lean ground beef (93–96%) 16 oz', 'Garlic 3 clove', 'Brown sugar 4 tbsp', 'Soy sauce 4 tbsp', 'Sesame oil 1 tbsp', 'Fresh ginger 1 each', 'Red pepper flakes 0.333 tbsp', 'Salt 0 ', 'Black pepper 0 ', 'Green onions 1 bunch']), 'phone screenshot of a recipe site reads every amount: ' + got.join('; '));
+    ok(!P.rows.some((x) => x.check), 'nothing flagged on a clean read');
+    // common misreads of fractions and checkboxes
+    const one = (t) => { const r = L.parseRecipeText(t).rows.find((x) => x.ing); return r ? r.ing[0] + ' ' + r.ing[1] + ' ' + r.ing[2] + (r.check ? ' CHECK' : '') : ''; };
+    ok(one('Y2 cup salsa') === 'Salsa 0.5 cup' && one('% cup salsa') === 'Salsa 0.5 cup' && one('1% 1b ground beef') === 'Lean ground beef (93–96%) 24 oz' && one('34 cup salsa') === 'Salsa 0.75 cup' && one('[12 tablespoons olive oil') === 'Olive oil 2 tbsp' && one('» 1 1/2 tsp smoked paprika') === 'Smoked paprika 0.5 tbsp',
+      'misread fractions (Y2, %, 34), "1b" for lb, checkboxes and odd bullets');
+    ok(one('olive oil') === 'Olive oil 0  CHECK' && one('olive oil, to taste') === 'Olive oil 0 ', 'a line that lost its amount is flagged to check; "to taste" is not'); }
   // editing each ingredient: rows, units, add / delete, and editing cookbook recipes with reset
   { const C = new L.Component({}); C.state.food = L.freshFood(); C.state.tab = 'food'; C.state.fView = 'dinners'; C.openRecipe('dinner');
     C.onRecipeText('2 lb chicken thighs\n1 cup rice\n1 tsp cumin'); const n = C.addLines(C.state.rAdd.paste); let R = C.state.rAdd;
