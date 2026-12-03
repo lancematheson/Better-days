@@ -1206,10 +1206,11 @@
   <sc-if value="{{bv.hasItems}}" hint-placeholder-val="{{true}}">
     <div style="background: #1C1C1E; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
       <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">This month</span>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #98989F">Income</span><span style="font-size: 20px; font-weight: 800; color: #30D158">{{bv.mIn}}</span></div>
-        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #98989F">Fixed costs</span><span style="font-size: 20px; font-weight: 800">{{bv.mBills}}</span></div>
-        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #98989F">Left</span><span style="font-size: 20px; font-weight: 800; {{bv.mLeftStyle}}">{{bv.mLeft}}</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; font-size: 16px"><span style="color: #C7C7CC">Income</span><span style="font-weight: 700; color: #30D158">{{bv.mIn}}</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 16px"><span style="color: #C7C7CC">Bills (full amounts)</span><span style="font-weight: 700; ">{{bv.mBills}}</span></div>
+        <sc-if value="{{bv.hasBack}}" hint-placeholder-val="{{false}}"><div style="display: flex; justify-content: space-between; font-size: 16px"><span style="color: #C7C7CC">Roommates pay back</span><span style="font-weight: 700; color: #30D158">{{bv.mBack}}</span></div></sc-if>
+        <div style="display: flex; justify-content: space-between; font-size: 17px; border-top: 1px solid #38383A; padding-top: 6px"><span style="font-weight: 700">Left</span><span style="font-weight: 800; {{bv.mLeftStyle}}">{{bv.mLeft}}</span></div>
       </div>
       <span style="font-size: 14px; color: #C7C7CC">{{bv.restTxt}}</span>
       <sc-if value="{{bv.noIncome}}" hint-placeholder-val="{{false}}"><button onClick="{{bv.addIncome}}" style="align-self: flex-start; min-height: 40px; padding: 0; border: none; background: transparent; color: #30D158; font-size: 15px; font-weight: 700">＋ Add your paydays to see what’s left</button></sc-if>
@@ -1220,6 +1221,15 @@
       <button onClick="{{bv.segAll.go}}" aria-pressed="{{bv.segAll.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{bv.segAll.style}}">All</button>
     </div>
     <sc-if value="{{bv.isUp}}" hint-placeholder-val="{{true}}">
+      <div style="background: #1C1C1E; border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px">
+        <label for="bbal" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">In the bank now</label>
+        <div style="display: flex; gap: 8px">
+          <input id="bbal" type="text" inputmode="decimal" value="{{bv.balVal}}" onChange="{{bv.onBal}}" placeholder="$ checking balance" autocomplete="off" style="flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+          <button onClick="{{bv.saveBal}}" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 16px; font-weight: 700; flex: none">Update</button>
+        </div>
+        <span style="font-size: 13px; color: #98989F; line-height: 1.4">{{bv.balNote}}</span>
+        <sc-if value="{{bv.hasLow}}" hint-placeholder-val="{{false}}"><span role="status" style="font-size: 15px; line-height: 1.4; {{bv.lowStyle}}">{{bv.lowTxt}}</span></sc-if>
+      </div>
       <span style="font-size: 14px; color: #98989F; padding: 0 4px">Next 45 days · tap one to edit</span>
       <sc-if value="{{bv.noDays}}" hint-placeholder-val="{{false}}"><span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Nothing due in the next 45 days.</span></sc-if>
       <sc-for list="{{bv.days}}" as="d" hint-placeholder-count="3">
@@ -1227,10 +1237,11 @@
           <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0">
             <span style="font-size: 15px; font-weight: 800">{{d.title}} <span style="font-size: 13px; font-weight: 600; color: #FF9F0A">{{d.when}}</span></span>
             <sc-if value="{{d.hasTotal}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #98989F">{{d.total}}</span></sc-if>
+            <sc-if value="{{d.hasBal}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; flex: none; {{d.balStyle}}">{{d.bal}}</span></sc-if>
           </div>
           <sc-for list="{{d.rows}}" as="r" hint-placeholder-count="2">
           <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
-            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; {{r.subStyle}}">{{r.sub}}</span></span>
             <span style="font-size: 16px; font-weight: 700; flex: none; {{r.amtStyle}}">{{r.amt}}</span>
           </button>
           </sc-for>
@@ -1254,10 +1265,11 @@
           <sc-if value="{{p.noRows}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #98989F; border-top: 1px solid #38383A; padding: 10px 0">No bills due before the next payday.</span></sc-if>
           <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="2">
           <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
-            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; {{r.subStyle}}">{{r.sub}}</span></span>
             <span style="font-size: 16px; font-weight: 700; flex: none; {{r.amtStyle}}">{{r.amt}}</span>
           </button>
           </sc-for>
+          <sc-if value="{{p.hasBack}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #30D158; border-top: 1px solid #38383A; padding: 8px 0">{{p.backTxt}}</span></sc-if>
           <div style="display: flex; justify-content: space-between; border-top: 1px solid #38383A; padding: 10px 0 8px; font-size: 15px"><span style="color: #C7C7CC">Bills {{p.billsTxt}}</span><span style="font-weight: 800; {{p.leftStyle}}">{{p.leftLbl}} {{p.left}}</span></div>
         </div>
       </sc-for>
@@ -1266,7 +1278,8 @@
       <div style="background: #1C1C1E; border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
         <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Average month</span>
         <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Income</span><span style="font-weight: 700; color: #30D158">{{bv.avgIn}}</span></div>
-        <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Fixed costs</span><span style="font-weight: 700">{{bv.avgOut}}</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Bills (full amounts)</span><span style="font-weight: 700">{{bv.avgOut}}</span></div>
+        <sc-if value="{{bv.hasAvgBack}}" hint-placeholder-val="{{false}}"><div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Roommates pay back</span><span style="font-weight: 700; color: #30D158">{{bv.avgBack}}</span></div></sc-if>
         <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Left for everything else</span><span style="font-weight: 800; {{bv.avgLeftStyle}}">{{bv.avgLeft}}</span></div>
       </div>
       <sc-for list="{{bv.cats}}" as="c" hint-placeholder-count="3">
@@ -1274,7 +1287,7 @@
           <div style="display: flex; justify-content: space-between; padding: 8px 0 4px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #BF5AF2">{{c.cat}}</span><span style="font-size: 13px; color: #98989F">{{c.total}}</span></div>
           <sc-for list="{{c.rows}}" as="r" hint-placeholder-count="2">
           <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
-            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; {{r.subStyle}}">{{r.sub}}</span></span>
             <span style="font-size: 16px; font-weight: 700; flex: none; {{r.amtStyle}}">{{r.amt}}</span>
           </button>
           </sc-for>
@@ -1284,13 +1297,30 @@
         <div style="padding: 8px 0 4px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158">Paydays</span></div>
         <sc-for list="{{bv.income}}" as="r" hint-placeholder-count="1">
         <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
-            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; {{r.subStyle}}">{{r.sub}}</span></span>
             <span style="font-size: 16px; font-weight: 700; flex: none; color: #30D158">{{r.amt}}</span>
           </button>
         </sc-for>
         <button onClick="{{bv.addIncome}}" style="min-height: 44px; border: none; border-top: 1px solid #38383A; background: transparent; color: #30D158; font-size: 15px; font-weight: 700; text-align: left; padding: 0">＋ Add a payday</button>
       </div>
       <button onClick="{{bv.addBill}}" style="min-height: 48px; border-radius: 14px; border: 1px dashed #48484A; background: transparent; color: #409CFF; font-size: 16px; font-weight: 700">＋ Add a bill</button>
+      <sc-if value="{{bv.anyBack}}" hint-placeholder-val="{{false}}">
+        <div style="background: #1C1C1E; border-radius: 16px; padding: 10px 16px; display: flex; align-items: center; gap: 10px">
+          <label for="bbackdays" style="flex: 1; font-size: 15px; color: #C7C7CC">Roommates usually pay back</label>
+          <select id="bbackdays" value="{{bv.backDays}}" onChange="{{bv.onBackDays}}" style="min-height: 44px; border-radius: 10px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 8px; font-size: 16px">
+            <option value="0">same day</option>
+            <option value="1">1 day after</option>
+            <option value="2">2 days after</option>
+            <option value="3">3 days after</option>
+            <option value="4">4 days after</option>
+            <option value="5">5 days after</option>
+            <option value="6">6 days after</option>
+            <option value="7">7 days after</option>
+            <option value="10">10 days after</option>
+            <option value="14">14 days after</option>
+          </select>
+        </div>
+      </sc-if>
     </sc-if>
   </sc-if>
   <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Saved only on your phone. A bill due on the 29th–31st comes on the last day in shorter months.</span>
@@ -1487,8 +1517,15 @@
         </sc-if>
         <label for="bname" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Name</label>
         <input id="bname" type="text" value="{{be.name}}" onChange="{{be.onName}}" placeholder="{{be.namePh}}" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
-        <label for="bamt" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Amount ($)</label>
+        <sc-if value="{{be.isBill}}" hint-placeholder-val="{{true}}">
+          <button onClick="{{be.toggleVaries}}" role="switch" aria-checked="{{be.variesStr}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; border: none; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px"><span>Amount changes each month</span><span style="font-size: 12px; color: #98989F">Like a credit card bill</span></span>
+            <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; flex: none; {{be.variesStyle}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>
+          </button>
+        </sc-if>
+        <label for="bamt" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">{{be.amtLbl}}</label>
         <input id="bamt" type="text" inputmode="decimal" value="{{be.amt}}" onChange="{{be.onAmt}}" placeholder="0.00" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+        <sc-if value="{{be.hasAmtNote}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #98989F; line-height: 1.4">{{be.amtNote}}</span></sc-if>
         <label for="brep" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Repeats</label>
         <select id="brep" value="{{be.rep}}" onChange="{{be.onRep}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
             <option value="monthly">Monthly</option>
@@ -1593,6 +1630,7 @@
         <sc-if value="{{be.isBill}}" hint-placeholder-val="{{true}}">
           <label for="bcat" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Category</label>
           <select id="bcat" value="{{be.cat}}" onChange="{{be.onCat}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <option value="Credit card">Credit card</option>
             <option value="Housing">Housing</option>
             <option value="Utilities">Utilities</option>
             <option value="Phone &amp; internet">Phone &amp; internet</option>
@@ -1604,6 +1642,9 @@
             <option value="Savings">Savings</option>
             <option value="Other">Other</option>
           </select>
+          <label for="bback" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Roommates pay back ($, optional)</label>
+          <input id="bback" type="text" inputmode="decimal" value="{{be.back}}" onChange="{{be.onBack}}" placeholder="e.g. 1000" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+          <span style="font-size: 13px; color: #98989F; line-height: 1.4">You pay the full bill; this is what they Venmo you after. It shows as money coming in a few days later.</span>
           <button onClick="{{be.toggleAuto}}" role="switch" aria-checked="{{be.autoStr}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; border: none; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
             <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px"><span>Autopay</span><span style="font-size: 12px; color: #98989F">Pays itself, so there's nothing to do</span></span>
             <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; {{be.autoStyle}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>

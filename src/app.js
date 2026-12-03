@@ -1262,13 +1262,44 @@ function makeFood() {
 // ---- Budget (Lance, Dec 2026): fixed costs and paydays, to see when bills are coming and what's left of each check ----
 // budget = { items: [{ id, kind: 'bill' | 'income', name, amt, rep, day, day2, month, start, cat, auto }], nextId }
 //   rep: monthly (day), semimonthly (day + day2), yearly (month 0-11 + day), weekly / biweekly (start = a date it falls on)
-const BUDGET_CATS = ['Housing', 'Utilities', 'Phone & internet', 'Insurance', 'Transportation', 'Debt', 'Subscriptions', 'Health', 'Savings', 'Other'];
+const BUDGET_CATS = ['Credit card', 'Housing', 'Utilities', 'Phone & internet', 'Insurance', 'Transportation', 'Debt', 'Subscriptions', 'Health', 'Savings', 'Other'];
 const REPEAT_LABEL = { monthly: 'Monthly', semimonthly: 'Twice a month', biweekly: 'Every 2 weeks', weekly: 'Weekly', yearly: 'Yearly' };
-function freshBudget() { return { items: [], nextId: 1 }; }
+// Roommates (Dec 2026): Lance pays shared bills in full and gets Venmo'd later; a bill's `back` is what comes back,
+// `backDays` (whole budget) after it's due. `bal` / `balDate`: what was in the bank on a day, for the balance projection
+// (overdraft check). Variable spending goes on his credit card, so the card is a bill whose amount changes each month:
+// `varies` with `amts` = { 'YYYY-MM': amount }; a month not entered yet uses the latest amount as an estimate.
+function freshBudget() { return { items: [], nextId: 1, backDays: 3, bal: null, balDate: null }; }
 function migrateBudget(b) {
   if (!b || !Array.isArray(b.items)) return freshBudget();
   const items = b.items.filter(function (x) { return x && x.name && x.amt > 0 && REPEAT_LABEL[x.rep]; });
-  return { items: items, nextId: Math.max(b.nextId || 1, items.reduce(function (m, x) { return Math.max(m, (x.id || 0) + 1); }, 1)) };
+  return { items: items, nextId: Math.max(b.nextId || 1, items.reduce(function (m, x) { return Math.max(m, (x.id || 0) + 1); }, 1)),
+    backDays: b.backDays >= 0 && b.backDays <= 30 ? b.backDays : 3, bal: typeof b.bal === 'number' ? b.bal : null, balDate: b.bal != null && /^\d{4}-\d{2}-\d{2}$/.test(b.balDate || '') ? b.balDate : null };
+}
+// A bill's amount on a date: fixed, or for a bill that changes each month, that month's amount (else the latest one
+// entered, marked as an estimate).
+function amtFor(it, k) {
+  if (!it.varies || !it.amts) return { amt: it.amt, est: false }; const m = k.slice(0, 7); if (it.amts[m] > 0) return { amt: it.amts[m], est: false };
+  const keys = Object.keys(it.amts).filter(function (x) { return it.amts[x] > 0; }).sort(); return { amt: keys.length ? it.amts[keys[keys.length - 1]] : it.amt, est: true };
+}
+// Money in and out from..to: paydays (+), bills in full (−) and roommates paying back (+, backDays after the bill).
+function cashEvents(B, from, to) {
+  const ev = budgetEvents(B.items, from, to).map(function (e) { return { date: e.date, kind: e.it.kind, name: e.it.name, amt: e.amt, est: e.est, it: e.it }; });
+  const d = B.backDays || 0;
+  B.items.forEach(function (it) { if (it.kind !== 'bill' || !(it.back > 0)) return;
+    budgetDates(it, addDays(from, -d), addDays(to, -d)).forEach(function (k) { ev.push({ date: addDays(k, d), kind: 'back', name: 'Roommates pay back · ' + it.name, amt: Math.min(it.back, amtFor(it, k).amt), it: it, due: k }); }); });
+  const rank = { income: 0, back: 1, bill: 2 };
+  return ev.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : rank[a.kind] - rank[b.kind] || a.name.localeCompare(b.name); });
+}
+function signed(e) { return e.kind === 'bill' ? -e.amt : e.amt; }
+// Bank balance from the last balance Lance entered, through `to`, after each day's money moves.
+// Returns { byDate: { date: balance at the end of that day }, low: { date, v } from `today` on }.
+function projectBalance(B, today, to) {
+  if (B.bal == null || !B.balDate) return null; const ev = cashEvents(B, addDays(B.balDate, 1), to);
+  let bal = B.bal, k = B.balDate, i = 0; const byDate = {}; let low = null;
+  while (k < to) { k = addDays(k, 1); while (i < ev.length && ev[i].date === k) bal += signed(ev[i++]);
+    byDate[k] = bal; if (k >= today && (!low || bal < low.v)) low = { date: k, v: bal }; }
+  if (B.balDate >= today) { byDate[B.balDate] = B.bal; if (!low || B.bal < low.v) low = { date: B.balDate, v: B.bal }; }
+  return { byDate: byDate, low: low };
 }
 function daysInMonth(y, m0) { return new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate(); }
 // The dates an item falls on from..to (inclusive). A day past the end of a month (31 in a 30-day month) is the last day.
@@ -1291,11 +1322,12 @@ function budgetDates(it, from, to) {
 function monthlyAmt(it) { return it.amt * ({ monthly: 1, semimonthly: 2, biweekly: 26 / 12, weekly: 52 / 12, yearly: 1 / 12 }[it.rep] || 1); }
 // Every bill and payday from..to, in date order (paydays first on a shared day).
 function budgetEvents(items, from, to) {
-  const ev = []; items.forEach(function (it) { budgetDates(it, from, to).forEach(function (k) { ev.push({ date: k, it: it }); }); });
+  const ev = []; items.forEach(function (it) { budgetDates(it, from, to).forEach(function (k) { const a = amtFor(it, k); ev.push({ date: k, it: it, amt: a.amt, est: a.est }); }); });
   return ev.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.it.kind === 'income' ? -1 : 0) - (b.it.kind === 'income' ? -1 : 0) || a.it.name.localeCompare(b.it.name); });
 }
 // Paychecks from the last one on or before `today` through `days` ahead; each covers the bills due until the next payday.
-function paycheckPeriods(items, today, days) {
+function paycheckPeriods(items, today, days, B) {
+  B = B || { items: items, backDays: 3 };
   const inc = items.filter(function (x) { return x.kind === 'income'; }); if (!inc.length) return [];
   const bills = items.filter(function (x) { return x.kind === 'bill'; });
   const pays = budgetEvents(inc, addDays(today, -62), addDays(today, days + 62)); const dates = [];
@@ -1303,9 +1335,11 @@ function paycheckPeriods(items, today, days) {
   let first = 0; for (let i = 0; i < dates.length; i++) if (dates[i] <= today) first = i;
   const out = [];
   for (let i = first; i < dates.length - 1 && dates[i] <= addDays(today, days); i++) {
-    const from = dates[i], to = addDays(dates[i + 1], -1); const income = pays.filter(function (e) { return e.date === from; }).reduce(function (t, e) { return t + e.it.amt; }, 0);
-    const due = budgetEvents(bills, from, to); const total = due.reduce(function (t, e) { return t + e.it.amt; }, 0);
-    out.push({ from: from, to: to, next: dates[i + 1], income: income, names: pays.filter(function (e) { return e.date === from; }).map(function (e) { return e.it.name; }), bills: due, total: total, left: income - total });
+    const from = dates[i], to = addDays(dates[i + 1], -1); const income = pays.filter(function (e) { return e.date === from; }).reduce(function (t, e) { return t + e.amt; }, 0);
+    const due = budgetEvents(bills, from, to); const total = due.reduce(function (t, e) { return t + e.amt; }, 0);
+    const backs = cashEvents(B, from, to).filter(function (e) { return e.kind === 'back'; }); const back = backs.reduce(function (t, e) { return t + e.amt; }, 0);
+    out.push({ from: from, to: to, next: dates[i + 1], income: income, names: pays.filter(function (e) { return e.date === from; }).map(function (e) { return e.it.name; }), bills: due, total: total,
+      backs: backs, back: back, left: income + back - total });
   }
   return out;
 }
@@ -1318,7 +1352,9 @@ function makeBudget() {
   add({ name: 'Phone', amt: 70, day: 8, cat: 'Phone & internet', auto: true }); add({ name: 'Internet', amt: 65, day: 15, cat: 'Phone & internet', auto: true });
   add({ name: 'Gym', amt: 45, day: 5, cat: 'Health', auto: true }); add({ name: 'Spotify', amt: 11.99, day: 14, cat: 'Subscriptions', auto: true });
   add({ name: 'Student loan', amt: 210, day: 25, cat: 'Debt' }); add({ name: 'Amazon Prime', amt: 139, rep: 'yearly', month: 2, day: 9, cat: 'Subscriptions', auto: true });
-  b.nextId = id; return b;
+  b.items[1].back = 1000; b.items[4].back = 63; b.items[6].back = 43; // rent, electric and internet are split with 2 roommates
+  const m0 = TODAY.slice(0, 7); add({ name: 'Credit card', amt: 1240, day: 20, cat: 'Credit card', varies: true, amts: { [m0]: 1240 } });
+  b.bal = 1850; b.balDate = TODAY; b.nextId = id; return b;
 }
 function makeNotes() {
   const n = defaultNotes(); let id = 10;
@@ -1454,7 +1490,7 @@ class Component extends DCLogic {
     const tParts = TODAY.split('-');
     this.state = { tab: 'summary', filter: 'all', open: {}, days: S.days || {}, plans: S.plans || {}, inp: null, month: { y: +tParts[0], m: +tParts[1] - 1 }, sel: null,
       tasks: carryOver((S.tasks || []).map(migrateTask), TODAY), work: carryOver((S.work || []).map(function (w) { return w.date ? w : Object.assign({}, w, { date: TODAY, carried: '' }); }), TODAY),
-      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, rAdd: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wx: { off: (S.wx && S.wx.off) || {}, mine: (S.wx && Array.isArray(S.wx.mine)) ? S.wx.mine.filter(function (m) { return EXERCISES[m.group]; }) : [] }, wAdd: null, wList: null, wlMsg: '', wlog: S.wlog || [], food: migrateFood(S.food), budget: migrateBudget(S.budget), bView: 'upcoming', bEdit: null, fView: 'prep', fOpen: null, fSearch: '', fGroups: {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
+      workNextId: S.workNextId || 1, workText: '', wDate: TODAY, pMode: 'personal', hMode: 'personal', pick: null, scan: null, rAdd: null, notes: migrateNotes(S.notes) || defaultNotes(), workout: (S.workout && S.workout.items && S.workout.items.some(function (x) { return x.block === 'finish' || x.block === 'cool'; }) && S.workout.items.every(function (x) { return EXERCISES[x.group] || ['cardio', 'bag', 'run', 'walk'].indexOf(x.group) >= 0; })) ? S.workout : null, wOpen: -1, lifts: S.lifts || {}, wx: { off: (S.wx && S.wx.off) || {}, mine: (S.wx && Array.isArray(S.wx.mine)) ? S.wx.mine.filter(function (m) { return EXERCISES[m.group]; }) : [] }, wAdd: null, wList: null, wlMsg: '', wlog: S.wlog || [], food: migrateFood(S.food), budget: migrateBudget(S.budget), bView: 'upcoming', bEdit: null, bBal: null, fView: 'prep', fOpen: null, fSearch: '', fGroups: {}, wArea: (S.workout && S.workout.area) || 'Back', wFinisher: 'bag', nSel: null, nDraft: { text: '', detail: '', who: '', price: '' }, nNew: null, nRename: null, nDel: 0, nDoneOpen: false, journal: S.journal || {}, series: S.series || [], seriesNextId: S.seriesNextId || 1, delAsk: null, nextId: S.nextId || 1, pView: 'day', pDate: TODAY, pWeek: weekKey(TODAY),
       draftC: { text: '', pillar: '' },
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
       tipPos: S.tipPos || tipPosFromSeen(S.seen), set: this.freshDraft(), msg: '', setup: S.setupDone ? null : { step: 0 }, setupDone: !!S.setupDone, delStep: 0, csv: '',
@@ -1833,9 +1869,13 @@ class Component extends DCLogic {
     this.patchFood(p, !(p.prep || p.dinner)); this.setState({ fOpen: null });
   }
   // ---- Budget: add / edit / delete a bill or payday ----
-  openBill(kind) { const d = +TODAY.slice(8, 10); this.setState({ bEdit: { id: null, kind: kind, name: '', amt: '', rep: kind === 'income' ? 'biweekly' : 'monthly', day: d, day2: d <= 15 ? d + 15 : d - 15, month: +TODAY.slice(5, 7) - 1, start: TODAY, cat: 'Other', auto: false, err: '', delAsk: false } }); }
-  editBill(id) { const x = this.state.budget.items.filter((i) => i.id === id)[0]; if (!x) return;
-    this.setState({ bEdit: Object.assign({ day: 1, day2: 15, month: 0, start: TODAY, cat: 'Other' }, x, { amt: String(x.amt), err: '', delAsk: false }) }); }
+  openBill(kind) { const d = +TODAY.slice(8, 10); this.setState({ bEdit: { id: null, kind: kind, name: '', amt: '', rep: kind === 'income' ? 'biweekly' : 'monthly', day: d, day2: d <= 15 ? d + 15 : d - 15, month: +TODAY.slice(5, 7) - 1, start: TODAY, cat: 'Other', auto: false, back: '', varies: false, amtMonth: TODAY.slice(0, 7), err: '', delAsk: false } }); }
+  // `date`: the due date tapped in Upcoming / Paychecks, so a changing bill (credit card) edits that month's amount
+  editBill(id, date) { const x = this.state.budget.items.filter((i) => i.id === id)[0]; if (!x) return;
+    const k = date || budgetDates(x, TODAY, addDays(TODAY, 400))[0] || TODAY; const m = k.slice(0, 7);
+    this.setState({ bEdit: Object.assign({ day: 1, day2: 15, month: 0, start: TODAY, cat: 'Other' }, x, { amt: String(x.varies ? amtFor(x, k).amt : x.amt), back: x.back > 0 ? String(x.back) : '', amtMonth: m, err: '', delAsk: false }) }); }
+  saveBalance() { const v = parsePrice(String(this.state.bBal != null ? this.state.bBal : '').replace(/^-/, '')); const neg = /^\s*-/.test(this.state.bBal || '');
+    if (v == null) { this.setState({ bBal: null }); return; } this.setState({ budget: Object.assign({}, this.state.budget, { bal: neg ? -v : v, balDate: TODAY }), bBal: null }); }
   patchB(p) { if (this.state.bEdit) this.setState({ bEdit: Object.assign({}, this.state.bEdit, p, { err: '' }) }); }
   saveBill() {
     const E = this.state.bEdit; if (!E) return; const name = (E.name || '').trim(); const amt = parsePrice(E.amt);
@@ -1843,7 +1883,11 @@ class Component extends DCLogic {
     if (!(amt > 0)) { this.setState({ bEdit: Object.assign({}, E, { err: 'Enter the amount, like 1500 or 11.99.' }) }); return; }
     if ((E.rep === 'weekly' || E.rep === 'biweekly') && !/^\d{4}-\d{2}-\d{2}$/.test(E.start || '')) { this.setState({ bEdit: Object.assign({}, E, { err: 'Pick a date it’s due.' }) }); return; }
     const B = this.state.budget; const id = E.id || B.nextId;
+    const back = parsePrice(E.back); if (E.kind === 'bill' && String(E.back || '').trim() && back == null) { this.setState({ bEdit: Object.assign({}, E, { err: 'Enter what roommates pay back, like 1000, or leave it blank.' }) }); return; }
     const it = { id: id, kind: E.kind, name: name.slice(0, 40), amt: amt, rep: E.rep, day: +E.day || 1, auto: E.kind === 'bill' && !!E.auto, cat: E.kind === 'bill' ? E.cat : '' };
+    if (E.kind === 'bill' && back > 0) it.back = back;
+    if (E.kind === 'bill' && E.varies) { const old = B.items.filter((x) => x.id === id)[0]; it.varies = true; it.amts = Object.assign({}, old && old.amts); it.amts[E.amtMonth || TODAY.slice(0, 7)] = amt;
+      const ks = Object.keys(it.amts).sort(); it.amt = it.amts[ks[ks.length - 1]]; }
     if (E.rep === 'semimonthly') it.day2 = +E.day2 || 15; if (E.rep === 'yearly') it.month = +E.month || 0; if (E.rep === 'weekly' || E.rep === 'biweekly') it.start = E.start;
     const items = B.items.filter((x) => x.id !== id).concat([it]);
     this.setState({ budget: { items: items, nextId: E.id ? B.nextId : B.nextId + 1 }, bEdit: null });
@@ -2582,49 +2626,63 @@ class Component extends DCLogic {
     let bv = { open: false };
     if (s.tab === 'budget') {
       const B = s.budget; const items = B.items; const bills = items.filter((x) => x.kind === 'bill'); const inc = items.filter((x) => x.kind === 'income');
-      const money = (v) => { const r = Math.round(v * 100) / 100; return '$' + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); }; /* $1,500 · $11.99 */ const mStart = TODAY.slice(0, 8) + '01'; const mEnd = TODAY.slice(0, 8) + String(daysInMonth(+TODAY.slice(0, 4), +TODAY.slice(5, 7) - 1)).padStart(2, '0');
-      const sumEv = (list, a, b) => budgetEvents(list, a, b).reduce((t, e) => t + e.it.amt, 0);
-      const mIn = sumEv(inc, mStart, mEnd), mBills = sumEv(bills, mStart, mEnd), rest = sumEv(bills, TODAY, mEnd);
+      const money = (v) => { const r = Math.round(Math.abs(v) * 100) / 100; return (v < -0.004 ? '−' : '') + '$' + r.toLocaleString('en-US', { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); }; /* $1,500 · $11.99 */
+      const mStart = TODAY.slice(0, 8) + '01'; const mEnd = TODAY.slice(0, 8) + String(daysInMonth(+TODAY.slice(0, 4), +TODAY.slice(5, 7) - 1)).padStart(2, '0');
+      const sum = (l) => l.reduce((t, e) => t + e.amt, 0); const mEv = cashEvents(B, mStart, mEnd);
+      const mIn = sum(mEv.filter((e) => e.kind === 'income')), mBills = sum(mEv.filter((e) => e.kind === 'bill')), mBack = sum(mEv.filter((e) => e.kind === 'back'));
+      const restEv = cashEvents(B, TODAY, mEnd).filter((e) => e.kind === 'bill');
       const when = (k) => { const n = dayDiff(TODAY, k); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n < 0 ? (n === -1 ? 'Yesterday' : -n + ' days ago') : 'in ' + n + ' days'; };
       const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
       const sched = (x) => x.rep === 'monthly' ? 'Monthly on the ' + ord(x.day) : x.rep === 'semimonthly' ? 'The ' + ord(x.day) + ' and ' + ord(x.day2) : x.rep === 'yearly' ? 'Yearly on ' + MO[x.month] + ' ' + x.day
         : (x.rep === 'weekly' ? 'Weekly' : 'Every 2 weeks') + ' · next ' + fmtShort(budgetDates(x, TODAY, addDays(TODAY, 14))[0] || x.start);
-      const evRow = (e) => ({ name: e.it.name, sub: e.it.kind === 'income' ? 'Payday' : e.it.cat + (e.it.auto ? ' · Autopay' : ''), amt: (e.it.kind === 'income' ? '+' : '') + money(e.it.amt),
-        amtStyle: e.it.kind === 'income' ? 'color: #30D158' : 'color: #FFFFFF', auto: !!e.it.auto, edit: () => this.editBill(e.it.id), aria: 'Edit ' + e.it.name });
+      const proj = projectBalance(B, TODAY, addDays(TODAY, 60));
+      const evRow = (e) => { const b = e.kind === 'bill'; const tags = b ? [e.it.cat, e.it.auto ? 'Autopay' : '', e.it.back > 0 ? 'roommates pay back ' + money(Math.min(e.it.back, e.amt)) : ''].filter(Boolean).join(' · ') : '';
+        return { name: e.name, sub: e.kind === 'income' ? 'Payday' : e.kind === 'back' ? 'Venmo, about ' + B.backDays + (B.backDays === 1 ? ' day' : ' days') + ' after it’s due' : e.est ? 'Estimate · tap to enter this month’s amount' : tags,
+          subStyle: e.est ? 'color: #FF9F0A' : 'color: #98989F', amt: (b ? '' : '+') + (e.est ? '~' : '') + money(e.amt), amtStyle: b ? 'color: #FFFFFF' : 'color: #30D158', edit: () => this.editBill(e.it.id, e.kind === 'bill' ? e.date : null), aria: 'Edit ' + e.it.name }; };
       const seg = (v, label) => ({ label: label, str: s.bView === v ? 'true' : 'false', style: s.bView === v ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.setState({ bView: v }) });
-      // upcoming: the next 45 days, grouped by date
-      const ev = budgetEvents(items, TODAY, addDays(TODAY, 44)); const days = [];
+      // upcoming: the next 45 days by date, with the bank balance after each day (if Lance entered one)
+      const ev = cashEvents(B, TODAY, addDays(TODAY, 44)); const days = [];
       ev.forEach((e) => { let d = days[days.length - 1]; if (!d || d.k !== e.date) { d = { k: e.date, title: fmt(e.date), when: when(e.date), rows: [] }; days.push(d); } d.rows.push(evRow(e)); });
-      days.forEach((d) => { const t = d.rows.length; d.total = ''; const out = ev.filter((e) => e.date === d.k && e.it.kind === 'bill').reduce((a, e) => a + e.it.amt, 0); d.total = out ? money(out) + ' due' : ''; d.hasTotal = !!out && t > 1; });
+      days.forEach((d) => { const out = sum(ev.filter((e) => e.date === d.k && e.kind === 'bill')); d.hasTotal = !proj && !!out && d.rows.length > 1; d.total = money(out) + ' due';
+        const bal = proj ? proj.byDate[d.k] : null; d.hasBal = bal != null; d.bal = bal != null ? 'Bank ' + money(bal) : ''; d.balStyle = bal != null && bal < 0 ? 'color: #FF6961; font-weight: 800' : 'color: #98989F'; });
       // paychecks
-      const per = paycheckPeriods(items, TODAY, 60).map((p, i) => ({ title: fmt(p.from) + (p.names.length === 1 ? ' · ' + p.names[0] : ''), now: p.from <= TODAY && TODAY <= p.to, notNow: !(p.from <= TODAY && TODAY <= p.to),
-        sub: 'Bills due ' + fmtShort(p.from) + ' – ' + fmtShort(p.to) + ' (next payday ' + fmtShort(p.next) + ')', income: '+' + money(p.income), billsTxt: p.bills.length ? money(p.total) : '$0',
-        left: (p.left < 0 ? '−' : '') + money(Math.abs(p.left)), leftStyle: p.left < 0 ? 'color: #FF6961' : 'color: #30D158', leftLbl: p.left < 0 ? 'Short' : 'Left',
-        rows: p.bills.map((e) => Object.assign(evRow(e), { name: fmtShort(e.date) + ' · ' + e.it.name })), hasRows: p.bills.length > 0, noRows: !p.bills.length }));
-      // all: bills by category (average month), then income
+      const per = paycheckPeriods(items, TODAY, 60, B).map((p) => ({ title: fmt(p.from) + (p.names.length === 1 ? ' · ' + p.names[0] : ''), now: p.from <= TODAY && TODAY <= p.to,
+        sub: 'Bills due ' + fmtShort(p.from) + ' – ' + fmtShort(p.to) + ' (next payday ' + fmtShort(p.next) + ')', income: '+' + money(p.income), billsTxt: money(p.total),
+        hasBack: p.back > 0, backTxt: '+' + money(p.back) + ' from roommates', left: money(p.left), leftStyle: p.left < 0 ? 'color: #FF6961' : 'color: #30D158', leftLbl: p.left < 0 ? 'Short' : 'Left',
+        rows: p.bills.map((e) => Object.assign(evRow(Object.assign({ kind: 'bill', name: e.it.name }, e)), { name: fmtShort(e.date) + ' · ' + e.it.name })), noRows: !p.bills.length }));
+      // all: bills by category (average month), then paydays
       const cats = BUDGET_CATS.map((c) => { const l = bills.filter((x) => x.cat === c).sort((a, b) => b.amt - a.amt); return { cat: c, total: money(l.reduce((t, x) => t + monthlyAmt(x), 0)) + '/mo',
-        rows: l.map((x) => ({ name: x.name, sub: sched(x) + (x.auto ? ' · Autopay' : ''), amt: money(x.amt), edit: () => this.editBill(x.id), aria: 'Edit ' + x.name })) }; }).filter((c) => c.rows.length);
-      const avgIn = inc.reduce((t, x) => t + monthlyAmt(x), 0), avgOut = bills.reduce((t, x) => t + monthlyAmt(x), 0);
+        rows: l.map((x) => ({ name: x.name, sub: sched(x) + (x.varies ? ' · changes monthly' : '') + (x.auto ? ' · Autopay' : '') + (x.back > 0 ? ' · ' + money(x.back) + ' back' : ''), subStyle: 'color: #98989F', amt: (x.varies ? '~' : '') + money(x.amt), amtStyle: 'color: #FFFFFF', edit: () => this.editBill(x.id), aria: 'Edit ' + x.name })) }; }).filter((c) => c.rows.length);
+      const avgIn = inc.reduce((t, x) => t + monthlyAmt(x), 0), avgOut = bills.reduce((t, x) => t + monthlyAmt(x), 0), avgBack = bills.reduce((t, x) => t + (x.back > 0 ? Math.min(x.back, x.amt) * monthlyAmt(x) / x.amt : 0), 0);
       bv = { open: true, kicker: MONTHS[+TODAY.slice(5, 7) - 1] + ' ' + TODAY.slice(0, 4), segUp: seg('upcoming', 'Upcoming'), segPay: seg('paychecks', 'Paychecks'), segAll: seg('all', 'All'),
         isUp: s.bView === 'upcoming', isPay: s.bView === 'paychecks', isAll: s.bView === 'all', empty: !items.length, hasItems: items.length > 0,
-        mIn: money(mIn), mBills: money(mBills), mLeft: (mIn - mBills < 0 ? '−' : '') + money(Math.abs(mIn - mBills)), mLeftStyle: mIn - mBills < 0 ? 'color: #FF6961' : 'color: #30D158',
-        restTxt: rest ? money(rest) + ' in bills still to come this month (' + budgetEvents(bills, TODAY, mEnd).length + ')' : 'No more bills this month', hasIncome: inc.length > 0, noIncome: !inc.length,
-        days: days, hasDays: days.length > 0, noDays: !days.length, periods: per, hasPeriods: per.length > 0,
-        cats: cats, income: inc.map((x) => ({ name: x.name, sub: sched(x), amt: '+' + money(x.amt), edit: () => this.editBill(x.id), aria: 'Edit ' + x.name })),
-        avgIn: money(avgIn), avgOut: money(avgOut), avgLeft: (avgIn - avgOut < 0 ? '−' : '') + money(Math.abs(avgIn - avgOut)), avgLeftStyle: avgIn - avgOut < 0 ? 'color: #FF6961' : 'color: #30D158',
+        mIn: '+' + money(mIn), mBills: '−' + money(mBills), mBack: '+' + money(mBack), hasBack: mBack > 0, mLeft: money(mIn + mBack - mBills), mLeftStyle: mIn + mBack - mBills < 0 ? 'color: #FF6961' : 'color: #30D158',
+        restTxt: restEv.length ? money(sum(restEv)) + ' in bills still to come this month (' + restEv.length + ')' : 'No more bills this month', hasIncome: inc.length > 0, noIncome: !inc.length,
+        // bank balance (overdraft check)
+        balVal: s.bBal != null ? s.bBal : (B.bal != null && B.balDate === TODAY ? String(B.bal) : ''), onBal: (ev2) => this.setState({ bBal: ev2.target.value }), saveBal: () => this.saveBalance(),
+        balNote: B.bal != null ? 'You entered ' + money(B.bal) + (B.balDate === TODAY ? ' today' : ' on ' + fmtShort(B.balDate)) + '. Update it whenever you check your bank.' : 'Type what’s in your checking account to see if any bill would overdraft it.',
+        hasLow: !!(proj && proj.low), lowTxt: proj && proj.low ? (proj.low.v < 0 ? 'Heads up: you’d be ' + money(-proj.low.v) + ' short on ' + fmt(proj.low.date) + '. Move money in before then.' : 'Lowest coming up: ' + money(proj.low.v) + ' on ' + fmt(proj.low.date) + '.') : '',
+        lowStyle: proj && proj.low && proj.low.v < 0 ? 'color: #FF6961; font-weight: 700' : 'color: #30D158',
+        days: days, noDays: !days.length, periods: per,
+        cats: cats, income: inc.map((x) => ({ name: x.name, sub: sched(x), subStyle: 'color: #98989F', amt: '+' + money(x.amt), amtStyle: 'color: #30D158', edit: () => this.editBill(x.id), aria: 'Edit ' + x.name })),
+        avgIn: money(avgIn), avgOut: money(avgOut), avgBack: '+' + money(avgBack), hasAvgBack: avgBack > 0, avgLeft: money(avgIn + avgBack - avgOut), avgLeftStyle: avgIn + avgBack - avgOut < 0 ? 'color: #FF6961' : 'color: #30D158',
+        backDays: String(B.backDays), onBackDays: (ev2) => this.setState({ budget: Object.assign({}, this.state.budget, { backDays: +ev2.target.value }) }), anyBack: bills.some((x) => x.back > 0),
         addBill: () => this.openBill('bill'), addIncome: () => this.openBill('income') };
     }
     // add / edit a bill or payday (sheet)
     let be = { open: false };
-    if (s.bEdit) { const E = s.bEdit; const isW = E.rep === 'weekly' || E.rep === 'biweekly';
+    if (s.bEdit) { const E = s.bEdit; const isW = E.rep === 'weekly' || E.rep === 'biweekly'; const sw = (on) => on ? 'background: #30D158; justify-content: flex-end' : 'background: #48484A; justify-content: flex-start';
       be = { open: true, title: (E.id ? 'Edit ' : 'Add ') + (E.kind === 'income' ? 'Payday' : 'Bill'), isBill: E.kind === 'bill', isNew: !E.id, isEdit: !!E.id,
         kindBill: { str: E.kind === 'bill' ? 'true' : 'false', style: E.kind === 'bill' ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.patchB({ kind: 'bill', rep: 'monthly' }) },
-        kindInc: { str: E.kind === 'income' ? 'true' : 'false', style: E.kind === 'income' ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.patchB({ kind: 'income', rep: 'biweekly' }) },
+        kindInc: { str: E.kind === 'income' ? 'true' : 'false', style: E.kind === 'income' ? 'background: #636366; color: #FFFFFF' : 'background: transparent; color: #C7C7CC', go: () => this.patchB({ kind: 'income', rep: 'biweekly', varies: false }) },
         name: E.name, onName: (ev) => this.patchB({ name: ev.target.value }), namePh: E.kind === 'income' ? 'e.g. Paycheck' : 'e.g. Rent', amt: E.amt, onAmt: (ev) => this.patchB({ amt: ev.target.value }),
+        amtLbl: E.varies ? 'Amount due for ' + MONTHS[+E.amtMonth.slice(5, 7) - 1] + ' ($)' : 'Amount ($)', amtNote: E.varies ? 'Each month, enter what the statement says you owe. Until you do, the last amount is used as an estimate.' : '', hasAmtNote: !!E.varies,
+        varies: !!E.varies, variesStr: E.varies ? 'true' : 'false', variesStyle: sw(E.varies), toggleVaries: () => this.patchB({ varies: !E.varies }),
         rep: E.rep, onRep: (ev) => this.patchB({ rep: ev.target.value }), showDay: !isW, showDay2: E.rep === 'semimonthly', showMonth: E.rep === 'yearly', showStart: isW,
         day: String(E.day), onDay: (ev) => this.patchB({ day: +ev.target.value }), day2: String(E.day2), onDay2: (ev) => this.patchB({ day2: +ev.target.value }), month: String(E.month), onMonth: (ev) => this.patchB({ month: +ev.target.value }),
         dayLbl: E.rep === 'semimonthly' ? 'First day' : 'Day of the month', start: E.start, onStart: (ev) => this.patchB({ start: ev.target.value }), startLbl: E.kind === 'income' ? 'A payday (any one)' : 'A due date (any one)',
-        cat: E.cat, onCat: (ev) => this.patchB({ cat: ev.target.value }), auto: !!E.auto, autoStr: E.auto ? 'true' : 'false', autoStyle: E.auto ? 'background: #30D158; justify-content: flex-end' : 'background: #48484A; justify-content: flex-start', toggleAuto: () => this.patchB({ auto: !E.auto }),
+        cat: E.cat, onCat: (ev) => this.patchB({ cat: ev.target.value }), auto: !!E.auto, autoStr: E.auto ? 'true' : 'false', autoStyle: sw(E.auto), toggleAuto: () => this.patchB({ auto: !E.auto }),
+        back: E.back, onBack: (ev) => this.patchB({ back: ev.target.value }),
         err: E.err, hasErr: !!E.err, save: () => this.saveBill(), cancel: () => this.setState({ bEdit: null }), del: () => this.deleteBill(), delLabel: E.delAsk ? 'Tap again to delete' : 'Delete' }; }
     const on = '#409CFF', off2 = '#8E8E93';
     return {

@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, budgetDates, budgetEvents, paycheckPeriods, monthlyAmt, migrateBudget, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, cashEvents, projectBalance, amtFor, budgetDates, budgetEvents, paycheckPeriods, monthlyAmt, migrateBudget, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -557,12 +557,34 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     B.openBill('income'); B.patchB({ name: 'Pay', amt: '2000', rep: 'biweekly', start: '2026-11-06' }); B.saveBill();
     ok(B.state.budget.items.length === 3 && B.state.budget.items[0].amt === 1500 && B.state.budget.items[2].start === '2026-11-06' && !B.state.bEdit, 'bills and a payday saved ($1,500 typed with $ and comma)');
     B.openBill('bill'); B.patchB({ name: 'Bad', amt: 'abc' }); B.saveBill(); ok(/amount/.test(B.state.bEdit.err), 'a bad amount is caught'); B.setState({ bEdit: null });
-    bv = B.renderVals().bv; ok(bv.mIn === '$4,000', 'this month (Nov): two paydays = $4,000 in: ' + bv.mIn);
-    ok(bv.mBills === '$1,900' && bv.days.length > 0 && bv.days[0].rows.length >= 1, 'this month: rent + car = $1900; upcoming list filled');
+    bv = B.renderVals().bv; ok(bv.mIn === '+$4,000', 'this month (Nov): two paydays = $4,000 in: ' + bv.mIn);
+    ok(bv.mBills === '−$1,900' && bv.mLeft === '$2,100' && bv.days.length > 0 && bv.days[0].rows.length >= 1, 'this month: rent + car = $1900; upcoming list filled');
     B.setState({ bView: 'paychecks' }); bv = B.renderVals().bv; ok(bv.periods.length >= 2 && bv.periods.some((p) => p.now), 'paychecks view marks the current one');
     B.setState({ bView: 'all' }); bv = B.renderVals().bv; ok(bv.cats.length === 2 && bv.cats[0].cat === 'Housing' && bv.cats[0].rows[0].sub === 'Monthly on the 1st' && bv.cats[1].rows[0].sub === 'Monthly on the 12th · Autopay', 'all bills by category with schedules');
     const car = B.state.budget.items.find((x) => x.name === 'Car'); B.editBill(car.id); B.patchB({ amt: '389' }); B.saveBill(); ok(B.state.budget.items.find((x) => x.name === 'Car').amt === 389 && B.state.budget.items.length === 3, 'edit a bill');
     B.editBill(car.id); B.deleteBill(); ok(B.state.budget.items.length === 3, 'delete asks first'); B.deleteBill(); ok(B.state.budget.items.length === 2, 'second tap deletes'); }
+  // roommates pay back, the bank balance (overdraft check) and a credit card whose amount changes each month
+  { const Bd = { backDays: 3, items: [{ id: 1, kind: 'income', name: 'Pay', amt: 2000, rep: 'biweekly', start: '2026-12-04' }, { id: 2, kind: 'bill', name: 'Rent', amt: 1500, back: 1000, rep: 'monthly', day: 1, cat: 'Housing' },
+      { id: 3, kind: 'bill', name: 'Card', amt: 900, rep: 'monthly', day: 20, cat: 'Credit card', varies: true, amts: { '2026-12': 900 } }], bal: 1700, balDate: '2026-11-28' };
+    const ev = L.cashEvents(Bd, '2026-11-29', '2026-12-10').map((e) => e.date + ' ' + e.kind + ' ' + e.amt);
+    ok(JSON.stringify(ev) === JSON.stringify(['2026-12-01 bill 1500', '2026-12-04 income 2000', '2026-12-04 back 1000']), 'rent in full on the 1st; roommates’ $1,000 arrives 3 days later (same day as payday, payday first): ' + ev.join('; '));
+    const pr = L.projectBalance(Bd, '2026-11-28', '2026-12-31');
+    ok(pr.byDate['2026-12-01'] === 200 && pr.byDate['2026-12-04'] === 3200 && pr.byDate['2026-12-20'] === 4300 && pr.low.v === 200 && pr.low.date === '2026-12-01', 'balance: $1,700 − $1,500 rent = $200 low point on Dec 1, +$3,000 on Dec 4, +$2,000 Dec 18, −$900 card Dec 20');
+    const short = Object.assign({}, Bd, { bal: 1200 }); ok(L.projectBalance(short, '2026-11-28', '2026-12-31').low.v === -300, 'a balance that can’t cover the full rent shows short by $300 (paybacks come later)');
+    ok(L.amtFor(Bd.items[2], '2026-12-20').amt === 900 && !L.amtFor(Bd.items[2], '2026-12-20').est && L.amtFor(Bd.items[2], '2027-01-20').amt === 900 && L.amtFor(Bd.items[2], '2027-01-20').est, 'card: December entered; January uses it as an estimate');
+    const P2 = L.paycheckPeriods(Bd.items, '2026-12-05', 30, Bd); ok(P2[0].from === '2026-12-04' && P2[0].back === 1000 && P2[0].total === 0 && P2[0].left === 3000 && P2[1].total === 900 && P2[1].left === 1100, 'Dec 4 paycheck: +$2,000 pay +$1,000 back; Dec 18: +$2,000 − $900 card = $1,100 left');
+    // the screen: entering a balance, a payback on a bill, and the card amount for a month
+    const C = new L.Component({}); C.state.tab = 'budget'; C.state.budget = JSON.parse(JSON.stringify(Bd)); C.state.budget.nextId = 4;
+    C.setState({ bBal: '$2,500' }); C.saveBalance(); ok(C.state.budget.bal === 2500 && C.state.budget.balDate === '2026-11-02', 'Update saves today’s bank balance');
+    let v = C.renderVals().bv; ok(v.hasLow && /Lowest coming up/.test(v.lowTxt), 'lowest balance shown: ' + v.lowTxt);
+    C.state.budget.items.push({ id: 9, kind: 'bill', name: 'Car', amt: 900, rep: 'monthly', day: 3, cat: 'Transportation' }); C.setState({ bBal: '400' }); C.saveBalance(); v = C.renderVals().bv; ok(/short/.test(v.lowTxt) && /−/.test(v.days.find((d) => d.hasBal && /−/.test(d.bal)).bal), 'an overdraft is called out in red: ' + v.lowTxt);
+    C.editBill(3, '2027-01-20'); ok(C.state.bEdit.amtMonth === '2027-01' && C.state.bEdit.amt === '900', 'tapping January’s card bill edits January (starting from the estimate)');
+    C.patchB({ amt: '1,312.40' }); C.saveBill(); const card = C.state.budget.items.find((x) => x.id === 3);
+    ok(card.amts['2027-01'] === 1312.4 && card.amts['2026-12'] === 900 && card.amt === 1312.4, 'card amounts are kept per month');
+    C.editBill(2); C.patchB({ back: '1100' }); C.saveBill(); ok(C.state.budget.items.find((x) => x.id === 2).back === 1100, 'roommates’ payback saved on a bill');
+    C.editBill(2); C.patchB({ back: 'abc' }); C.saveBill(); ok(/roommates/.test(C.state.bEdit.err), 'a bad payback amount is caught'); C.setState({ bEdit: null });
+    C.setState({ bView: 'all' }); v = C.renderVals().bv; ok(v.anyBack && v.hasAvgBack && v.cats.some((c) => c.cat === 'Credit card' && /changes monthly/.test(c.rows[0].sub)), 'All shows paybacks, the pay-back-days setting and the card');
+    ok(L.migrateBudget({ items: [], backDays: 99, bal: 'x' }).backDays === 3 && L.migrateBudget({ items: [], bal: 'x' }).bal === null, 'bad saved settings fall back'); }
   // workouts: edit today's workout and my exercise list
   { const W = new L.Component({}); W.state.tab = 'workout'; W.state.wArea = 'Back'; W.state.wFinisher = 'bag';
     // remove Deadlift and Rack pull from future workouts: only Romanian deadlift is left for the hinge spot

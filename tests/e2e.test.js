@@ -161,16 +161,20 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   // budget: add a bill and a payday, see upcoming, paychecks and all
   await btn('Budget').click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11g-budget-empty.png' });
-  await p.getByRole('button', { name: 'Add a Bill', exact: true }).click(); await p.fill('#bname', 'Rent'); await p.fill('#bamt', '1500'); await p.selectOption('#bday', '1'); await p.selectOption('#bcat', 'Housing');
+  await p.getByRole('button', { name: 'Add a Bill', exact: true }).click(); await p.fill('#bname', 'Rent'); await p.fill('#bamt', '1500'); await p.selectOption('#bday', '1'); await p.selectOption('#bcat', 'Housing'); await p.fill('#bback', '1000');
   await p.screenshot({ path: SHOTS + '/11g1-budget-add.png' }); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(100);
   await p.getByRole('button', { name: 'Add a bill', exact: true }).first().click(); await p.fill('#bname', 'Car payment'); await p.fill('#bamt', '389'); await p.selectOption('#bday', '12'); await p.selectOption('#bcat', 'Transportation');
-  await p.getByRole('switch').click(); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(100);
+  await p.getByRole('switch', { name: /Autopay/ }).click(); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: 'Add a bill', exact: true }).first().click(); await p.getByRole('switch', { name: /Amount changes each month/ }).click(); await p.fill('#bname', 'Credit card'); await p.fill('#bamt', '1240'); await p.selectOption('#bday', '20'); await p.selectOption('#bcat', 'Credit card');
+  await p.screenshot({ path: SHOTS + '/11g5-budget-card.png' }); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(100);
   await p.getByRole('button', { name: /Add your paydays/ }).click(); await p.fill('#bname', 'Paycheck'); await p.fill('#bamt', '2150'); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(150);
+  await p.fill('#bbal', '1800'); await p.getByRole('button', { name: 'Update' }).click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11g2-budget-upcoming.png' });
+  log('budget low point:', await p.getByRole('status').filter({ hasText: /Lowest|short/ }).first().textContent());
   await p.getByRole('button', { name: 'Paychecks', exact: true }).click(); await p.waitForTimeout(100); await p.screenshot({ path: SHOTS + '/11g3-budget-paychecks.png' });
   await p.getByRole('button', { name: 'All', exact: true }).click(); await p.waitForTimeout(100); await p.screenshot({ path: SHOTS + '/11g4-budget-all.png' });
   await p.waitForTimeout(500);
-  log('budget saved:', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).budget.items.map((x) => [x.kind, x.name, x.amt, x.rep, x.day || x.start, x.cat, x.auto]))));
+  log('budget saved:', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).budget.items.map((x) => [x.kind, x.name, x.amt, x.rep, x.day || x.start, x.cat, x.auto, x.back || 0, x.varies || false]).concat([JSON.parse(localStorage.getItem('dayscore.v1')).budget.bal]))));
   await btn('History').click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11-history.png' });
   { const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; const t = new Date();

@@ -361,7 +361,7 @@ from Summary) and Notes moved into Planner.
    **autopay** tag (no paid checkbox); **paydays too**, to see what's left after bills; reminders **only on the Budget
    screen** (not in Summary or to-dos).
    - Header "[Month Year]" / Budget with a ＋ (add a bill). Empty state explains it, with Add a Bill / Add a Payday.
-   - **This month** card: income, fixed costs and left (red "−" if short) for the calendar month; "$X in bills still to
+   - **This month** card: income, bills (full amounts), roommates pay back and left (red "−" if short) for the calendar month; "$X in bills still to
      come this month (N)" (from today on); "＋ Add your paydays to see what's left" when there's no income.
    - **Upcoming | Paychecks | All:**
      - *Upcoming:* the next 45 days by date ("Thu, Dec 12 in 9 days"; Today / Tomorrow), paydays in green (+$),
@@ -378,8 +378,23 @@ from Summary) and Notes moved into Planner.
      "A due date (any one)" / "A payday (any one)" (a date picker; the schedule runs both ways from it). Bills also get
      Category and an Autopay switch. Save, Cancel, Delete (two taps). A day past the end of a month (29th–31st) falls
      on the month's last day. Amounts show with commas ($1,500, $11.99).
-   - Stored as `budget` = { items: [{ id, kind: 'bill' | 'income', name, amt, rep, day, day2, month, start, cat, auto }],
-     nextId } in `dayscore.v1`; only worked out while the Budget tab is open. Not logged to History.
+   - **Roommates** (Lance, Dec 2026: "I pay for all the bills… my roommates pay me back… I need to have the full
+     amount in the bank"): a bill can have "Roommates pay back ($, optional)": the total they Venmo him (no per-person
+     tracking, nothing to check off, by his choice). He still needs the full bill on the due date; the payback shows as
+     money in ("Roommates pay back · Rent", green) **N days after** the due date (All → "Roommates usually pay back":
+     same day, 1–7, 10 or 14 days after; default 3). This month, Paychecks ("+$X from roommates") and Average month count it.
+   - **In the bank now** (top of Upcoming): Lance types his checking balance and taps Update (saved with today's date).
+     The app runs the balance forward from that day through every bill (full amount), payday and payback: each day in
+     Upcoming shows "Bank $X" (red if below $0), and a line says "Lowest coming up: $X on [day]" or, if it would go
+     negative, "Heads up: you'd be $X short on [day]. Move money in before then." (overdraft check).
+   - **Credit card / variable costs** (Lance: "I really just pay for things on my credit card so I want to just input
+     what I owe for the coming month"; spending targets were dropped): a bill can be "Amount changes each month (like a
+     credit card bill)". The amount box then reads "Amount due for [Month]" and is saved for that month (`amts` =
+     { 'YYYY-MM': amount }). A month not entered yet uses the latest amount as an **estimate** ("~$1,240", orange "Estimate
+     · tap to enter this month's amount"); tapping that row edits that month. "Credit card" is a category.
+   - Stored as `budget` = { items: [{ id, kind: 'bill' | 'income', name, amt, rep, day, day2, month, start, cat, auto,
+     back, varies, amts }], nextId, backDays, bal, balDate } in `dayscore.v1`; only worked out while the Budget tab is
+     open. Not logged to History.
 
 ## 6. Advice / tips
 - **Needs Attention lists only factors swiped Bad** (days typed before the swipe check-in: factors below 7.0). Pillar and overall percentages no longer add lines. The Summary card reads "N factors rated Bad on [date]" or "Nothing rated Bad".
