@@ -1,5 +1,5 @@
 // Better Days offline support: keeps the app files on the phone so it opens without internet.
-const CACHE = 'dayscore-7b321195b0';
+const CACHE = 'dayscore-c8b5df1604';
 const OCR = 'dayscore-ocr-5.1.1'; // the bundled text reader's version; change it only if vendor/ocr is replaced
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // cache: 'reload' skips the phone's 10-minute web cache so a new version never saves an old copy.

@@ -520,6 +520,10 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     { const tpl = fs.readFileSync(path.join(__dirname, '..', 'src', 'template.html'), 'utf8'); const bad = (tpl.match(/<(select|table|tbody|tr)\b[^>]*>[\s\S]*?<\/\1>/g) || []).filter((x) => /<sc-/.test(x));
       const sel = tpl.match(/<select id="\{\{r\.idU\}\}"[\s\S]*?<\/select>/)[0]; const opts = (sel.match(/<option value="([^"]*)"/g) || []).map((x) => x.slice(15, -1));
       ok(!bad.length && ['oz', 'lb', 'cup', 'tbsp', 'tsp', 'each', 'clove', 'can', 'bunch', 'packet', ''].every((u) => opts.indexOf(u) >= 0), 'no template loops inside a select or table (Safari drops them); unit menu has every unit'); }
+    { const tpl = fs.readFileSync(path.join(__dirname, '..', 'src', 'template.html'), 'utf8'); const start = tpl.indexOf('class="scroller"'); let depth = 0, end = -1; const re = /<(\/?)div\b[^>]*>/g; re.lastIndex = tpl.lastIndexOf('<div', start);
+      for (let m; (m = re.exec(tpl));) { depth += m[1] ? -1 : 1; if (depth === 0) { end = m.index; break; } }
+      const screens = ['show.summary', 'show.planner', 'show.workout', 'show.food', 'show.budget', 'show.history'].map((x) => tpl.indexOf('{{' + x + '}}'));
+      ok(screens.every((i) => i > start && i < end), 'every tab’s screen is inside the scrolling area (so it scrolls)'); }
     C.patchR({ name: 'Creamy thighs' }); C.saveRecipe(); const r = C.state.food.mine[0]; const gi = (nm) => r.ing.find((g) => g[0] === nm);
     ok(gi('Chicken thighs (boneless, skinless)')[1] === 24 && gi('Rice')[1] === 0.75 && gi('Cumin')[1] === 0.333 && gi('Cumin')[2] === 'tbsp' && Math.abs(gi('Heavy cream')[1] - 0.833) < 0.001 && gi('Heavy cream')[2] === 'cup', 'saved in shopping units: 1½ lb -> 24 oz, ¾ cup, 1 tsp -> ⅓ Tbsp, 200 ml -> 0.83 cup');
     C.editRecipe(r.id); ok(C.state.rAdd.rows.length === 4 && C.state.rAdd.rows.find((x) => x.name === 'Cumin').unit === 'tsp', 'editing my recipe loads its rows');
