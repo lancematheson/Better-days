@@ -390,10 +390,17 @@ from Summary) and Notes moved into Planner.
    - **Credit card / variable costs** (Lance: "I really just pay for things on my credit card so I want to just input
      what I owe for the coming month"; spending targets were dropped): a bill can be "Amount changes each month (like a
      credit card bill)". The amount box then reads "Amount due for [Month]" and is saved for that month (`amts` =
-     { 'YYYY-MM': amount }). A month not entered yet uses the latest amount as an **estimate** ("~$1,240", orange "Estimate
-     · tap to enter this month's amount"); tapping that row edits that month. "Credit card" is a category.
+     { 'YYYY-MM': amount }). **It can be left blank** (Lance: "you don't need to know the amount right away… my power bill
+     will be unknown but I still pay on the same day every month"): a month without an amount still shows on its due
+     date as "$ ?" with orange "Amount not known yet · tap to fill in" (no guess from last month), isn't counted in
+     totals, the balance or paybacks until filled in, and is named under This month ("Not counted until you fill in the
+     amount: Power (Dec 22)"); the low-balance line adds "Bills without an amount yet aren't counted", and a paycheck
+     shows "Bills $X + N not filled in". Tapping the row edits that month. All shows "last $X" or "varies".
+     "Credit card" is a category.
+   - **Paybacks as a share:** "Roommates pay back" takes dollars ("1000") or a share ("2/3", "67%"), for bills that
+     change (`backShare`); a share is worked out from each month's amount once it's filled in. Never more than the bill.
    - Stored as `budget` = { items: [{ id, kind: 'bill' | 'income', name, amt, rep, day, day2, month, start, cat, auto,
-     back, varies, amts }], nextId, backDays, bal, balDate } in `dayscore.v1`; only worked out while the Budget tab is
+     back, backShare, varies, amts }], nextId, backDays, bal, balDate } in `dayscore.v1`; only worked out while the Budget tab is
      open. Not logged to History.
 
 ## 6. Advice / tips

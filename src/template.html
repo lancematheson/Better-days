@@ -1213,6 +1213,7 @@
         <div style="display: flex; justify-content: space-between; font-size: 17px; border-top: 1px solid #38383A; padding-top: 6px"><span style="font-weight: 700">Left</span><span style="font-weight: 800; {{bv.mLeftStyle}}">{{bv.mLeft}}</span></div>
       </div>
       <span style="font-size: 14px; color: #C7C7CC">{{bv.restTxt}}</span>
+      <sc-if value="{{bv.hasUnk}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #FF9F0A; line-height: 1.4">{{bv.unkTxt}}</span></sc-if>
       <sc-if value="{{bv.noIncome}}" hint-placeholder-val="{{false}}"><button onClick="{{bv.addIncome}}" style="align-self: flex-start; min-height: 40px; padding: 0; border: none; background: transparent; color: #30D158; font-size: 15px; font-weight: 700">＋ Add your paydays to see what’s left</button></sc-if>
     </div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #1C1C1E; border-radius: 12px; padding: 3px" role="group" aria-label="Upcoming, paychecks or all">
@@ -1524,7 +1525,7 @@
           </button>
         </sc-if>
         <label for="bamt" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">{{be.amtLbl}}</label>
-        <input id="bamt" type="text" inputmode="decimal" value="{{be.amt}}" onChange="{{be.onAmt}}" placeholder="0.00" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+        <input id="bamt" type="text" inputmode="decimal" value="{{be.amt}}" onChange="{{be.onAmt}}" placeholder="{{be.amtPh}}" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
         <sc-if value="{{be.hasAmtNote}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #98989F; line-height: 1.4">{{be.amtNote}}</span></sc-if>
         <label for="brep" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Repeats</label>
         <select id="brep" value="{{be.rep}}" onChange="{{be.onRep}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
@@ -1643,8 +1644,8 @@
             <option value="Other">Other</option>
           </select>
           <label for="bback" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Roommates pay back ($, optional)</label>
-          <input id="bback" type="text" inputmode="decimal" value="{{be.back}}" onChange="{{be.onBack}}" placeholder="e.g. 1000" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
-          <span style="font-size: 13px; color: #98989F; line-height: 1.4">You pay the full bill; this is what they Venmo you after. It shows as money coming in a few days later.</span>
+          <input id="bback" type="text" value="{{be.back}}" onChange="{{be.onBack}}" placeholder="{{be.backPh}}" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+          <span style="font-size: 13px; color: #98989F; line-height: 1.4">You pay the full bill; this is what they Venmo you after: a dollar amount, or a share like 2/3 or 67% for bills that change. It shows as money coming in a few days later.</span>
           <button onClick="{{be.toggleAuto}}" role="switch" aria-checked="{{be.autoStr}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; border: none; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
             <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px"><span>Autopay</span><span style="font-size: 12px; color: #98989F">Pays itself, so there's nothing to do</span></span>
             <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; {{be.autoStyle}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>

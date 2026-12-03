@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, cashEvents, projectBalance, amtFor, budgetDates, budgetEvents, paycheckPeriods, monthlyAmt, migrateBudget, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, parseBack, backFor, cashEvents, projectBalance, amtFor, budgetDates, budgetEvents, paycheckPeriods, monthlyAmt, migrateBudget, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -571,19 +571,30 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     const pr = L.projectBalance(Bd, '2026-11-28', '2026-12-31');
     ok(pr.byDate['2026-12-01'] === 200 && pr.byDate['2026-12-04'] === 3200 && pr.byDate['2026-12-20'] === 4300 && pr.low.v === 200 && pr.low.date === '2026-12-01', 'balance: $1,700 − $1,500 rent = $200 low point on Dec 1, +$3,000 on Dec 4, +$2,000 Dec 18, −$900 card Dec 20');
     const short = Object.assign({}, Bd, { bal: 1200 }); ok(L.projectBalance(short, '2026-11-28', '2026-12-31').low.v === -300, 'a balance that can’t cover the full rent shows short by $300 (paybacks come later)');
-    ok(L.amtFor(Bd.items[2], '2026-12-20').amt === 900 && !L.amtFor(Bd.items[2], '2026-12-20').est && L.amtFor(Bd.items[2], '2027-01-20').amt === 900 && L.amtFor(Bd.items[2], '2027-01-20').est, 'card: December entered; January uses it as an estimate');
+    ok(L.amtFor(Bd.items[2], '2026-12-20').amt === 900 && !L.amtFor(Bd.items[2], '2026-12-20').unknown && L.amtFor(Bd.items[2], '2027-01-20').amt === 0 && L.amtFor(Bd.items[2], '2027-01-20').unknown, 'card: December entered; January stays blank (not known yet), not a guess');
     const P2 = L.paycheckPeriods(Bd.items, '2026-12-05', 30, Bd); ok(P2[0].from === '2026-12-04' && P2[0].back === 1000 && P2[0].total === 0 && P2[0].left === 3000 && P2[1].total === 900 && P2[1].left === 1100, 'Dec 4 paycheck: +$2,000 pay +$1,000 back; Dec 18: +$2,000 − $900 card = $1,100 left');
     // the screen: entering a balance, a payback on a bill, and the card amount for a month
     const C = new L.Component({}); C.state.tab = 'budget'; C.state.budget = JSON.parse(JSON.stringify(Bd)); C.state.budget.nextId = 4;
     C.setState({ bBal: '$2,500' }); C.saveBalance(); ok(C.state.budget.bal === 2500 && C.state.budget.balDate === '2026-11-02', 'Update saves today’s bank balance');
     let v = C.renderVals().bv; ok(v.hasLow && /Lowest coming up/.test(v.lowTxt), 'lowest balance shown: ' + v.lowTxt);
     C.state.budget.items.push({ id: 9, kind: 'bill', name: 'Car', amt: 900, rep: 'monthly', day: 3, cat: 'Transportation' }); C.setState({ bBal: '400' }); C.saveBalance(); v = C.renderVals().bv; ok(/short/.test(v.lowTxt) && /−/.test(v.days.find((d) => d.hasBal && /−/.test(d.bal)).bal), 'an overdraft is called out in red: ' + v.lowTxt);
-    C.editBill(3, '2027-01-20'); ok(C.state.bEdit.amtMonth === '2027-01' && C.state.bEdit.amt === '900', 'tapping January’s card bill edits January (starting from the estimate)');
+    C.editBill(3, '2027-01-20'); ok(C.state.bEdit.amtMonth === '2027-01' && C.state.bEdit.amt === '', 'tapping January’s card bill edits January (blank to fill in)');
     C.patchB({ amt: '1,312.40' }); C.saveBill(); const card = C.state.budget.items.find((x) => x.id === 3);
     ok(card.amts['2027-01'] === 1312.4 && card.amts['2026-12'] === 900 && card.amt === 1312.4, 'card amounts are kept per month');
     C.editBill(2); C.patchB({ back: '1100' }); C.saveBill(); ok(C.state.budget.items.find((x) => x.id === 2).back === 1100, 'roommates’ payback saved on a bill');
     C.editBill(2); C.patchB({ back: 'abc' }); C.saveBill(); ok(/roommates/.test(C.state.bEdit.err), 'a bad payback amount is caught'); C.setState({ bEdit: null });
     C.setState({ bView: 'all' }); v = C.renderVals().bv; ok(v.anyBack && v.hasAvgBack && v.cats.some((c) => c.cat === 'Credit card' && /changes monthly/.test(c.rows[0].sub)), 'All shows paybacks, the pay-back-days setting and the card');
+    // a bill with no amount yet (power): on its date, not counted until filled in; roommates pay a share
+    C.openBill('bill'); C.patchB({ name: 'Power', varies: true, day: 22, cat: 'Utilities', back: '2/3' }); C.saveBill(); const pw = C.state.budget.items.find((x) => x.name === 'Power');
+    ok(pw && pw.varies && pw.amt === 0 && Math.abs(pw.backShare - 2 / 3) < 1e-9 && !C.state.bEdit, 'a changing bill can be saved with no amount yet; roommates pay 2/3');
+    C.setState({ bView: 'upcoming' }); v = C.renderVals().bv; const pRow = [].concat(...v.days.map((d) => d.rows)).find((r) => r.name === 'Power');
+    ok(pRow && pRow.amt === '$ ?' && /not known yet/.test(pRow.sub) && v.hasUnk && /Power/.test(v.unkTxt), 'it shows on its date as “$ ?” and is listed as not counted this month');
+    ok(!L.cashEvents(C.state.budget, '2026-11-01', '2026-11-30').some((e) => e.kind === 'back' && /Power/.test(e.name)), 'no payback counted until the amount is known');
+    C.editBill(pw.id, '2026-11-22'); C.patchB({ amt: '96' }); C.saveBill(); const pb = L.cashEvents(C.state.budget, '2026-11-01', '2026-11-30').find((e) => e.kind === 'back' && /Power/.test(e.name));
+    ok(pb && pb.amt === 64 && pb.date === '2026-11-25', 'filled in: $96 power, roommates send 2/3 = $64 three days later');
+    ok(C.state.budget.backDays === 3 && C.state.budget.bal != null, 'saving a bill keeps the bank balance and payback-days settings');
+    ok(JSON.stringify([L.parseBack('2/3'), L.parseBack('67%'), L.parseBack('$1,000'), L.parseBack(''), L.parseBack('abc')]) === JSON.stringify([{ share: 2 / 3 }, { share: 0.67 }, { amt: 1000 }, {}, null]) && L.backFor({ back: 1000 }, 900) === 900, 'payback as a share, a percent or dollars (never more than the bill)');
+    C.openBill('bill'); C.patchB({ name: 'Water', amt: '' }); C.saveBill(); ok(/amount/i.test(C.state.bEdit.err), 'a normal bill still needs an amount'); C.setState({ bEdit: null });
     ok(L.migrateBudget({ items: [], backDays: 99, bal: 'x' }).backDays === 3 && L.migrateBudget({ items: [], bal: 'x' }).bal === null, 'bad saved settings fall back'); }
   // workouts: edit today's workout and my exercise list
   { const W = new L.Component({}); W.state.tab = 'workout'; W.state.wArea = 'Back'; W.state.wFinisher = 'bag';
