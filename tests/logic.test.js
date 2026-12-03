@@ -7,7 +7,7 @@ const ctx = { console, setTimeout, clearTimeout, setInterval, Date, Math, JSON, 
 ctx.window = { addEventListener() {}, removeEventListener() {} };
 vm.createContext(ctx);
 vm.runInContext(`class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { this.state = Object.assign({}, this.state, typeof o === 'function' ? o(this.state) : o); } forceUpdate() {} }`, ctx);
-vm.runInContext(src + `\n;globalThis.__x = { Component, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
+vm.runInContext(src + `\n;globalThis.__x = { Component, budgetDates, budgetEvents, paycheckPeriods, monthlyAmt, migrateBudget, exPool, parseRecipeText, syncMine, recipeGroup, planDinners, suggestDinners, groceryList, fmtAmt, DINNER_BOOK, PREP_BOOK, haveMatch, migrateFood, freshFood, generateWorkout, EXERCISES, HOW, WORKOUT_PLAN, workoutMinutes, parseWeight, logLift, lastLift, migrateNotes, defaultNotes, parsePrice, fmtMoney, scoreWord, trendWord, mostlyWord, swipeDir, parseScan, fmtTime, focusOk, migrateTask, tipPosFromSeen, carryOver, repeatsOn, repeatLabel, scoreDay, letter, rgbOf, badge, delta, dR, prevWord, prevLine, prevLogged, rings, buildChart, makeData, makeTasks, weekKey, addDays, wFor, focusFor, FACTORS, TIPLIB, DEF_IMP, getToday: () => TODAY };`, ctx);
 vm.runInContext("TODAY = '2026-11-02'; START = '2026-09-03';", ctx); // fixed dates so results are the same every day
 const L = ctx.__x;
 
@@ -535,6 +535,34 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
     const back = L.migrateFood(JSON.parse(JSON.stringify(C.state.food))); ok(DB.find((x) => x.id === 'og65').ing.find((g) => g[0] === 'Red wine vinegar')[1] === 2 && back.edits.og65, 'edits survive a reload');
     C.editRecipe('og65'); ok(C.renderVals().ra.canReset, 'Reset shows on an edited cookbook recipe'); C.resetRecipe(); C.resetRecipe();
     ok(!C.state.food.edits.og65 && DB.find((x) => x.id === 'og65').ing.find((g) => g[0] === 'Red wine vinegar')[1] === before && !DB.find((x) => x.id === 'og65').edited, 'Reset (two taps) brings back the book’s amounts'); }
+  // budget: when bills and paydays fall, which paycheck covers which bill, and what's left
+  { const D = (it, a, b) => L.budgetDates(it, a, b).join(',');
+    ok(D({ rep: 'monthly', day: 31 }, '2027-01-01', '2027-04-30') === '2027-01-31,2027-02-28,2027-03-31,2027-04-30', 'the 31st falls on the last day of shorter months');
+    ok(D({ rep: 'semimonthly', day: 1, day2: 15 }, '2026-12-10', '2027-01-20') === '2026-12-15,2027-01-01,2027-01-15', 'twice a month: the 1st and 15th');
+    ok(D({ rep: 'yearly', month: 2, day: 9 }, '2026-12-01', '2028-12-31') === '2027-03-09,2028-03-09', 'yearly on Mar 9');
+    ok(D({ rep: 'biweekly', start: '2026-11-06' }, '2026-12-01', '2026-12-31') === '2026-12-04,2026-12-18', 'every 2 weeks from a known payday (also counts forward from an old one)');
+    ok(D({ rep: 'weekly', start: '2027-01-08' }, '2026-12-01', '2026-12-31') === '2026-12-04,2026-12-11,2026-12-18,2026-12-25', 'weekly counts both ways from the date given');
+    ok(Math.abs(L.monthlyAmt({ rep: 'biweekly', amt: 1200 }) - 2600) < 1e-9 && L.monthlyAmt({ rep: 'yearly', amt: 120 }) === 10 && L.monthlyAmt({ rep: 'weekly', amt: 12 }) === 52, 'average month: every 2 weeks ×26/12, yearly ÷12, weekly ×52/12');
+    const items = [{ id: 1, kind: 'income', name: 'Pay', amt: 2000, rep: 'biweekly', start: '2026-12-04' }, { id: 2, kind: 'bill', name: 'Rent', amt: 1500, rep: 'monthly', day: 1, cat: 'Housing' },
+      { id: 3, kind: 'bill', name: 'Car', amt: 400, rep: 'monthly', day: 12, cat: 'Transportation', auto: true }, { id: 4, kind: 'bill', name: 'Phone', amt: 70, rep: 'monthly', day: 20, cat: 'Phone & internet' }];
+    const P = L.paycheckPeriods(items, '2026-12-03', 30);
+    ok(P[0].from === '2026-11-20' && P[0].bills.map((e) => e.it.name).join() === 'Phone,Rent' && P[0].left === 430, 'the current paycheck (Nov 20) covers the phone that day and rent on Dec 1: $2,000 − $1,570 = $430 left');
+    ok(P[1].from === '2026-12-04' && P[1].to === '2026-12-17' && P[1].bills.map((e) => e.it.name).join() === 'Car' && P[1].left === 1600, 'Dec 4 paycheck covers the car on the 12th');
+    ok(P[2].from === '2026-12-18' && P[2].bills.map((e) => e.it.name).join() === 'Phone' && P[2].total === 70, 'Dec 18 paycheck covers the phone on the 20th');
+    ok(L.migrateBudget({ items: [{ id: 5, kind: 'bill', name: 'X', amt: 0, rep: 'monthly' }, { id: 7, kind: 'bill', name: 'Y', amt: 9, rep: 'monthly', day: 3 }] }).items.length === 1 && L.migrateBudget(null).items.length === 0, 'bad saved items are dropped');
+    // the screen and the add / edit sheet
+    const B = new L.Component({}); B.state.tab = 'budget'; let bv = B.renderVals().bv; ok(bv.open && bv.empty, 'Budget starts empty with Add buttons');
+    B.openBill('bill'); B.patchB({ name: 'Rent', amt: '$1,500' }); B.patchB({ day: 1, cat: 'Housing' }); B.saveBill();
+    B.openBill('bill'); B.patchB({ name: 'Car', amt: '400', day: 12, cat: 'Transportation', auto: true }); B.saveBill();
+    B.openBill('income'); B.patchB({ name: 'Pay', amt: '2000', rep: 'biweekly', start: '2026-11-06' }); B.saveBill();
+    ok(B.state.budget.items.length === 3 && B.state.budget.items[0].amt === 1500 && B.state.budget.items[2].start === '2026-11-06' && !B.state.bEdit, 'bills and a payday saved ($1,500 typed with $ and comma)');
+    B.openBill('bill'); B.patchB({ name: 'Bad', amt: 'abc' }); B.saveBill(); ok(/amount/.test(B.state.bEdit.err), 'a bad amount is caught'); B.setState({ bEdit: null });
+    bv = B.renderVals().bv; ok(bv.mIn === '$4,000', 'this month (Nov): two paydays = $4,000 in: ' + bv.mIn);
+    ok(bv.mBills === '$1,900' && bv.days.length > 0 && bv.days[0].rows.length >= 1, 'this month: rent + car = $1900; upcoming list filled');
+    B.setState({ bView: 'paychecks' }); bv = B.renderVals().bv; ok(bv.periods.length >= 2 && bv.periods.some((p) => p.now), 'paychecks view marks the current one');
+    B.setState({ bView: 'all' }); bv = B.renderVals().bv; ok(bv.cats.length === 2 && bv.cats[0].cat === 'Housing' && bv.cats[0].rows[0].sub === 'Monthly on the 1st' && bv.cats[1].rows[0].sub === 'Monthly on the 12th · Autopay', 'all bills by category with schedules');
+    const car = B.state.budget.items.find((x) => x.name === 'Car'); B.editBill(car.id); B.patchB({ amt: '389' }); B.saveBill(); ok(B.state.budget.items.find((x) => x.name === 'Car').amt === 389 && B.state.budget.items.length === 3, 'edit a bill');
+    B.editBill(car.id); B.deleteBill(); ok(B.state.budget.items.length === 3, 'delete asks first'); B.deleteBill(); ok(B.state.budget.items.length === 2, 'second tap deletes'); }
   // workouts: edit today's workout and my exercise list
   { const W = new L.Component({}); W.state.tab = 'workout'; W.state.wArea = 'Back'; W.state.wFinisher = 'bag';
     // remove Deadlift and Rack pull from future workouts: only Romanian deadlift is left for the hinge spot
@@ -666,7 +694,7 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
 {
   const T = new L.Component({}); T.state.notes = L.defaultNotes(); T.state.tasks = []; T.state.work = []; T.state.nextId = 1; T.state.workout = null; T.state.wlog = []; T.state.lifts = {}; T.state.days = {};
   T.state.tab = 'summary'; let v = T.renderVals();
-  ok(Object.keys(v.tabc).join() === 'summary,planner,workout,food,history', 'five tabs: Summary, Planner, Workout, Food, History');
+  ok(Object.keys(v.tabc).join() === 'summary,planner,workout,food,budget,history', 'six tabs: Summary, Planner, Workout, Food, Budget, History');
   ok(v.sci.label === 'Start Today’s Check-in' && v.sci.todo, 'Summary has the check-in button'); v.sci.go(); ok(T.state.tab === 'input' && T.state.inp.phase === 'q', 'it opens the swipe cards');
   T.back(); ok(T.state.tab === 'summary', 'Back returns to Summary');
   T.go('notes'); ok(T.state.tab === 'planner' && T.state.pMode === 'notes' && T.renderVals().pm.isNotes && !T.renderVals().pm.tools && T.renderVals().pm.kicker === 'Lists to keep', 'Notes is a section of Planner');

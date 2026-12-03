@@ -1185,13 +1185,126 @@
 
 </div>
 
+<!-- ================= BUDGET ================= -->
+<sc-if value="{{show.budget}}" hint-placeholder-val="{{false}}">
+<div style="padding: 18px 16px 28px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+    <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #98989F">{{bv.kicker}}</span>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Budget</h1>
+      <button onClick="{{bv.addBill}}" aria-label="Add a bill" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #0A84FF; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </div>
+  </div>
+  <sc-if value="{{bv.empty}}" hint-placeholder-val="{{false}}">
+    <div style="background: #1C1C1E; border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 17px; font-weight: 700">See when your fixed costs are coming</span>
+      <span style="font-size: 15px; color: #C7C7CC; line-height: 1.45">Add your bills (rent, car, phone, subscriptions…) with the day they’re due, and your paydays. The app shows what’s coming, which paycheck each bill comes out of, and what’s left.</span>
+      <button onClick="{{bv.addBill}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700">Add a Bill</button>
+      <button onClick="{{bv.addIncome}}" style="min-height: 50px; border-radius: 14px; border: none; background: #2C2C2E; color: #30D158; font-size: 17px; font-weight: 700">Add a Payday</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{bv.hasItems}}" hint-placeholder-val="{{true}}">
+    <div style="background: #1C1C1E; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">This month</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #98989F">Income</span><span style="font-size: 20px; font-weight: 800; color: #30D158">{{bv.mIn}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #98989F">Fixed costs</span><span style="font-size: 20px; font-weight: 800">{{bv.mBills}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #98989F">Left</span><span style="font-size: 20px; font-weight: 800; {{bv.mLeftStyle}}">{{bv.mLeft}}</span></div>
+      </div>
+      <span style="font-size: 14px; color: #C7C7CC">{{bv.restTxt}}</span>
+      <sc-if value="{{bv.noIncome}}" hint-placeholder-val="{{false}}"><button onClick="{{bv.addIncome}}" style="align-self: flex-start; min-height: 40px; padding: 0; border: none; background: transparent; color: #30D158; font-size: 15px; font-weight: 700">＋ Add your paydays to see what’s left</button></sc-if>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #1C1C1E; border-radius: 12px; padding: 3px" role="group" aria-label="Upcoming, paychecks or all">
+      <button onClick="{{bv.segUp.go}}" aria-pressed="{{bv.segUp.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{bv.segUp.style}}">Upcoming</button>
+      <button onClick="{{bv.segPay.go}}" aria-pressed="{{bv.segPay.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{bv.segPay.style}}">Paychecks</button>
+      <button onClick="{{bv.segAll.go}}" aria-pressed="{{bv.segAll.str}}" style="min-height: 40px; border: none; border-radius: 9px; font-size: 15px; font-weight: 700; {{bv.segAll.style}}">All</button>
+    </div>
+    <sc-if value="{{bv.isUp}}" hint-placeholder-val="{{true}}">
+      <span style="font-size: 14px; color: #98989F; padding: 0 4px">Next 45 days · tap one to edit</span>
+      <sc-if value="{{bv.noDays}}" hint-placeholder-val="{{false}}"><span style="font-size: 15px; color: #98989F; text-align: center; padding: 12px">Nothing due in the next 45 days.</span></sc-if>
+      <sc-for list="{{bv.days}}" as="d" hint-placeholder-count="3">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0">
+            <span style="font-size: 15px; font-weight: 800">{{d.title}} <span style="font-size: 13px; font-weight: 600; color: #FF9F0A">{{d.when}}</span></span>
+            <sc-if value="{{d.hasTotal}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #98989F">{{d.total}}</span></sc-if>
+          </div>
+          <sc-for list="{{d.rows}}" as="r" hint-placeholder-count="2">
+          <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="font-size: 16px; font-weight: 700; flex: none; {{r.amtStyle}}">{{r.amt}}</span>
+          </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{bv.isPay}}" hint-placeholder-val="{{false}}">
+      <sc-if value="{{bv.noIncome}}" hint-placeholder-val="{{false}}">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 15px; color: #C7C7CC; line-height: 1.45">Add your paydays and each paycheck shows the bills due before the next one, and what’s left.</span>
+          <button onClick="{{bv.addIncome}}" style="min-height: 48px; border-radius: 14px; border: none; background: #30D158; color: #000000; font-size: 16px; font-weight: 700">Add a Payday</button>
+        </div>
+      </sc-if>
+      <sc-for list="{{bv.periods}}" as="p" hint-placeholder-count="2">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 0 2px">
+            <span style="font-size: 16px; font-weight: 800">{{p.title}} <sc-if value="{{p.now}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; color: #000000; background: #FF9F0A; border-radius: 6px; padding: 1px 6px">Now</span></sc-if></span>
+            <span style="font-size: 16px; font-weight: 800; color: #30D158; flex: none">{{p.income}}</span>
+          </div>
+          <span style="font-size: 13px; color: #98989F; padding-bottom: 6px">{{p.sub}}</span>
+          <sc-if value="{{p.noRows}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; color: #98989F; border-top: 1px solid #38383A; padding: 10px 0">No bills due before the next payday.</span></sc-if>
+          <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="2">
+          <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="font-size: 16px; font-weight: 700; flex: none; {{r.amtStyle}}">{{r.amt}}</span>
+          </button>
+          </sc-for>
+          <div style="display: flex; justify-content: space-between; border-top: 1px solid #38383A; padding: 10px 0 8px; font-size: 15px"><span style="color: #C7C7CC">Bills {{p.billsTxt}}</span><span style="font-weight: 800; {{p.leftStyle}}">{{p.leftLbl}} {{p.left}}</span></div>
+        </div>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{bv.isAll}}" hint-placeholder-val="{{false}}">
+      <div style="background: #1C1C1E; border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Average month</span>
+        <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Income</span><span style="font-weight: 700; color: #30D158">{{bv.avgIn}}</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Fixed costs</span><span style="font-weight: 700">{{bv.avgOut}}</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="color: #C7C7CC">Left for everything else</span><span style="font-weight: 800; {{bv.avgLeftStyle}}">{{bv.avgLeft}}</span></div>
+      </div>
+      <sc-for list="{{bv.cats}}" as="c" hint-placeholder-count="3">
+        <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: space-between; padding: 8px 0 4px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #BF5AF2">{{c.cat}}</span><span style="font-size: 13px; color: #98989F">{{c.total}}</span></div>
+          <sc-for list="{{c.rows}}" as="r" hint-placeholder-count="2">
+          <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="font-size: 16px; font-weight: 700; flex: none; {{r.amtStyle}}">{{r.amt}}</span>
+          </button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div style="background: #1C1C1E; border-radius: 20px; padding: 6px 16px 4px; display: flex; flex-direction: column">
+        <div style="padding: 8px 0 4px"><span style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #30D158">Paydays</span></div>
+        <sc-for list="{{bv.income}}" as="r" hint-placeholder-count="1">
+        <button onClick="{{r.edit}}" aria-label="{{r.aria}}" style="display: flex; align-items: center; gap: 10px; min-height: 56px; border: none; border-top: 1px solid #38383A; background: transparent; color: #FFFFFF; padding: 6px 0; text-align: left">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="font-size: 13px; color: #98989F">{{r.sub}}</span></span>
+            <span style="font-size: 16px; font-weight: 700; flex: none; color: #30D158">{{r.amt}}</span>
+          </button>
+        </sc-for>
+        <button onClick="{{bv.addIncome}}" style="min-height: 44px; border: none; border-top: 1px solid #38383A; background: transparent; color: #30D158; font-size: 15px; font-weight: 700; text-align: left; padding: 0">＋ Add a payday</button>
+      </div>
+      <button onClick="{{bv.addBill}}" style="min-height: 48px; border-radius: 14px; border: 1px dashed #48484A; background: transparent; color: #409CFF; font-size: 16px; font-weight: 700">＋ Add a bill</button>
+    </sc-if>
+  </sc-if>
+  <span style="font-size: 12px; color: #98989F; text-align: center; padding: 0 12px">Saved only on your phone. A bill due on the 29th–31st comes on the last day in shorter months.</span>
+</div>
+</sc-if>
+
 <!-- ================= TAB BAR ================= -->
 <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
-<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
+<nav style="height: calc(56px + env(safe-area-inset-bottom)); flex: none; background: #121214; border-top: 1px solid #2C2C2E; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box" aria-label="Pages">
   <button onClick="{{goSummary}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.summary}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle></svg>Summary</button>
   <button onClick="{{goPlanner}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.planner}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"></path></svg>Planner</button>
   <button onClick="{{goWorkout}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.workout}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"></path></svg>Workout</button>
   <button onClick="{{goFood}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.food}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M7 3v7M5 3v4.5a2 2 0 0 0 4 0V3M7 10v11M17 21V3c-2.2 0-3.5 2.6-3.5 6.5S15 13 17 13"></path></svg>Food</button>
+  <button onClick="{{goBudget}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.budget}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M3 10h18M16 15h2"></path><path d="M6 6l9-3 1.5 3"></path></svg>Budget</button>
   <button onClick="{{goHistory}}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 600; color: {{tabc.history}}"><svg width="24" height="24" viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>History</button>
 </nav>
 </sc-if>
@@ -1349,6 +1462,155 @@
             </sc-if>
           </div>
         </sc-for>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ================= ADD / EDIT A BILL OR PAYDAY ================= -->
+<sc-if value="{{be.open}}" hint-placeholder-val="{{false}}">
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; flex-direction: column; justify-content: flex-end">
+    <div style="background: #1C1C1E; border-radius: 22px 22px 0 0; max-height: 92%; display: flex; flex-direction: column; padding: 8px 16px 0">
+      <div style="width: 36px; height: 5px; border-radius: 3px; background: #48484A; align-self: center"></div>
+      <div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center">
+        <button onClick="{{be.cancel}}" style="justify-self: start; background: transparent; border: none; color: #409CFF; font-size: 17px; min-height: 44px; padding: 0">Cancel</button>
+        <span style="font-size: 17px; font-weight: 700">{{be.title}}</span>
+        <button onClick="{{be.save}}" style="justify-self: end; background: transparent; border: none; color: #409CFF; font-size: 17px; font-weight: 700; min-height: 44px; padding: 0">Save</button>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 4px 0 calc(20px + env(safe-area-inset-bottom))">
+        <sc-if value="{{be.hasErr}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size: 14px; color: #FF6961">{{be.err}}</span></sc-if>
+        <sc-if value="{{be.isNew}}" hint-placeholder-val="{{true}}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #2C2C2E; border-radius: 12px; padding: 3px" role="group" aria-label="Bill or payday">
+            <button onClick="{{be.kindBill.go}}" aria-pressed="{{be.kindBill.str}}" style="min-height: 40px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; {{be.kindBill.style}}">Bill</button>
+            <button onClick="{{be.kindInc.go}}" aria-pressed="{{be.kindInc.str}}" style="min-height: 40px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; {{be.kindInc.style}}">Payday</button>
+          </div>
+        </sc-if>
+        <label for="bname" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Name</label>
+        <input id="bname" type="text" value="{{be.name}}" onChange="{{be.onName}}" placeholder="{{be.namePh}}" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+        <label for="bamt" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Amount ($)</label>
+        <input id="bamt" type="text" inputmode="decimal" value="{{be.amt}}" onChange="{{be.onAmt}}" placeholder="0.00" autocomplete="off" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+        <label for="brep" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Repeats</label>
+        <select id="brep" value="{{be.rep}}" onChange="{{be.onRep}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <option value="monthly">Monthly</option>
+            <option value="semimonthly">Twice a month</option>
+            <option value="biweekly">Every 2 weeks</option>
+            <option value="weekly">Weekly</option>
+            <option value="yearly">Yearly</option>
+        </select>
+        <sc-if value="{{be.showMonth}}" hint-placeholder-val="{{false}}">
+          <label for="bmonth" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Month</label>
+          <select id="bmonth" value="{{be.month}}" onChange="{{be.onMonth}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+        </sc-if>
+        <sc-if value="{{be.showDay}}" hint-placeholder-val="{{true}}">
+          <label for="bday" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">{{be.dayLbl}}</label>
+          <select id="bday" value="{{be.day}}" onChange="{{be.onDay}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+            <option value="26">26</option>
+            <option value="27">27</option>
+            <option value="28">28</option>
+            <option value="29">29</option>
+            <option value="30">30</option>
+            <option value="31">31</option>
+          </select>
+        </sc-if>
+        <sc-if value="{{be.showDay2}}" hint-placeholder-val="{{false}}">
+          <label for="bday2" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Second day</label>
+          <select id="bday2" value="{{be.day2}}" onChange="{{be.onDay2}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+            <option value="26">26</option>
+            <option value="27">27</option>
+            <option value="28">28</option>
+            <option value="29">29</option>
+            <option value="30">30</option>
+            <option value="31">31</option>
+          </select>
+        </sc-if>
+        <sc-if value="{{be.showStart}}" hint-placeholder-val="{{false}}">
+          <label for="bstart" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">{{be.startLbl}}</label>
+          <input id="bstart" type="date" value="{{be.start}}" onChange="{{be.onStart}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+        </sc-if>
+        <sc-if value="{{be.isBill}}" hint-placeholder-val="{{true}}">
+          <label for="bcat" style="font-size: 13px; font-weight: 700; text-transform: uppercase; color: #98989F">Category</label>
+          <select id="bcat" value="{{be.cat}}" onChange="{{be.onCat}}" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <option value="Housing">Housing</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Phone &amp; internet">Phone &amp; internet</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Transportation">Transportation</option>
+            <option value="Debt">Debt</option>
+            <option value="Subscriptions">Subscriptions</option>
+            <option value="Health">Health</option>
+            <option value="Savings">Savings</option>
+            <option value="Other">Other</option>
+          </select>
+          <button onClick="{{be.toggleAuto}}" role="switch" aria-checked="{{be.autoStr}}" style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; border: none; border-radius: 12px; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px">
+            <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px"><span>Autopay</span><span style="font-size: 12px; color: #98989F">Pays itself, so there's nothing to do</span></span>
+            <span style="width: 51px; height: 31px; border-radius: 16px; display: flex; align-items: center; padding: 2px; box-sizing: border-box; {{be.autoStyle}}"><span style="width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF"></span></span>
+          </button>
+        </sc-if>
+        <button onClick="{{be.save}}" style="min-height: 50px; border-radius: 14px; border: none; background: #0A84FF; color: #FFFFFF; font-size: 17px; font-weight: 700; margin-top: 4px">Save</button>
+        <sc-if value="{{be.isEdit}}" hint-placeholder-val="{{false}}"><button onClick="{{be.del}}" style="min-height: 44px; border-radius: 14px; border: none; background: transparent; color: #FF6961; font-size: 16px; font-weight: 600">{{be.delLabel}}</button></sc-if>
       </div>
     </div>
   </div>

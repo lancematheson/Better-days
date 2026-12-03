@@ -158,6 +158,19 @@ const SHOTS = path.join(ROOT, 'tests', 'screenshots'); fs.mkdirSync(SHOTS, { rec
   await p.getByRole('button', { name: 'Grocery List', exact: true }).click(); await p.waitForTimeout(100);
   await p.screenshot({ path: SHOTS + '/11f-food-list.png' });
   log('food:', JSON.stringify(await p.evaluate(() => { const f = JSON.parse(localStorage.getItem('dayscore.v1')).food; return [f.dinner, f.have, f.prep.length, document.querySelectorAll('[aria-label="Meal prep, dinners or grocery list"] button').length]; })));
+  // budget: add a bill and a payday, see upcoming, paychecks and all
+  await btn('Budget').click(); await p.waitForTimeout(150);
+  await p.screenshot({ path: SHOTS + '/11g-budget-empty.png' });
+  await p.getByRole('button', { name: 'Add a Bill', exact: true }).click(); await p.fill('#bname', 'Rent'); await p.fill('#bamt', '1500'); await p.selectOption('#bday', '1'); await p.selectOption('#bcat', 'Housing');
+  await p.screenshot({ path: SHOTS + '/11g1-budget-add.png' }); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: 'Add a bill', exact: true }).first().click(); await p.fill('#bname', 'Car payment'); await p.fill('#bamt', '389'); await p.selectOption('#bday', '12'); await p.selectOption('#bcat', 'Transportation');
+  await p.getByRole('switch').click(); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(100);
+  await p.getByRole('button', { name: /Add your paydays/ }).click(); await p.fill('#bname', 'Paycheck'); await p.fill('#bamt', '2150'); await p.getByRole('button', { name: 'Save' }).last().click(); await p.waitForTimeout(150);
+  await p.screenshot({ path: SHOTS + '/11g2-budget-upcoming.png' });
+  await p.getByRole('button', { name: 'Paychecks', exact: true }).click(); await p.waitForTimeout(100); await p.screenshot({ path: SHOTS + '/11g3-budget-paychecks.png' });
+  await p.getByRole('button', { name: 'All', exact: true }).click(); await p.waitForTimeout(100); await p.screenshot({ path: SHOTS + '/11g4-budget-all.png' });
+  await p.waitForTimeout(500);
+  log('budget saved:', JSON.stringify(await p.evaluate(() => JSON.parse(localStorage.getItem('dayscore.v1')).budget.items.map((x) => [x.kind, x.name, x.amt, x.rep, x.day || x.start, x.cat, x.auto]))));
   await btn('History').click(); await p.waitForTimeout(150);
   await p.screenshot({ path: SHOTS + '/11-history.png' });
   { const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; const t = new Date();

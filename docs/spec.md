@@ -62,7 +62,8 @@ Used on rings, grades, graphs, dots and the History calendar (each checked-in da
 Pillar tags on to-dos use their own colors so they never read as grades: Physical cyan, Emotional pink, Financial purple.
 
 ## 5. Pages (iOS tab bar, Apple Fitness–style dark look)
-Tabs, in order: **Summary · Planner · Workout · Food · History** (Food added as a 5th tab, Nov 2026). The Check-in tab was removed (check-in starts
+Tabs, in order: **Summary · Planner · Workout · Food · Budget · History** (Food added as a 5th tab, Nov 2026; Budget as a
+6th, Dec 2026). The Check-in tab was removed (check-in starts
 from Summary) and Notes moved into Planner.
 
 1. **Summary** — gear icon opens Settings. Top to bottom:
@@ -355,6 +356,30 @@ from Summary) and Notes moved into Planner.
    - **Sources card:** the Stealth Health cookbook for prep; dinners from the sources Lance chooses (each shows its
      source); the Dietary Guidelines for Americans, 2025–2030 (USDA/HHS, Jan 2026; realfood.gov) as general healthy-eating
      guidance; "not medical advice". Food is not logged to History.
+8. **Budget** (6th tab, Dec 2026). Lance: "a budget tool so I can easily see when my fixed costs are coming for my
+   personal budget". His choices: its own tab; each bill has name, amount, due date + repeat, **category** and an
+   **autopay** tag (no paid checkbox); **paydays too**, to see what's left after bills; reminders **only on the Budget
+   screen** (not in Summary or to-dos).
+   - Header "[Month Year]" / Budget with a ＋ (add a bill). Empty state explains it, with Add a Bill / Add a Payday.
+   - **This month** card: income, fixed costs and left (red "−" if short) for the calendar month; "$X in bills still to
+     come this month (N)" (from today on); "＋ Add your paydays to see what's left" when there's no income.
+   - **Upcoming | Paychecks | All:**
+     - *Upcoming:* the next 45 days by date ("Thu, Dec 12 in 9 days"; Today / Tomorrow), paydays in green (+$),
+       bills with "Category · Autopay"; a day with 2+ bills shows "$X due". Tap any row to edit.
+     - *Paychecks:* each payday from the current one through ~60 days ahead, with the bills due from that payday until
+       the day before the next one, "Bills $X" and "Left $Y" (red "Short" if negative); the current one is marked Now.
+       Several income sources on the same day add together. Needs at least one payday (else a prompt).
+     - *All:* "Average month" (income, fixed costs, left for everything else; every 2 weeks ×26/12, weekly ×52/12,
+       twice a month ×2, yearly ÷12), bills grouped by category (Housing, Utilities, Phone & internet, Insurance,
+       Transportation, Debt, Subscriptions, Health, Savings, Other) with $/mo and each bill's schedule ("Monthly on the
+       12th · Autopay"), then Paydays, ＋ Add a payday and ＋ Add a bill.
+   - **Add / edit sheet:** Bill | Payday (when adding), Name, Amount ($; "$1,500" works), Repeats (Monthly, Twice a month,
+     Every 2 weeks, Weekly, Yearly), then Day of the month (1–31) / Second day / Month, or for weekly and every 2 weeks
+     "A due date (any one)" / "A payday (any one)" (a date picker; the schedule runs both ways from it). Bills also get
+     Category and an Autopay switch. Save, Cancel, Delete (two taps). A day past the end of a month (29th–31st) falls
+     on the month's last day. Amounts show with commas ($1,500, $11.99).
+   - Stored as `budget` = { items: [{ id, kind: 'bill' | 'income', name, amt, rep, day, day2, month, start, cat, auto }],
+     nextId } in `dayscore.v1`; only worked out while the Budget tab is open. Not logged to History.
 
 ## 6. Advice / tips
 - **Needs Attention lists only factors swiped Bad** (days typed before the swipe check-in: factors below 7.0). Pillar and overall percentages no longer add lines. The Summary card reads "N factors rated Bad on [date]" or "Nothing rated Bad".
