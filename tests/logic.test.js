@@ -524,6 +524,13 @@ ok(L.migrateTask({ text: 'x', factor: 'saving' }).pillar === 'financial' && L.mi
       for (let m; (m = re.exec(tpl));) { depth += m[1] ? -1 : 1; if (depth === 0) { end = m.index; break; } }
       const screens = ['show.summary', 'show.planner', 'show.workout', 'show.food', 'show.budget', 'show.history'].map((x) => tpl.indexOf('{{' + x + '}}'));
       ok(screens.every((i) => i > start && i < end), 'every tab’s screen is inside the scrolling area (so it scrolls)'); }
+    { // every tag in the template is closed in order: a missing or extra </sc-if> silently hides a section (the Gift Ideas
+      // list was hidden this way until Dec 2026)
+      const tpl = fs.readFileSync(path.join(__dirname, '..', 'src', 'template.html'), 'utf8'); const VOID = ['input', 'br', 'img', 'hr', 'meta', 'link', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse'];
+      const st = []; const bad = []; const re = /<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g;
+      for (let m; (m = re.exec(tpl));) { const tag = m[2].toLowerCase(); if (VOID.indexOf(tag) >= 0 || m[3]) continue; const ln = tpl.slice(0, m.index).split('\n').length;
+        if (!m[1]) st.push([tag, ln]); else if (st.length && st[st.length - 1][0] === tag) st.pop(); else bad.push('line ' + ln + ' </' + tag + '>'); }
+      ok(!bad.length && !st.length, 'every tag in the template opens and closes in order ' + bad.concat(st.map((x) => 'unclosed <' + x[0] + '> line ' + x[1])).slice(0, 3).join('; ')); }
     C.patchR({ name: 'Creamy thighs' }); C.saveRecipe(); const r = C.state.food.mine[0]; const gi = (nm) => r.ing.find((g) => g[0] === nm);
     ok(gi('Chicken thighs (boneless, skinless)')[1] === 24 && gi('Rice')[1] === 0.75 && gi('Cumin')[1] === 0.333 && gi('Cumin')[2] === 'tbsp' && Math.abs(gi('Heavy cream')[1] - 0.833) < 0.001 && gi('Heavy cream')[2] === 'cup', 'saved in shopping units: 1½ lb -> 24 oz, ¾ cup, 1 tsp -> ⅓ Tbsp, 200 ml -> 0.83 cup');
     C.editRecipe(r.id); ok(C.state.rAdd.rows.length === 4 && C.state.rAdd.rows.find((x) => x.name === 'Cumin').unit === 'tsp', 'editing my recipe loads its rows');

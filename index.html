@@ -693,7 +693,6 @@ input,select,textarea{font-size:16px!important}
         <label for="notedetail" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Detail (optional)</label>
         <input id="notedetail" type="text" value="{{nt.detail}}" onChange="{{nt.onDetail}}" onKeyDown="{{nt.onKey}}" placeholder="Detail (optional)" style="min-height: 44px; border-radius: 12px; border: none; background: #2C2C2E; color: #FFFFFF; padding: 0 12px; font-size: 16px; min-width: 0">
       </div>
-      </sc-if>
 
       <sc-if value="{{nt.empty}}" hint-placeholder-val="{{false}}"><div style="background: #1C1C1E; border-radius: 16px; padding: 14px 16px; font-size: 14px; color: #98989F">Nothing here yet. Add your first item above.</div></sc-if>
 
@@ -742,6 +741,7 @@ input,select,textarea{font-size:16px!important}
             </div>
           </sc-if>
         </div>
+      </sc-if>
 
       <sc-if value="{{nt.isGift}}" hint-placeholder-val="{{false}}">
         <div style="display: flex; flex-direction: column; gap: 12px">
@@ -2295,7 +2295,7 @@ function localToday() { const d = new Date(); return d.getFullYear() + '-' + Str
 let TODAY = localToday();
 // Saved app data lives on the phone (localStorage). Nothing is sent anywhere.
 const STORE_KEY = 'dayscore.v1';
-const APP_VERSION = 'Dec 3, 2026 · a552009'; // the build replaces this with the build date and a short code
+const APP_VERSION = 'Dec 12, 2026 · f58cd07'; // the build replaces this with the build date and a short code
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
 const SAVED = loadStore();
 let START = (SAVED && SAVED.start) || TODAY;

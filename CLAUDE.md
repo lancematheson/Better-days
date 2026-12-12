@@ -52,6 +52,9 @@ in the same commit.
   `APP_VERSION` (build date + code hash, shown in Settings → About). The app page is network-first so updates show on
   the next open; icons are cache-first. The text reader (`vendor/ocr/`) has its own cache (`dayscore-ocr-5.1.1`) that
   app updates don't clear and is never re-downloaded once saved; change that name only if `vendor/ocr` is replaced.
+- Template tags must pair up exactly: an extra or missing `</sc-if>` doesn't error, it silently hides a section (it hid
+  the Gift Ideas list until Dec 2026). The logic test checks every tag opens and closes in order. Safari also drops
+  `<sc-for>` / `<sc-if>` inside `<select>` and tables, so write select options out.
 - Speed: `renderVals()` runs on every tap and keystroke for all tabs, so hot helpers are remembered (`addDays`,
   `foodWords`, `gcol`, `recipeGroup`, `knownItems`; days scored once per update) and dinner suggestions are only
   worked out on the Dinners view. Keep new per-render work cheap.
